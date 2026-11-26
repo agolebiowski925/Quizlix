@@ -22,7 +22,9 @@ qt_add_executable(Quizlix
     network/server.h network/server.cpp
     network/client.h network/client.cpp
     network/networkmessage.h network/networkmessage.cpp
-    tests/network_test.h tests/network_test.cpp
+    tests/server_test.h tests/server_test.cpp
+    tests/client_test.h tests/client_test.cpp
+    # tests/network_test.h tests/network_test.cpp
 )
 
 target_link_libraries(Quizlix
@@ -60,6 +62,31 @@ add_executable(network_test
 )
 
 target_link_libraries(network_test
+    Qt6::Core
+    Qt6::Network
+)
+
+
+add_executable(server_test
+    tests/server_test.cpp
+    network/Server.h
+    network/Server.cpp
+)
+
+target_link_libraries(server_test
+    Qt6::Core
+    Qt6::Network
+)
+
+add_executable(client_test
+    tests/client_test.cpp
+    network/Client.h
+    network/Client.cpp
+    network/NetworkMessage.h
+    network/NetworkMessage.cpp
+)
+
+target_link_libraries(client_test
     Qt6::Core
     Qt6::Network
 )

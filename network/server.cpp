@@ -1,10 +1,10 @@
-
 #include "Server.h"
 
 #include "NetworkMessage.h"
 
 #include <QJsonObject>
 #include <QJsonDocument>
+#include <QHostAddress>
 
 Server::Server(QObject *parent)
     : QObject(parent)
