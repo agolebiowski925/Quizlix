@@ -14,67 +14,128 @@
    <string>Quizlix</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="QLabel" name="titleLabel">
-    <property name="geometry">
-     <rect>
-      <x>370</x>
-      <y>210</y>
-      <width>231</width>
-      <height>131</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <pointsize>32</pointsize>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>QUIZLIX</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignmentFlag::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="createRoomButton">
-    <property name="geometry">
-     <rect>
-      <x>320</x>
-      <y>410</y>
-      <width>80</width>
-      <height>24</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Stwórz pokój</string>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="joinRoomButton">
-    <property name="geometry">
-     <rect>
-      <x>430</x>
-      <y>410</y>
-      <width>121</width>
-      <height>24</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Dołącz do pokoju</string>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="exitButton">
-    <property name="geometry">
-     <rect>
-      <x>570</x>
-      <y>410</y>
-      <width>80</width>
-      <height>24</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Wyjdź</string>
-    </property>
-   </widget>
+   <property name="styleSheet">
+    <string notr="true">background-color: #171923;</string>
+   </property>
+   <layout class="QVBoxLayout" name="verticalLayout_3">
+    <item>
+     <layout class="QVBoxLayout" name="verticalLayout_2">
+      <property name="spacing">
+       <number>15</number>
+      </property>
+      <property name="leftMargin">
+       <number>30</number>
+      </property>
+      <property name="topMargin">
+       <number>30</number>
+      </property>
+      <property name="rightMargin">
+       <number>30</number>
+      </property>
+      <property name="bottomMargin">
+       <number>30</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="titleLabel">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>80</height>
+         </size>
+        </property>
+        <property name="font">
+         <font>
+          <pointsize>-1</pointsize>
+          <bold>true</bold>
+         </font>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">color: white;
+font-size: 42px;
+font-weight: bold;</string>
+        </property>
+        <property name="text">
+         <string>QUIZLIX</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignmentFlag::AlignCenter</set>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="verticalLayout">
+        <item>
+         <widget class="QPushButton" name="createRoomButton">
+          <property name="minimumSize">
+           <size>
+            <width>260</width>
+            <height>55</height>
+           </size>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">background-color: #3478F6;
+color: white;
+border: none;
+border-radius: 12px;
+font-size: 17px;
+font-weight: bold;
+padding: 12px;
+</string>
+          </property>
+          <property name="text">
+           <string>Stwórz pokój</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="joinRoomButton">
+          <property name="minimumSize">
+           <size>
+            <width>60</width>
+            <height>55</height>
+           </size>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">background-color: #3478F6;
+color: white;
+border: none;
+border-radius: 12px;
+font-size: 17px;
+font-weight: bold;
+padding: 12px;</string>
+          </property>
+          <property name="text">
+           <string>Dołącz do pokoju</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="exitButton">
+          <property name="minimumSize">
+           <size>
+            <width>260</width>
+            <height>55</height>
+           </size>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">background-color: #3478F6;
+color: white;
+border: none;
+border-radius: 12px;
+font-size: 17px;
+font-weight: bold;
+padding: 12px;</string>
+          </property>
+          <property name="text">
+           <string>Wyjdź</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </item>
+   </layout>
   </widget>
   <widget class="QMenuBar" name="menubar"/>
   <widget class="QStatusBar" name="statusbar"/>
