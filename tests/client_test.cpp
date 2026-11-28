@@ -1,16 +1,46 @@
 
-#include <QCoreApplication> //aplikacja bez okna
-#include <QDebug> //potrzbne do wypisywania informacji w konsoli
+#include <QCoreApplication>
+#include <QDebug>
 #include <QJsonObject>
+#include <QHostAddress>
 
 #include "../network/client.h"
 #include "../network/networkmessage.h"
+#include "../network/serverdiscovery.h"
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication app(argc, argv); //uruchomienie środowiksa dla aplikacji konsolowej
+    QCoreApplication app(argc, argv);
 
     Client client;
+    ServerDiscovery discovery;
+
+    bool connecting = false;
+
+    QObject::connect(&discovery, &ServerDiscovery::serverFound,
+                     [&client, &connecting]
+                     (QHostAddress address,
+                      quint16 port,
+                      QString roomName)
+                     {
+                         if (connecting)
+                         {
+                             return;
+                         }
+
+                         connecting = true;
+
+                         qDebug() << "Laczenie z pokojem:"
+                                  << roomName;
+
+                         qDebug() << "Adres hosta:"
+                                  << address.toString();
+
+                         client.connectToServer(
+                             address.toString(),
+                             port
+                             );
+                     });
 
     QObject::connect(&client, &Client::connected,
                      [&client]()
@@ -18,6 +48,7 @@ int main(int argc, char *argv[])
                          qDebug() << "Klient polaczony z serwerem.";
 
                          QJsonObject object;
+
                          object["type"] = "join";
                          object["playerName"] = "Adam";
 
@@ -25,12 +56,6 @@ int main(int argc, char *argv[])
                              NetworkMessage::serialize(object);
 
                          client.sendMessage(message);
-                     });
-
-    QObject::connect(&client, &Client::connectionError,
-                     [](QString error)
-                     {
-                         qDebug() << "Blad klienta:" << error;
                      });
 
     QObject::connect(&client, &Client::messageReceived,
@@ -43,7 +68,25 @@ int main(int argc, char *argv[])
                                   << object;
                      });
 
-    client.connectToServer("192.168.1.22", 12345);
+    QObject::connect(&client, &Client::connectionError,
+                     [](QString error)
+                     {
+                         qDebug() << "Blad klienta:"
+                                  << error;
+                     });
 
-    return app.exec(); //uruchomienie pęli zdarzeń, żeby program się  nie zakończył
+    QObject::connect(&discovery, &ServerDiscovery::discoveryError,
+                     [](QString error)
+                     {
+                         qDebug() << "Blad wykrywania hosta:"
+                                  << error;
+                     });
+
+    if (!discovery.startSearching())
+    {
+        qDebug() << "Nie udalo sie rozpoczac wyszukiwania.";
+        return 1;
+    }
+
+    return app.exec();
 }
