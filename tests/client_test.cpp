@@ -69,10 +69,18 @@ int main(int argc, char *argv[])
                      });
 
     QObject::connect(&client, &Client::connectionError,
-                     [](QString error)
+                     [&connecting](QString error)
                      {
                          qDebug() << "Blad klienta:"
                                   << error;
+
+                         connecting = false;
+                     });
+
+    QObject::connect(&client, &Client::disconnected,
+                     [&connecting]()
+                     {
+                         connecting = false;
                      });
 
     QObject::connect(&discovery, &ServerDiscovery::discoveryError,

@@ -183,12 +183,12 @@ void ServerDiscovery::readPendingDatagrams()
 
         QString name = object["roomName"].toString();
 
-        qDebug() << "Znaleziono pokoj:"
-                 << name
-                 << "IP:"
-                 << sender.toString()
-                 << "Port:"
-                 << port;
+        // qDebug() << "Znaleziono pokoj:"
+        //          << name
+        //          << "IP:"
+        //          << sender.toString()
+        //          << "Port:"
+        //          << port;
 
         emit serverFound(
             sender,
