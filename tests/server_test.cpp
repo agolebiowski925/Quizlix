@@ -28,6 +28,9 @@ int main(int argc, char *argv[])
                          QByteArray message =
                              NetworkMessage::serialize(object);
 
+                         qDebug() << "Wysylam powitanie do gracza:"
+                                  << player.id;
+
                          server.sendToPlayer(player.id, message);
                      });
 

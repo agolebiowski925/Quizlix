@@ -5,6 +5,7 @@
 #include <QJsonObject>
 #include <QJsonDocument>
 #include <QHostAddress> //potrzebne do adresu IP
+#include <QDebug>
 
 Server::Server(QObject *parent)
     : QObject(parent)
@@ -182,15 +183,24 @@ void Server::sendToAll(const QByteArray& message)
 void Server::sendToPlayer(int playerId,
                           const QByteArray& message)
 {
-    if (!playerToSocket.contains(playerId))
+    QTcpSocket *socket = playerToSocket.value(playerId);
+
+    if (socket->state() != QTcpSocket::ConnectedState)
     {
+        qDebug() << "Socket gracza nie jest polaczony:"
+                 << playerId;
         return;
     }
 
-    QTcpSocket *socket = playerToSocket[playerId];
+    qDebug() << "Serwer wysyla do gracza:"
+             << playerId
+             << message;
 
-    if (socket->state() == QTcpSocket::ConnectedState)
-    {
-        socket->write(message);
-    }
+    qint64 bytes = socket->write(message);
+
+    qDebug() << "Wynik socket->write():"
+             << bytes;
+
+    socket->flush();
 }
+
