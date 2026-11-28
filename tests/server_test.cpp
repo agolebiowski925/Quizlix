@@ -15,6 +15,7 @@ int main(int argc, char *argv[])
     QObject::connect(&server, &Server::playerConnected,
                      [&server](Player player)
                      {
+                         qDebug() << "PLAYER CONNECTED - wysylam welcome";
                          qDebug() << "Dolaczyl gracz:"
                                   << player.name
                                   << "ID:"

@@ -1,4 +1,5 @@
 #include "client.h"
+#include <QDebug>
 
 Client::Client(QObject *parent)
     : QObject(parent)
@@ -48,7 +49,12 @@ void Client::sendMessage(const QByteArray& message)
 
 void Client::handleReadyRead()
 {
-    buffer.append(tcpSocket->readAll());
+    QByteArray received = tcpSocket->readAll();
+
+    qDebug() << "CLIENT OTRZYMAL:"
+             << received;
+
+    buffer.append(received);
     const int maxMessageSize = 64 * 1024;
 
     while (buffer.contains('\n'))
