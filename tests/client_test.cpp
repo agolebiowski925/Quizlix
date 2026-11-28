@@ -73,8 +73,6 @@ int main(int argc, char *argv[])
                      {
                          qDebug() << "Blad klienta:"
                                   << error;
-
-                         connecting = false;
                      });
 
     QObject::connect(&client, &Client::disconnected,

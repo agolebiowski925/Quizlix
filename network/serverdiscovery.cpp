@@ -136,13 +136,11 @@ void ServerDiscovery::readPendingDatagrams()
             );
 
         QHostAddress sender;
-        quint16 senderPort;
 
         udpSocket->readDatagram(
             datagram.data(),
             datagram.size(),
-            &sender,
-            &senderPort
+            &sender
             );
 
         // Host nie musi wykrywać własnego pokoju
@@ -182,13 +180,6 @@ void ServerDiscovery::readPendingDatagrams()
         }
 
         QString name = object["roomName"].toString();
-
-        // qDebug() << "Znaleziono pokoj:"
-        //          << name
-        //          << "IP:"
-        //          << sender.toString()
-        //          << "Port:"
-        //          << port;
 
         emit serverFound(
             sender,

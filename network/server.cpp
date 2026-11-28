@@ -3,7 +3,6 @@
 #include "networkmessage.h"
 
 #include <QJsonObject>
-#include <QJsonDocument>
 #include <QHostAddress> //potrzebne do adresu IP
 #include <QDebug>
 
@@ -184,6 +183,13 @@ void Server::sendToPlayer(int playerId,
                           const QByteArray& message)
 {
     QTcpSocket *socket = playerToSocket.value(playerId);
+
+    if (socket == nullptr)
+    {
+        qDebug() << "Nie znaleziono gracza o ID:"
+                 << playerId;
+        return;
+    }
 
     if (socket->state() != QTcpSocket::ConnectedState)
     {
