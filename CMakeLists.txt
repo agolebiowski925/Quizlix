@@ -27,8 +27,6 @@ qt_add_executable(Quizlix
     network/networkmessage.cpp
     network/serverdiscovery.h
     network/serverdiscovery.cpp
-    network/serverdiscovery.h
-    network/serverdiscovery.cpp
 )
 
 target_link_libraries(Quizlix

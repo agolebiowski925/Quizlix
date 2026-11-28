@@ -5,12 +5,14 @@
 
 #include "../network/server.h"
 #include "../network/networkmessage.h"
+#include "../network/serverdiscovery.h"
 
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
 
     Server server;
+    ServerDiscovery discovery;
 
     QObject::connect(&server, &Server::playerConnected,
                      [&server](Player player)
@@ -56,6 +58,12 @@ int main(int argc, char *argv[])
     }
 
     qDebug() << "Serwer uruchomiony na porcie 12345.";
+
+    if (!discovery.startHosting("Pokoj Quizlix", 12345))
+    {
+        qDebug() << "Nie udalo sie uruchomic wykrywania serwera.";
+        return 1;
+    }
 
     return app.exec();
 }
