@@ -1,12 +1,12 @@
 #pragma once
 
 #include <QObject>
-#include <QTcpServer>
+#include <QTcpServer> //nasłuchiwanie połączeń przychodzących
 #include <QTcpSocket>
 #include <QHash>
 #include <QByteArray>
 
-#include "../shared/Player.h"
+#include "../shared/Player.h" //struktoura opisująca gracza
 
 class Server : public QObject
 {

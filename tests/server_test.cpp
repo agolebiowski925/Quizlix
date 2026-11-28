@@ -1,8 +1,10 @@
 
 #include <QCoreApplication>
 #include <QDebug>
+#include <QJsonObject>
 
-#include "../network/Server.h"
+#include "../network/server.h"
+#include "../network/networkmessage.h"
 
 int main(int argc, char *argv[])
 {
@@ -11,12 +13,22 @@ int main(int argc, char *argv[])
     Server server;
 
     QObject::connect(&server, &Server::playerConnected,
-                     [](Player player)
+                     [&server](Player player)
                      {
                          qDebug() << "Dolaczyl gracz:"
                                   << player.name
                                   << "ID:"
                                   << player.id;
+
+                         QJsonObject object;
+                         object["type"] = "welcome";
+                         object["playerId"] = player.id;
+                         object["message"] = "Witaj na serwerze!";
+
+                         QByteArray message =
+                             NetworkMessage::serialize(object);
+
+                         server.sendToPlayer(player.id, message);
                      });
 
     QObject::connect(&server, &Server::messageReceived,

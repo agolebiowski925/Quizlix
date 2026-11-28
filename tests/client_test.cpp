@@ -1,14 +1,14 @@
 
-#include <QCoreApplication>
-#include <QDebug>
+#include <QCoreApplication> //aplikacja bez okna
+#include <QDebug> //potrzbne do wypisywania informacji w konsoli
 #include <QJsonObject>
 
-#include "../network/Client.h"
-#include "../network/NetworkMessage.h"
+#include "../network/client.h"
+#include "../network/networkmessage.h"
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication app(argc, argv);
+    QCoreApplication app(argc, argv); //uruchomienie środowiksa dla aplikacji konsolowej
 
     Client client;
 
@@ -33,7 +33,17 @@ int main(int argc, char *argv[])
                          qDebug() << "Blad klienta:" << error;
                      });
 
+    QObject::connect(&client, &Client::messageReceived,
+                     [](QByteArray message)
+                     {
+                         QJsonObject object =
+                             NetworkMessage::deserialize(message);
+
+                         qDebug() << "Wiadomosc od serwera:"
+                                  << object;
+                     });
+
     client.connectToServer("192.168.1.22", 12345);
 
-    return app.exec();
+    return app.exec(); //uruchomienie pęli zdarzeń, żeby program się  nie zakończył
 }

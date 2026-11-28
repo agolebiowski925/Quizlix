@@ -1,7 +1,7 @@
-#include "NetworkMessage.h"
+#include "networkmessage.h"
 
-#include <QJsonDocument>
-#include <QJsonParseError>
+#include <QJsonDocument> //obsługa dokumentów JSON
+#include <QJsonParseError> //błedy prasowania JSON
 
 QByteArray NetworkMessage::serialize(const QJsonObject& object)
 {

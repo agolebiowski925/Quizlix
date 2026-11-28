@@ -1,10 +1,10 @@
-#include "Server.h"
+#include "server.h"
 
-#include "NetworkMessage.h"
+#include "networkmessage.h"
 
 #include <QJsonObject>
 #include <QJsonDocument>
-#include <QHostAddress>
+#include <QHostAddress> //potrzebne do adresu IP
 
 Server::Server(QObject *parent)
     : QObject(parent)
@@ -84,10 +84,19 @@ void Server::handleNewConnection()
 void Server::handleReadyRead(QTcpSocket *socket)
 {
     buffers[socket].append(socket->readAll());
+    const int maxMessageSize = 64 * 1024;
 
     while (buffers[socket].contains('\n'))
     {
         int position = buffers[socket].indexOf('\n');
+
+        if (position > maxMessageSize)
+        {
+            emit connectionError("Wiadomosc jest za duza.");
+            buffers[socket].clear();
+            socket->abort();
+            return;
+        }
 
         QByteArray message =
             buffers[socket].left(position).trimmed();
@@ -99,7 +108,12 @@ void Server::handleReadyRead(QTcpSocket *socket)
             continue;
         }
 
-        int playerId = socketToPlayer[socket];
+        if (!socketToPlayer.contains(socket))
+        {
+            continue;
+        }
+
+        int playerId = socketToPlayer.value(socket);
 
         QJsonObject object =
             NetworkMessage::deserialize(message);
@@ -125,6 +139,12 @@ void Server::handleReadyRead(QTcpSocket *socket)
         }
 
         emit messageReceived(playerId, message);
+    }
+    if (buffers[socket].size() > maxMessageSize)
+    {
+        emit connectionError("Wiadomosc jest za duza.");
+        buffers[socket].clear();
+        socket->abort();
     }
 }
 

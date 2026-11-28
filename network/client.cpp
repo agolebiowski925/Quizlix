@@ -1,4 +1,4 @@
-#include "Client.h"
+#include "client.h"
 
 Client::Client(QObject *parent)
     : QObject(parent)
@@ -9,7 +9,11 @@ Client::Client(QObject *parent)
             this, &Client::connected);
 
     connect(tcpSocket, &QTcpSocket::disconnected,
-            this, &Client::disconnected);
+            this, [this]()
+            {
+                buffer.clear();
+                emit disconnected();
+            });
 
     connect(tcpSocket, &QTcpSocket::readyRead,
             this, &Client::handleReadyRead);
@@ -45,10 +49,19 @@ void Client::sendMessage(const QByteArray& message)
 void Client::handleReadyRead()
 {
     buffer.append(tcpSocket->readAll());
+    const int maxMessageSize = 64 * 1024;
 
     while (buffer.contains('\n'))
     {
         int position = buffer.indexOf('\n');
+
+        if (position > maxMessageSize)
+        {
+            emit connectionError("Wiadomosc jest za duza.");
+            buffer.clear();
+            tcpSocket->abort();
+            return;
+        }
 
         QByteArray message =
             buffer.left(position).trimmed();
@@ -59,5 +72,11 @@ void Client::handleReadyRead()
         {
             emit messageReceived(message);
         }
+    }
+    if (buffer.size() > maxMessageSize)
+    {
+        emit connectionError("Wiadomosc jest za duza.");
+        buffer.clear();
+        tcpSocket->abort();
     }
 }

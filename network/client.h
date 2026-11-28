@@ -1,8 +1,8 @@
-#pragma once
+#pragma once //zapobiega wielokrotnemu dołączeniu nagłówka
 
 #include <QObject>
-#include <QTcpSocket>
-#include <QByteArray>
+#include <QTcpSocket> //klasa obsługująca połączenie TCP
+#include <QByteArray> //klasa przechowująca dane w bajtach
 
 class Client : public QObject
 {
