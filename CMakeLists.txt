@@ -19,9 +19,16 @@ qt_add_executable(Quizlix
     shared/Player.h
     shared/Question.h
     shared/Answer.h
-    network/server.h network/server.cpp
-    network/client.h network/client.cpp
-    network/networkmessage.h network/networkmessage.cpp
+    network/server.h
+    network/server.cpp
+    network/client.h
+    network/client.cpp
+    network/networkmessage.h
+    network/networkmessage.cpp
+    network/serverdiscovery.h
+    network/serverdiscovery.cpp
+    network/serverdiscovery.h
+    network/serverdiscovery.cpp
 )
 
 target_link_libraries(Quizlix
@@ -51,6 +58,8 @@ add_executable(server_test
     network/server.cpp
     network/networkmessage.h
     network/networkmessage.cpp
+    network/serverdiscovery.h
+    network/serverdiscovery.cpp
 )
 
 target_link_libraries(server_test
@@ -64,6 +73,8 @@ add_executable(client_test
     network/client.cpp
     network/networkmessage.h
     network/networkmessage.cpp
+    network/serverdiscovery.h
+    network/serverdiscovery.cpp
 )
 
 target_link_libraries(client_test
