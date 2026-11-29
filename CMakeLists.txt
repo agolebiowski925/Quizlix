@@ -36,6 +36,10 @@ qt_add_executable(Quizlix
     gameplay/ScoreManager.cpp
     gameplay/GameManager.h
     gameplay/GameManager.cpp
+
+    createroom.h
+    createroom.cpp
+    createroom.ui
 )
 
 target_link_libraries(Quizlix

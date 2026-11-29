@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include "createroom.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -17,7 +18,13 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+private slots:
+    void onExitButtonClicked();
+
+    void onCreateRoomButtonClicked();
+
 private:
     Ui::MainWindow *ui;
+    CreateRoom createRoomWindow;
 };
 #endif // MAINWINDOW_H
