@@ -20,7 +20,6 @@ qt_add_executable(Quizlix
     shared/Player.h
     shared/Question.h
     shared/Answer.h
-
     network/client.cpp
     network/client.h
     network/server.cpp
@@ -78,3 +77,33 @@ qt_generate_deploy_app_script(
 )
 
 install(SCRIPT ${deploy_script})
+
+add_executable(server_test
+    tests/server_test.cpp
+    network/server.h
+    network/server.cpp
+    network/networkmessage.h
+    network/networkmessage.cpp
+    network/serverdiscovery.h
+    network/serverdiscovery.cpp
+)
+
+target_link_libraries(server_test
+    Qt6::Core
+    Qt6::Network
+)
+
+add_executable(client_test
+    tests/client_test.cpp
+    network/client.h
+    network/client.cpp
+    network/networkmessage.h
+    network/networkmessage.cpp
+    network/serverdiscovery.h
+    network/serverdiscovery.cpp
+)
+
+target_link_libraries(client_test
+    Qt6::Core
+    Qt6::Network
+)
