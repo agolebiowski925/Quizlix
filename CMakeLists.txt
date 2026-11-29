@@ -16,9 +16,27 @@ qt_add_executable(Quizlix
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
+
     shared/Player.h
     shared/Question.h
     shared/Answer.h
+
+    network/client.cpp
+    network/client.h
+    network/server.cpp
+    network/server.h
+    network/networkmessage.cpp
+    network/networkmessage.h
+    network/serverdiscovery.cpp
+    network/serverdiscovery.h
+
+    gameplay/QuestionDatabase.h
+    gameplay/QuestionManager.h
+    gameplay/QuestionManager.cpp
+    gameplay/ScoreManager.h
+    gameplay/ScoreManager.cpp
+    gameplay/GameManager.h
+    gameplay/GameManager.cpp
 )
 
 target_link_libraries(Quizlix
@@ -26,6 +44,25 @@ target_link_libraries(Quizlix
         Qt::Core
         Qt::Widgets
         Qt::Network
+)
+
+add_executable(QuizlixGameplayTest
+    tests/gameplay_test.cpp
+    shared/Player.h
+    shared/Question.h
+    shared/Answer.h
+    gameplay/QuestionDatabase.h
+    gameplay/QuestionManager.h
+    gameplay/QuestionManager.cpp
+    gameplay/ScoreManager.h
+    gameplay/ScoreManager.cpp
+    gameplay/GameManager.h
+    gameplay/GameManager.cpp
+)
+
+target_link_libraries(QuizlixGameplayTest
+    PRIVATE
+        Qt::Core
 )
 
 install(TARGETS Quizlix
