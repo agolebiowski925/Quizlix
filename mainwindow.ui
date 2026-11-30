@@ -91,7 +91,7 @@ padding: 12px;
          <widget class="QPushButton" name="joinRoomButton">
           <property name="minimumSize">
            <size>
-            <width>60</width>
+            <width>260</width>
             <height>55</height>
            </size>
           </property>
