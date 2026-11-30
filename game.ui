@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Game</class>
+ <widget class="QWidget" name="Game">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>900</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">background-color: #171923;</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout_2">
+   <item>
+    <layout class="QVBoxLayout" name="verticalLayout">
+     <property name="spacing">
+      <number>20</number>
+     </property>
+     <property name="leftMargin">
+      <number>40</number>
+     </property>
+     <property name="topMargin">
+      <number>30</number>
+     </property>
+     <property name="rightMargin">
+      <number>40</number>
+     </property>
+     <property name="bottomMargin">
+      <number>30</number>
+     </property>
+     <item>
+      <widget class="QLabel" name="titleLabel">
+       <property name="styleSheet">
+        <string notr="true">color: white;
+font-size: 32px;
+font-weight: bold;</string>
+       </property>
+       <property name="text">
+        <string>QUIZLIX</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="questionNumberLabel">
+       <property name="styleSheet">
+        <string notr="true">color: #AAB2C5;
+font-size: 16px;
+font-weight: bold;</string>
+       </property>
+       <property name="text">
+        <string>PYTANIE 1 / 10</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="questionLabel">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>120</height>
+        </size>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">background-color: #252A3A;
+color: white;
+border: 1px solid #3478F6;
+border-radius: 12px;
+font-size: 23px;
+font-weight: bold;
+padding: 20px;</string>
+       </property>
+       <property name="text">
+        <string>Tutaj pojawi się pytanie</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignCenter</set>
+       </property>
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <layout class="QGridLayout" name="gridLayout">
+       <property name="spacing">
+        <number>15</number>
+       </property>
+       <item row="0" column="0">
+        <widget class="QPushButton" name="answerAButton">
+         <property name="minimumSize">
+          <size>
+           <width>200</width>
+           <height>75</height>
+          </size>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">background-color: #3478F6;
+color: white;
+border: none;
+border-radius: 12px;
+font-size: 18px;
+font-weight: bold;
+padding: 15px;</string>
+         </property>
+         <property name="text">
+          <string>Odpowiedź A</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QPushButton" name="answerBButton">
+         <property name="minimumSize">
+          <size>
+           <width>200</width>
+           <height>75</height>
+          </size>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">background-color: #3478F6;
+color: white;
+border: none;
+border-radius: 12px;
+font-size: 18px;
+font-weight: bold;
+padding: 15px;</string>
+         </property>
+         <property name="text">
+          <string>Odpowiedź B</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QPushButton" name="answerCButton">
+         <property name="minimumSize">
+          <size>
+           <width>200</width>
+           <height>75</height>
+          </size>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">background-color: #3478F6;
+color: white;
+border: none;
+border-radius: 12px;
+font-size: 18px;
+font-weight: bold;
+padding: 15px;</string>
+         </property>
+         <property name="text">
+          <string>Odpowiedź C</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="1">
+        <widget class="QPushButton" name="answerDButton">
+         <property name="minimumSize">
+          <size>
+           <width>200</width>
+           <height>75</height>
+          </size>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">background-color: #3478F6;
+color: white;
+border: none;
+border-radius: 12px;
+font-size: 18px;
+font-weight: bold;
+padding: 15px;</string>
+         </property>
+         <property name="text">
+          <string>Odpowiedź D</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <widget class="QLabel" name="timerLabel">
+       <property name="styleSheet">
+        <string notr="true">color: #AAB2C5;
+font-size: 20px;
+font-weight: bold;</string>
+       </property>
+       <property name="text">
+        <string>Pozostały czas: 20 s</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignmentFlag::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

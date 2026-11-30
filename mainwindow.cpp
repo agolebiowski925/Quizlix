@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include <QDebug>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -14,6 +15,23 @@ MainWindow::MainWindow(QWidget *parent)
     connect(&joinRoomWindow, &JoinRoom::backRequested, this, [this]() {
         joinRoomWindow.hide();
         this->show();
+    });
+    connect(&lobbyWindow, &Lobby::leaveRequested, this, [this]() {
+        lobbyWindow.hide();
+        this->show();
+    });
+    connect(&createRoomWindow, &CreateRoom::createRequested, this, [this](int questionCount) {
+        qDebug() << "Liczba pytań:" << questionCount;
+
+        createRoomWindow.hide();
+        lobbyWindow.show();
+    });
+    connect(&lobbyWindow, &Lobby::startRequested, this, [this]() {
+        lobbyWindow.hide();
+        gameWindow.show();
+    });
+    connect(&gameWindow, &Game::answerSelected, this, [](int answerIndex) {
+        qDebug() << "Wybrano odpowiedź:" << answerIndex;
     });
     connect(&joinRoomWindow, &JoinRoom::joinRequested, this, &MainWindow::onJoinRequested);
     connect(ui->createRoomButton, &QPushButton::clicked, this, &MainWindow::onCreateRoomButtonClicked);
@@ -51,5 +69,8 @@ void MainWindow::onJoinRequested(QString nick, QString ip, quint16 port)
     qDebug() << "Nick:" << nick;
     qDebug() << "IP:" << ip;
     qDebug() << "Port:" << port;
+
+    joinRoomWindow.hide();
+    lobbyWindow.show();
 }
 

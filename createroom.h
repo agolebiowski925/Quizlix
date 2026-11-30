@@ -17,9 +17,12 @@ public:
 
 signals:
     void backRequested();
+    void createRequested(int questionCount);
 
 private slots:
     void onBackButtonClicked();
+
+    void onCreateButtonClicked();
 
 private:
     Ui::CreateRoom *ui;

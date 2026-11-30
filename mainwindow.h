@@ -4,6 +4,8 @@
 #include <QMainWindow>
 #include "createroom.h"
 #include "joinroom.h"
+#include "lobby.h"
+#include "game.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -32,5 +34,7 @@ private:
     Ui::MainWindow *ui;
     CreateRoom createRoomWindow;
     JoinRoom joinRoomWindow;
+    Lobby lobbyWindow;
+    Game gameWindow;
 };
 #endif // MAINWINDOW_H

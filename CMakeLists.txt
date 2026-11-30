@@ -21,6 +21,8 @@ qt_add_executable(Quizlix
     shared/Answer.h
     createroom.h createroom.cpp createroom.ui
     joinroom.h joinroom.cpp joinroom.ui
+    lobby.h lobby.cpp lobby.ui
+    game.h game.cpp game.ui
 )
 
 target_link_libraries(Quizlix
