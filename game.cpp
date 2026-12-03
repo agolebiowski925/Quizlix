@@ -28,9 +28,7 @@ Game::Game(QWidget *parent) :
         handleAnswer(3);
     });
 
-    setTimeRemaining(15);
     setupResultsOverlay();
-    showResults("DOBRZE!", 850, 4250);
 }
 
 Game::~Game()
@@ -96,8 +94,8 @@ void Game::resetAnswers() {
     ui->feedbackLabel->clear();
 }
 
-void Game::setQuestion(const Question &question, int questionNumber, int totalQuestions)
-{
+void Game::setQuestion(const Question &question, int questionNumber, int totalQuestions) {
+    hideResults();
     ui->questionLabel->setText(question.text);
     ui->answerAButton->setText(question.answers.value(0));
     ui->answerBButton->setText(question.answers.value(1));
@@ -112,6 +110,7 @@ void Game::setQuestion(const Question &question, int questionNumber, int totalQu
 }
 
 void Game::clearQuestion() {
+    hideResults();
     ui->questionLabel->clear();
     ui->answerAButton->setText("");
     ui->answerBButton->setText("");
@@ -225,7 +224,10 @@ void Game::setupResultsOverlay() {
 
 void Game::resizeEvent(QResizeEvent *event) {
     QWidget::resizeEvent(event);
-    resultsOverlay->setGeometry(rect());
+
+    if(resultsOverlay != nullptr) {
+       resultsOverlay->setGeometry(rect());
+    }
 }
 
 void Game::showResults(const QString &result, int pointsGained, int totalPoints) {
