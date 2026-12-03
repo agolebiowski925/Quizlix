@@ -41,7 +41,7 @@ private:
     Ui::Game *ui;
 
     void setupResultsOverlay();
-    QWidget *resultsOverlay;
+    QWidget *resultsOverlay =nullptr;
     QLabel *resultTitleLabel;
     QLabel *pointsGainedLabel;
     QLabel *totalPointsLabel;

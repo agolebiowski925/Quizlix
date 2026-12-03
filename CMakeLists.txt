@@ -23,6 +23,7 @@ qt_add_executable(Quizlix
     joinroom.h joinroom.cpp joinroom.ui
     lobby.h lobby.cpp lobby.ui
     game.h game.cpp game.ui
+    ranking.h ranking.cpp ranking.ui
 )
 
 target_link_libraries(Quizlix

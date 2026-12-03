@@ -36,7 +36,12 @@ MainWindow::MainWindow(QWidget *parent)
     connect(&joinRoomWindow, &JoinRoom::joinRequested, this, &MainWindow::onJoinRequested);
     connect(ui->createRoomButton, &QPushButton::clicked, this, &MainWindow::onCreateRoomButtonClicked);
     connect(ui->exitButton, &QPushButton::clicked, this, &MainWindow::onExitButtonClicked);
-
+    connect(&rankingWindow, &Ranking::backRequested, this, [this]() {
+        rankingWindow.hide();
+        rankingWindow.clearRanking();
+        gameWindow.clearQuestion();
+        this->show();
+    });
 
 }
 
@@ -72,5 +77,11 @@ void MainWindow::onJoinRequested(QString nick, QString ip, quint16 port)
 
     joinRoomWindow.hide();
     lobbyWindow.show();
+}
+
+void MainWindow::showRanking() {
+    gameWindow.hideResults();
+    gameWindow.hide();
+    rankingWindow.show();
 }
 
