@@ -188,22 +188,6 @@ padding: 15px;</string>
       </layout>
      </item>
      <item>
-      <widget class="QLabel" name="feedbackLabel">
-       <property name="styleSheet">
-        <string notr="true">color: #AAB2C5;
-font-size: 16px;
-font-weight: bold;
-padding: 8px;</string>
-       </property>
-       <property name="text">
-        <string/>
-       </property>
-       <property name="alignment">
-        <set>Qt::AlignmentFlag::AlignCenter</set>
-       </property>
-      </widget>
-     </item>
-     <item>
       <widget class="QLabel" name="timerLabel">
        <property name="styleSheet">
         <string notr="true">color: #AAB2C5;
