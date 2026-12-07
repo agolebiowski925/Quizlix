@@ -2,8 +2,7 @@
 
 #include <QString>
 
-struct Player
-{
+struct Player {
     int id = 0;
     QString name;
     int points = 0;

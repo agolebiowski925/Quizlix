@@ -5,8 +5,7 @@
 
 namespace QuestionDatabase {
 
-inline QList<Question> defaultQuestions()
-{
+inline QList<Question> defaultQuestions() {
     return {
         Question{1, "Matematyka", "Ile wynosi 2 + 2?", {"3", "4", "5", "6"}, 1},
         Question{2, "Geografia", "Jaka jest stolica Polski?", {"Kraków", "Gdańsk", "Warszawa", "Wrocław"}, 2},

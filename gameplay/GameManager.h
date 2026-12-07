@@ -8,13 +8,15 @@
 #include "../shared/Player.h"
 #include "../shared/Question.h"
 
-class GameManager
-{
+class GameManager {
 public:
     GameManager();
 
     void startGame(const QList<Player>& players);
     void endGame();
+    void setQuestions(const QList<Question>& questions);
+    void addPlayer(const Player& player);
+    void removePlayer(int playerId);
     bool isGameRunning() const;
 
     Question startNextRound();
@@ -24,6 +26,9 @@ public:
 
     const Question& currentQuestion() const;
     int roundNumber() const;
+    bool hasMoreRounds() const;
+    bool allPlayersAnswered() const;
+    int playerCount() const;
 
 private:
     QuestionManager m_questionManager;

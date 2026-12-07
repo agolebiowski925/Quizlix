@@ -2,24 +2,20 @@
 #include "QuestionDatabase.h"
 #include <QRandomGenerator>
 
-QuestionManager::QuestionManager()
-{
+QuestionManager::QuestionManager() {
     loadQuestions(QuestionDatabase::defaultQuestions());
 }
 
-void QuestionManager::loadQuestions(const QList<Question>& questions)
-{
+void QuestionManager::loadQuestions(const QList<Question>& questions) {
     m_questions = questions;
     m_usedQuestionIds.clear();
 }
 
-void QuestionManager::reset()
-{
+void QuestionManager::reset() {
     m_usedQuestionIds.clear();
 }
 
-Question QuestionManager::getNextQuestion()
-{
+Question QuestionManager::getNextQuestion() {
     QList<Question> available;
     available.reserve(m_questions.size());
 
@@ -39,13 +35,11 @@ Question QuestionManager::getNextQuestion()
     return chosen;
 }
 
-bool QuestionManager::hasMoreQuestions() const
-{
+bool QuestionManager::hasMoreQuestions() const {
     return m_usedQuestionIds.size() < m_questions.size();
 }
 
-const Question* QuestionManager::findQuestionById(int questionId) const
-{
+const Question* QuestionManager::findQuestionById(int questionId) const {
     for (const Question& q : m_questions) {
         if (q.id == questionId) {
             return &q;
