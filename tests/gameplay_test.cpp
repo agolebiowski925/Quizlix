@@ -30,6 +30,7 @@ int main(int argc, char *argv[]) {
     qDebug() << "Są jeszcze rundy:" << game.hasMoreRounds();
 
     const bool invalidPlayerAccepted = game.submitAnswer(Answer{99, q1.id, q1.correctAnswer});
+    Q_ASSERT(!invalidPlayerAccepted);
 
     return 0;
 }
