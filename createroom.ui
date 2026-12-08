@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>Quizlix - Stwórz pokój</string>
   </property>
   <property name="styleSheet">
    <string notr="true">background-color: #171923;</string>
@@ -105,7 +105,7 @@ font-size: 16px;</string>
        <property name="maximumSize">
         <size>
          <width>16777215</width>
-         <height>55</height>
+         <height>16777215</height>
         </size>
        </property>
        <property name="styleSheet">
@@ -133,7 +133,7 @@ padding: 12px;</string>
        <property name="maximumSize">
         <size>
          <width>16777215</width>
-         <height>55</height>
+         <height>16777215</height>
         </size>
        </property>
        <property name="styleSheet">

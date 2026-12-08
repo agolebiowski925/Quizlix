@@ -20,6 +20,7 @@ qt_add_executable(Quizlix
     shared/Player.h
     shared/Question.h
     shared/Answer.h
+
     network/client.cpp
     network/client.h
     network/server.cpp
@@ -40,6 +41,23 @@ qt_add_executable(Quizlix
     createroom.h
     createroom.cpp
     createroom.ui
+
+    joinroom.h
+    joinroom.cpp
+    joinroom.ui
+
+    lobby.h
+    lobby.cpp
+    lobby.ui
+
+    game.h
+    game.cpp
+    game.ui
+
+    ranking.h
+    ranking.cpp
+    ranking.ui
+
 )
 
 target_link_libraries(Quizlix

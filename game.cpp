@@ -1,0 +1,245 @@
+#include "game.h"
+#include "ui_game.h"
+#include <QPushButton>
+#include <QString>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QFrame>
+#include <QResizeEvent>
+
+Game::Game(QWidget *parent) :
+    QWidget(parent),
+    ui(new Ui::Game)
+{
+    ui->setupUi(this);
+    connect(ui->answerAButton, &QPushButton::clicked, this, [this]() {
+        handleAnswer(0);
+    });
+
+    connect(ui->answerBButton, &QPushButton::clicked, this, [this]() {
+        handleAnswer(1);
+    });
+
+    connect(ui->answerCButton, &QPushButton::clicked, this, [this]() {
+        handleAnswer(2);
+    });
+
+    connect(ui->answerDButton, &QPushButton::clicked, this, [this]() {
+        handleAnswer(3);
+    });
+
+    setupResultsOverlay();
+}
+
+Game::~Game()
+{
+    delete ui;
+}
+
+void Game::handleAnswer(int answerIndex) {
+    QPushButton* buttons[] = {
+        ui->answerAButton,
+        ui->answerBButton,
+        ui->answerCButton,
+        ui->answerDButton
+    };
+    for(int i = 0; i < 4; i++) {
+        buttons[i]->setEnabled(false);
+        if(i != answerIndex) {
+            buttons[i]->setStyleSheet(
+                "background-color: #252A3A;"
+                "color: #777F94;"
+                "border: none;"
+                "border-radius: 12px;"
+                "font-size: 18px;"
+                "font-weight: bold;"
+                "padding: 15px;"
+                );
+        }
+    }
+
+    if(answerIndex == 0) {
+        setFeedback("Wybrano odpowiedź A");
+    } else if(answerIndex == 1) {
+        setFeedback("Wybrano odpowiedź B");
+    } else if(answerIndex == 2) {
+        setFeedback("Wybrano odpowiedź C");
+    } else if(answerIndex == 3) {
+        setFeedback("Wybrano odpowiedź D");
+    }
+
+    emit answerSelected(answerIndex);
+}
+
+void Game::resetAnswers() {
+    QPushButton* buttons[] = {
+        ui->answerAButton,
+        ui->answerBButton,
+        ui->answerCButton,
+        ui->answerDButton
+    };
+    for(int i = 0; i < 4; i++) {
+        buttons[i]->setEnabled(true);
+        buttons[i]->setStyleSheet(
+            "background-color: #3478F6;"
+            "color: white;"
+            "border: none;"
+            "border-radius: 12px;"
+            "font-size: 18px;"
+            "font-weight: bold;"
+            "padding: 15px;"
+            );
+    }
+
+    ui->feedbackLabel->clear();
+}
+
+void Game::setQuestion(const Question &question, int questionNumber, int totalQuestions) {
+    hideResults();
+    ui->questionLabel->setText(question.text);
+    ui->answerAButton->setText(question.answers.value(0));
+    ui->answerBButton->setText(question.answers.value(1));
+    ui->answerCButton->setText(question.answers.value(2));
+    ui->answerDButton->setText(question.answers.value(3));
+
+    ui->questionNumberLabel->setText(
+        QString("PYTANIE %1 / %2").arg(questionNumber).arg(totalQuestions)
+        );
+
+    resetAnswers();
+}
+
+void Game::clearQuestion() {
+    hideResults();
+    ui->questionLabel->clear();
+    ui->answerAButton->setText("");
+    ui->answerBButton->setText("");
+    ui->answerCButton->setText("");
+    ui->answerDButton->setText("");
+    ui->questionNumberLabel->clear();
+
+    resetAnswers();
+
+}
+
+void Game::setFeedback(const QString &message) {
+    ui->feedbackLabel->setText(message);
+}
+
+void Game::setTimeRemaining(int sec) {
+    ui->timerLabel->setText(QString("Pozostały czas: %1 s").arg(sec));
+}
+
+void Game::lockAnswers() {
+    QPushButton* buttons[] = {
+        ui->answerAButton,
+        ui->answerBButton,
+        ui->answerCButton,
+        ui->answerDButton
+    };
+    for(int i = 0; i < 4; i++) {
+        buttons[i]->setEnabled(false);
+        buttons[i]->setStyleSheet(
+            "background-color: #252A3A;"
+            "color: #777F94;"
+            "border: none;"
+            "border-radius: 12px;"
+            "font-size: 18px;"
+            "font-weight: bold;"
+            "padding: 15px;"
+            );
+    }
+}
+
+void Game::setupResultsOverlay() {
+    resultsOverlay = new QWidget(this);
+    resultsOverlay->setStyleSheet(
+        "background-color: rgba(0, 0, 0, 160);"
+        );
+
+    QVBoxLayout *overlayLayout = new QVBoxLayout(resultsOverlay);
+    overlayLayout->setContentsMargins(20, 20, 20, 20);
+    overlayLayout->addStretch();
+
+    QHBoxLayout *centerLayout = new QHBoxLayout();
+    centerLayout->addStretch();
+
+    QFrame *panel = new QFrame();
+    panel->setMinimumWidth(200);
+    panel->setMaximumWidth(520);
+    panel->setStyleSheet(
+        "QFrame {"
+        "background-color: #252A3A;"
+        "border: 1px solid #52617D;"
+        "border-radius: 18px"
+        "}"
+        );
+
+    QVBoxLayout *panelLayout = new QVBoxLayout(panel);
+    panelLayout->setContentsMargins(25, 25, 25, 25);
+    panelLayout->setSpacing(15);
+
+    resultTitleLabel = new QLabel("Dobra odpowiedź!");
+    resultTitleLabel->setAlignment(Qt::AlignCenter);
+    resultTitleLabel->setStyleSheet(
+        "color: #62D99B;"
+        "font-size: 30px;"
+        "font-weight: bold;"
+        "border: none;"
+        "background: transparent;"
+        );
+
+    pointsGainedLabel = new QLabel("+1000 pkt");
+    pointsGainedLabel->setAlignment(Qt::AlignCenter);
+    pointsGainedLabel->setStyleSheet(
+        "color: white;"
+        "font-size: 28px;"
+        "font-weight: bold;"
+        "border: none;"
+        "background: transparent;"
+        );
+
+    totalPointsLabel = new QLabel("Twoje punkty: 1000");
+    totalPointsLabel->setAlignment(Qt::AlignCenter);
+    totalPointsLabel->setStyleSheet(
+        "color: #AAB2C5;"
+        "font-size: 17px;"
+        "font-weight: bold;"
+        "border: none;"
+        "background: transparent;"
+        );
+
+    panelLayout->addWidget(resultTitleLabel);
+    panelLayout->addWidget(pointsGainedLabel);
+    panelLayout->addWidget(totalPointsLabel);
+
+    centerLayout->addWidget(panel);
+    centerLayout->addStretch();
+
+    overlayLayout->addLayout(centerLayout);
+    overlayLayout->addStretch();
+
+    resultsOverlay->hide();
+}
+
+void Game::resizeEvent(QResizeEvent *event) {
+    QWidget::resizeEvent(event);
+
+    if(resultsOverlay != nullptr) {
+       resultsOverlay->setGeometry(rect());
+    }
+}
+
+void Game::showResults(const QString &result, int pointsGained, int totalPoints) {
+    resultTitleLabel->setText(result);
+    pointsGainedLabel->setText(QString("+ %1 pkt").arg(pointsGained));
+    totalPointsLabel->setText(QString("Twoje punkty: %1").arg(totalPoints));
+
+    resultsOverlay->setGeometry(rect());
+    resultsOverlay->raise();
+    resultsOverlay->show();
+}
+
+void Game::hideResults() {
+    resultsOverlay->hide();
+}
