@@ -3,8 +3,7 @@
 #include <QString>
 #include <QStringList>
 
-struct Question
-{
+struct Question {
     int id = 0;
     QString category;
     QString text;

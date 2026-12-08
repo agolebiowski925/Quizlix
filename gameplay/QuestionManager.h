@@ -4,8 +4,7 @@
 #include <QSet>
 #include "../shared/Question.h"
 
-class QuestionManager
-{
+class QuestionManager {
 public:
     QuestionManager();
 

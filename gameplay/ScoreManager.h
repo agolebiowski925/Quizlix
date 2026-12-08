@@ -6,8 +6,7 @@
 #include "../shared/Player.h"
 #include "../shared/Question.h"
 
-class ScoreManager
-{
+class ScoreManager {
 public:
     static constexpr int kPointsPerCorrectAnswer = 100;
 
@@ -15,7 +14,8 @@ public:
     void addOrUpdatePlayer(const Player& player);
     void removePlayer(int playerId);
     void resetScores();
-
+    bool hasPlayer(int playerId) const;
+    int playerCount() const;
     bool checkAnswer(const Answer& answer, const Question& question) const;
     int calculatePoints(const Answer& answer, const Question& question) const;
     void applyAnswer(const Answer& answer, const Question& question);

@@ -2,8 +2,7 @@
 #include <QDebug>
 #include "../gameplay/GameManager.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     QCoreApplication app(argc, argv);
 
     GameManager game;
@@ -19,7 +18,6 @@ int main(int argc, char *argv[])
     Question q1 = game.startNextRound();
     qDebug() << "Runda:" << game.roundNumber() << "| Pytanie:" << q1.text;
 
-    // Maks odpowiada poprawnie, Kacper błędnie
     game.submitAnswer(Answer{2, q1.id, q1.correctAnswer});
     game.submitAnswer(Answer{3, q1.id, static_cast<int>((q1.correctAnswer + 1) % q1.answers.size())});
 
@@ -27,6 +25,12 @@ int main(int argc, char *argv[])
     for (const Player& p : ranking) {
         qDebug() << p.name << "-" << p.points << "pkt";
     }
+
+    qDebug() << "Wszyscy odpowiedzieli:" << game.allPlayersAnswered();
+    qDebug() << "Są jeszcze rundy:" << game.hasMoreRounds();
+
+    const bool invalidPlayerAccepted = game.submitAnswer(Answer{99, q1.id, q1.correctAnswer});
+    Q_ASSERT(!invalidPlayerAccepted);
 
     return 0;
 }
