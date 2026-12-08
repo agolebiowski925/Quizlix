@@ -167,6 +167,7 @@ MainWindow::MainWindow(QWidget *parent)
                 }
                 else if (type == "question")
                 {
+                    qDebug() << "CLIENT: Otrzymano pytanie!";
                     Question question;
 
                     question.id = object["id"].toInt();
@@ -564,6 +565,8 @@ void MainWindow::sendQuestionToPlayers(const Question& question)
     server.sendToAll(
         NetworkMessage::serialize(object)
         );
+    qDebug() << "HOST: Wysylam pytanie:"
+             << question.text;
 }
 
 void MainWindow::updateRanking()
