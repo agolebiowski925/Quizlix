@@ -168,16 +168,27 @@ void Server::handleDisconnect(QTcpSocket *socket)
     socket->deleteLater();
 }
 
+
 void Server::sendToAll(const QByteArray& message)
 {
     for (QTcpSocket *socket : socketToPlayer.keys())
     {
         if (socket->state() == QTcpSocket::ConnectedState)
         {
-            socket->write(message);
+            qDebug() << "Serwer wysyla wiadomosc do gracza:"
+                     << socketToPlayer.value(socket)
+                     << message;
+
+            qint64 bytes = socket->write(message);
+
+            qDebug() << "Wynik socket->write():"
+                     << bytes;
+
+            socket->flush();
         }
     }
 }
+
 
 void Server::sendToPlayer(int playerId,
                           const QByteArray& message)
