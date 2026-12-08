@@ -2,11 +2,11 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include "createroom.h"
-#include "joinroom.h"
-#include "lobby.h"
-#include "game.h"
-#include "ranking.h"
+#include "interface/createroom.h"
+#include "interface/joinroom.h"
+#include "interface/lobby.h"
+#include "interface/game.h"
+#include "interface/ranking.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {

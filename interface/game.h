@@ -3,7 +3,7 @@
 
 #include <QWidget>
 #include <QLabel>
-#include "shared/Question.h"
+#include "../shared/Question.h"
 
 namespace Ui {
 class Game;

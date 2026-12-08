@@ -38,25 +38,25 @@ qt_add_executable(Quizlix
     gameplay/GameManager.h
     gameplay/GameManager.cpp
 
-    createroom.h
-    createroom.cpp
-    createroom.ui
+    interface/createroom.h
+    interface/createroom.cpp
+    interface/createroom.ui
 
-    joinroom.h
-    joinroom.cpp
-    joinroom.ui
+    interface/joinroom.h
+    interface/joinroom.cpp
+    interface/joinroom.ui
 
-    lobby.h
-    lobby.cpp
-    lobby.ui
+    interface/lobby.h
+    interface/lobby.cpp
+    interface/lobby.ui
 
-    game.h
-    game.cpp
-    game.ui
+    interface/game.h
+    interface/game.cpp
+    interface/game.ui
 
-    ranking.h
-    ranking.cpp
-    ranking.ui
+    interface/ranking.h
+    interface/ranking.cpp
+    interface/ranking.ui
 
 )
 
