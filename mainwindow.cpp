@@ -83,13 +83,6 @@ MainWindow::MainWindow(QWidget *parent)
 
                 players.clear();
 
-                Player host;
-                host.id = 0;
-                host.name = "Host";
-                host.points = 0;
-
-                players.append(host);
-
                 lobbyWindow.setHost(true);
                 updateLobby();
 
@@ -171,6 +164,33 @@ MainWindow::MainWindow(QWidget *parent)
                     }
 
                     updateLobby();
+                }
+                else if (type == "question")
+                {
+                    Question question;
+
+                    question.id = object["id"].toInt();
+                    question.category = object["category"].toString();
+                    question.text = object["text"].toString();
+
+                    QJsonArray answers = object["answers"].toArray();
+
+                    for (const QJsonValue& value : answers)
+                    {
+                        question.answers.append(value.toString());
+                    }
+
+                    currentQuestionId = question.id;
+
+                    gameWindow.setQuestion(
+                        question,
+                        object["round"].toInt(),
+                        object["totalQuestions"].toInt()
+                        );
+
+                    lobbyWindow.hide();
+                    rankingWindow.hide();
+                    gameWindow.show();
                 }
             });
 
@@ -262,6 +282,59 @@ MainWindow::MainWindow(QWidget *parent)
                 sendPlayersToClients();
             });
 
+    connect(&server, &Server::messageReceived,
+            this, [this](int playerId, QByteArray message)
+            {
+                if (!isHost || !gameManager.isGameRunning())
+                {
+                    return;
+                }
+
+                QJsonObject object =
+                    NetworkMessage::deserialize(message);
+
+                if (object["type"].toString() != "answer")
+                {
+                    return;
+                }
+
+                Answer answer;
+
+                answer.playerId = playerId;
+                answer.questionId = object["questionId"].toInt();
+                answer.answerId = object["answerId"].toInt();
+
+                if (!gameManager.submitAnswer(answer))
+                {
+                    return;
+                }
+
+                if (gameManager.allPlayersAnswered())
+                {
+                    finishCurrentQuestion();
+                }
+            });
+
+    connect(&gameWindow, &Game::answerSelected,
+            this, [this](int answerIndex)
+            {
+                if (isHost || !isInRoom)
+                {
+                    return;
+                }
+
+                QJsonObject object;
+
+                object["type"] = "answer";
+                object["questionId"] = currentQuestionId;
+                object["answerId"] = answerIndex;
+
+                client.sendMessage(
+                    NetworkMessage::serialize(object)
+                    );
+
+                gameWindow.setFeedback("Odpowiedź wysłana!");
+            });
 
     // Obsługa błędów serwera
     connect(&server, &Server::connectionError,
@@ -274,14 +347,7 @@ MainWindow::MainWindow(QWidget *parent)
     // Na tym etapie przycisk rozpoczęcia gry
     // jeszcze nie uruchamia rozgrywki.
     connect(&lobbyWindow, &Lobby::startRequested,
-            this, [this]()
-            {
-                QMessageBox::information(
-                    &lobbyWindow,
-                    "Informacja",
-                    "Mechanizm rozgrywki zostanie podłączony w kolejnym etapie."
-                    );
-            });
+            this, &MainWindow::startGame);
 
 
     // Ranking
@@ -394,4 +460,127 @@ void MainWindow::leaveRoom()
 
     lobbyWindow.hide();
     show();
+}
+
+void MainWindow::startGame()
+{
+    if (!isHost)
+    {
+        return;
+    }
+
+    if (players.isEmpty())
+    {
+        QMessageBox::warning(
+            &lobbyWindow,
+            "Brak graczy",
+            "Do pokoju musi dołączyć przynajmniej jeden gracz."
+            );
+        return;
+    }
+
+    gameManager.setQuestions(QuestionDatabase::defaultQuestions());
+    gameManager.startGame(players);
+
+    questionCount = 5;
+
+    lobbyWindow.hide();
+    gameWindow.show();
+
+    startNextQuestion();
+}
+
+
+void MainWindow::startNextQuestion()
+{
+    if (!gameManager.isGameRunning())
+    {
+        return;
+    }
+
+    Question question = gameManager.startNextRound();
+
+    if (question.id == 0)
+    {
+        gameManager.endGame();
+        updateRanking();
+        return;
+    }
+
+    gameWindow.setQuestion(
+        question,
+        gameManager.roundNumber(),
+        questionCount
+        );
+
+    gameWindow.lockAnswers();
+
+    sendQuestionToPlayers(question);
+}
+
+
+void MainWindow::finishCurrentQuestion()
+{
+    QList<Player> ranking = gameManager.finishRound();
+
+    for (Player& player : players)
+    {
+        for (const Player& rankedPlayer : ranking)
+        {
+            if (player.id == rankedPlayer.id)
+            {
+                player.points = rankedPlayer.points;
+                break;
+            }
+        }
+    }
+
+    sendPlayersToClients();
+
+    startNextQuestion();
+}
+
+
+void MainWindow::sendQuestionToPlayers(const Question& question)
+{
+    QJsonObject object;
+
+    object["type"] = "question";
+    object["id"] = question.id;
+    object["round"] = gameManager.roundNumber();
+    object["totalQuestions"] = questionCount;
+    object["category"] = question.category;
+    object["text"] = question.text;
+
+    QJsonArray answers;
+
+    for (const QString& answer : question.answers)
+    {
+        answers.append(answer);
+    }
+
+    object["answers"] = answers;
+
+    server.sendToAll(
+        NetworkMessage::serialize(object)
+        );
+}
+
+void MainWindow::updateRanking()
+{
+    rankingWindow.clearRanking();
+
+    QList<Player> ranking = gameManager.getRanking();
+
+    for (int i = 0; i < ranking.size(); i++)
+    {
+        rankingWindow.addPlayer(
+            i + 1,
+            ranking[i].name,
+            ranking[i].points
+            );
+    }
+
+    gameWindow.hide();
+    rankingWindow.show();
 }

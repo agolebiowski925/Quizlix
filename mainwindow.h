@@ -18,6 +18,11 @@
 
 #include "shared/Player.h"
 
+#include "gameplay/GameManager.h"
+#include "gameplay/QuestionDatabase.h"
+
+#include "shared/Answer.h"
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
@@ -44,6 +49,12 @@ private:
     void sendPlayersToClients();
     void leaveRoom();
 
+    void startGame();
+    void startNextQuestion();
+    void finishCurrentQuestion();
+    void sendQuestionToPlayers(const Question& question);
+    void updateRanking();
+
     Ui::MainWindow *ui;
 
     CreateRoom createRoomWindow;
@@ -65,6 +76,10 @@ private:
 
     bool isHost = false;
     bool isInRoom = false;
+
+    GameManager gameManager;
+
+    int currentQuestionId = 0;
 };
 
 #endif // MAINWINDOW_H
