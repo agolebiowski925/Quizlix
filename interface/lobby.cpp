@@ -1,3 +1,6 @@
+// ============================================================================
+// NAGŁÓWKI, KONSTRUKTOR I DESTRUKTOR WIDOKU POCZEKALNI (LOBBY)
+// ============================================================================
 
 #include "lobby.h"
 #include "ui_lobby.h"
@@ -10,6 +13,7 @@ Lobby::Lobby(QWidget *parent)
 {
     ui->setupUi(this);
 
+    // Podpięcie przycisków rozpoczęcia gry oraz opuszczenia pokoju
     connect(ui->startGameButton, &QPushButton::clicked,
             this, &Lobby::onStartGameButtonClicked);
 
@@ -24,6 +28,11 @@ Lobby::~Lobby()
     delete ui;
 }
 
+// ============================================================================
+// AKTUALIZACJA LISTY GRACZY I UPRAWNIEŃ HOSTA
+// ============================================================================
+
+// Odświeża listę połączonych graczy oraz licznik uczestników w pokoju
 void Lobby::setPlayers(const QList<Player>& players)
 {
     ui->playersListWidget->clear();
@@ -42,10 +51,15 @@ void Lobby::setPlayers(const QList<Player>& players)
         );
 }
 
+// Odblokowuje lub blokuje przycisk startu gry w zależności od tego, czy użytkownik jest hostem
 void Lobby::setHost(bool host)
 {
     ui->startGameButton->setEnabled(host);
 }
+
+// ============================================================================
+// OBSŁUGA PRZYCISKÓW INTERFEJSU (OPUSZCZENIE POKOJU I START GRY)
+// ============================================================================
 
 void Lobby::onLeaveRoomButtonClicked()
 {

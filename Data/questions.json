@@ -1,0 +1,101 @@
+{
+    "categories": [
+        {
+            "id": "informatyka",
+            "name": "Informatyka"
+        },
+        {
+            "id": "matematyka",
+            "name": "Matematyka"
+        },
+        {
+            "id": "geografia",
+            "name": "Geografia"
+        },
+        {
+            "id": "historia",
+            "name": "Historia"
+        },
+        {
+            "id": "nauka",
+            "name": "Nauka"
+        }
+    ],
+    "questions": [
+        {
+            "id": 1,
+            "category": "informatyka",
+            "text": "Który kontener w Qt przechowuje listę ciągów znaków?",
+            "answers": ["QMap", "QStringList", "QSet", "QByteArray"],
+            "correctAnswer": 1
+        },
+        {
+            "id": 2,
+            "category": "informatyka",
+            "text": "Co oznacza skrót HTML?",
+            "answers": [
+                "HyperText Markup Language",
+                "HighText Machine Language",
+                "Hyper Transfer Main Link",
+                "Home Tool Markup Language"
+            ],
+            "correctAnswer": 0
+        },
+        {
+            "id": 3,
+            "category": "matematyka",
+            "text": "Ile wynosi 12 × 8?",
+            "answers": ["86", "94", "96", "108"],
+            "correctAnswer": 2
+        },
+        {
+            "id": 4,
+            "category": "matematyka",
+            "text": "Ile wynosi pierwiastek kwadratowy z 144?",
+            "answers": ["10", "11", "12", "14"],
+            "correctAnswer": 2
+        },
+        {
+            "id": 5,
+            "category": "geografia",
+            "text": "Jaka jest stolica Polski?",
+            "answers": ["Kraków", "Gdańsk", "Warszawa", "Wrocław"],
+            "correctAnswer": 2
+        },
+        {
+            "id": 6,
+            "category": "geografia",
+            "text": "Który ocean jest największy?",
+            "answers": ["Atlantycki", "Spokojny", "Indyjski", "Arktyczny"],
+            "correctAnswer": 1
+        },
+        {
+            "id": 7,
+            "category": "historia",
+            "text": "W którym roku odbył się chrzest Polski?",
+            "answers": ["966", "1000", "1025", "1410"],
+            "correctAnswer": 0
+        },
+        {
+            "id": 8,
+            "category": "historia",
+            "text": "W którym roku rozpoczęła się II wojna światowa?",
+            "answers": ["1914", "1939", "1941", "1945"],
+            "correctAnswer": 1
+        },
+        {
+            "id": 9,
+            "category": "nauka",
+            "text": "Która planeta jest najbliżej Słońca?",
+            "answers": ["Wenus", "Mars", "Merkury", "Jowisz"],
+            "correctAnswer": 2
+        },
+        {
+            "id": 10,
+            "category": "nauka",
+            "text": "Jaki symbol chemiczny ma tlen?",
+            "answers": ["O", "T", "Ox", "Tl"],
+            "correctAnswer": 0
+        }
+    ]
+}

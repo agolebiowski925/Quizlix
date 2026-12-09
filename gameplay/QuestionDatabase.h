@@ -1,18 +1,34 @@
 #pragma once
 
+// ============================================================================
+// BIBLIOTEKI QT I STRUKTURA PYTANIA
+// ============================================================================
+
 #include <QList>
+#include <QStringList>
+#include <QMap>
+
 #include "../shared/Question.h"
+
+// ============================================================================
+// PRZESTRZEŃ NAZW QUESTIONDATABASE (WCZYTYWANIE BAZY PYTAŃ Z PLIKU JSON)
+// ============================================================================
 
 namespace QuestionDatabase {
 
-inline QList<Question> defaultQuestions() {
-    return {
-        Question{1, "Matematyka", "Ile wynosi 2 + 2?", {"3", "4", "5", "6"}, 1},
-        Question{2, "Geografia", "Jaka jest stolica Polski?", {"Kraków", "Gdańsk", "Warszawa", "Wrocław"}, 2},
-        Question{3, "Informatyka", "Który kontener w Qt przechowuje listę ciągów znaków?", {"QMap", "QStringList", "QSet", "QByteArray"}, 1},
-        Question{4, "Nauka", "Która planeta jest najbliżej Słońca?", {"Wenus", "Mars", "Merkury", "Jowisz"}, 2},
-        Question{5, "Historia", "W którym roku odbył się chrzest Polski?", {"966", "1000", "1025", "1410"}, 0}
-    };
-}
+// Wczytuje pytania oraz identyfikatory kategorii (wersja uproszczona)
+bool loadQuestions(
+    QList<Question>& questions,
+    QStringList& categories,
+    QString& error
+    );
+
+// Wczytuje pytania, identyfikatory kategorii oraz ich czytelne nazwy (id -> nazwa)
+bool loadQuestions(
+    QList<Question>& questions,
+    QStringList& categories,
+    QMap<QString, QString>& categoryNames,
+    QString& error
+    );
 
 } // namespace QuestionDatabase

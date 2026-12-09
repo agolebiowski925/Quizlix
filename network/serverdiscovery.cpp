@@ -1,3 +1,6 @@
+// ============================================================================
+// NAGŁÓWKI I BIBLIOTEKI QT (OBSŁUGA UDP, JSON I TIMERÓW)
+// ============================================================================
 
 #include "serverdiscovery.h"
 
@@ -5,6 +8,10 @@
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include <QDebug>
+
+// ============================================================================
+// KONSTRUKTOR I KONFIGURACJA GNIAZDA UDP
+// ============================================================================
 
 ServerDiscovery::ServerDiscovery(QObject *parent)
     : QObject(parent)
@@ -22,13 +29,13 @@ ServerDiscovery::ServerDiscovery(QObject *parent)
             this, &ServerDiscovery::broadcastRoom);
 }
 
+// Przypisuje gniazdo UDP do portu rozgłoszeniowego z możliwością współdzielenia adresu
 bool ServerDiscovery::bindSocket()
 {
     bool result = udpSocket->bind(
         QHostAddress::AnyIPv4,
         DiscoveryPort,
-        QUdpSocket::ShareAddress |
-            QUdpSocket::ReuseAddressHint
+        QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint
         );
 
     if (!result)
@@ -40,9 +47,12 @@ bool ServerDiscovery::bindSocket()
     return true;
 }
 
-bool ServerDiscovery::startHosting(
-    const QString& name,
-    quint16 port)
+// ============================================================================
+// STEROWANIE TRYBEM PRACY (ROZGŁASZANIE HOSTA / WYSZUKIWANIE POKOI)
+// ============================================================================
+
+// Uruchamia cykliczne rozgłaszanie informacji o pokoju w sieci lokalnej (LAN)
+bool ServerDiscovery::startHosting(const QString& name, quint16 port)
 {
     stop();
 
@@ -61,12 +71,12 @@ bool ServerDiscovery::startHosting(
     // Wyślij pierwszą informację od razu
     broadcastRoom();
 
-    qDebug() << "Rozpoczeto rozglaszanie pokoju:"
-             << roomName;
+    qDebug() << "Rozpoczeto rozglaszanie pokoju:" << roomName;
 
     return true;
 }
 
+// Uruchamia nasłuchiwanie pakietów rozgłoszeniowych od dostępnych serwerów
 bool ServerDiscovery::startSearching()
 {
     stop();
@@ -83,6 +93,7 @@ bool ServerDiscovery::startSearching()
     return true;
 }
 
+// Zatrzymuje timer rozgłaszania i zamyka gniazdo UDP
 void ServerDiscovery::stop()
 {
     broadcastTimer->stop();
@@ -95,6 +106,11 @@ void ServerDiscovery::stop()
     hosting = false;
 }
 
+// ============================================================================
+// WYSYŁANIE I ODBIERANIE DATAGRAMÓW UDP (PROTOKÓŁ DISCOVERY)
+// ============================================================================
+
+// Wysyła pakiet broadcast z nazwą pokoju oraz portem TCP serwera
 void ServerDiscovery::broadcastRoom()
 {
     if (!hosting)
@@ -103,15 +119,12 @@ void ServerDiscovery::broadcastRoom()
     }
 
     QJsonObject object;
-
     object["type"] = "quizlix_discovery";
     object["roomName"] = roomName;
     object["tcpPort"] = static_cast<int>(tcpPort);
 
     QJsonDocument document(object);
-
-    QByteArray datagram =
-        document.toJson(QJsonDocument::Compact);
+    QByteArray datagram = document.toJson(QJsonDocument::Compact);
 
     qint64 result = udpSocket->writeDatagram(
         datagram,
@@ -125,23 +138,16 @@ void ServerDiscovery::broadcastRoom()
     }
 }
 
+// Odbiera nadchodzące datagramy UDP i zgłasza wykryte serwery gry
 void ServerDiscovery::readPendingDatagrams()
 {
     while (udpSocket->hasPendingDatagrams())
     {
         QByteArray datagram;
-
-        datagram.resize(
-            static_cast<int>(udpSocket->pendingDatagramSize())
-            );
+        datagram.resize(static_cast<int>(udpSocket->pendingDatagramSize()));
 
         QHostAddress sender;
-
-        udpSocket->readDatagram(
-            datagram.data(),
-            datagram.size(),
-            &sender
-            );
+        udpSocket->readDatagram(datagram.data(), datagram.size(), &sender);
 
         // Host nie musi wykrywać własnego pokoju
         if (hosting)
@@ -150,24 +156,16 @@ void ServerDiscovery::readPendingDatagrams()
         }
 
         QJsonParseError parseError;
+        QJsonDocument document = QJsonDocument::fromJson(datagram, &parseError);
 
-        QJsonDocument document =
-            QJsonDocument::fromJson(datagram, &parseError);
-
-        if (parseError.error != QJsonParseError::NoError)
-        {
-            continue;
-        }
-
-        if (!document.isObject())
+        if (parseError.error != QJsonParseError::NoError || !document.isObject())
         {
             continue;
         }
 
         QJsonObject object = document.object();
 
-        if (object["type"].toString()
-            != "quizlix_discovery")
+        if (object["type"].toString() != "quizlix_discovery")
         {
             continue;
         }
@@ -181,10 +179,6 @@ void ServerDiscovery::readPendingDatagrams()
 
         QString name = object["roomName"].toString();
 
-        emit serverFound(
-            sender,
-            static_cast<quint16>(port),
-            name
-            );
+        emit serverFound(sender, static_cast<quint16>(port), name);
     }
 }

@@ -1,13 +1,18 @@
-
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
-
 #include "network/networkmessage.h"
 
 #include <QDebug>
 #include <QMessageBox>
 #include <QJsonObject>
 #include <QJsonArray>
+#include <QInputDialog>
+#include <QRandomGenerator>
+#include <algorithm>
+
+// ============================================================================
+// KONSTRUKTOR I DESTRUKTOR GŁÓWNEGO OKNA
+// ============================================================================
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -15,369 +20,413 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    // Przyciski menu głównego
-    connect(ui->joinRoomButton, &QPushButton::clicked,
-            this, &MainWindow::onJoinRoomButtonClicked);
+    // --- Nawigacja w menu głównym ---
+    connect(ui->joinRoomButton, &QPushButton::clicked, this, &MainWindow::onJoinRoomButtonClicked);
+    connect(ui->createRoomButton, &QPushButton::clicked, this, &MainWindow::onCreateRoomButtonClicked);
+    connect(ui->exitButton, &QPushButton::clicked, this, &MainWindow::onExitButtonClicked);
 
-    connect(ui->createRoomButton, &QPushButton::clicked,
-            this, &MainWindow::onCreateRoomButtonClicked);
+    // --- Powroty z okien podrzędnych do menu głównego ---
+    connect(&createRoomWindow, &CreateRoom::backRequested, this, [this]() {
+        createRoomWindow.hide();
+        show();
+    });
 
-    connect(ui->exitButton, &QPushButton::clicked,
-            this, &MainWindow::onExitButtonClicked);
+    connect(&joinRoomWindow, &JoinRoom::backRequested, this, [this]() {
+        waitingForServer = false;
+        discovery.stop();
+        joinRoomWindow.hide();
+        show();
+    });
 
+    // --- Obsługa akcji z lobby i wyszukiwania pokoju ---
+    connect(&lobbyWindow, &Lobby::leaveRequested, this, &MainWindow::leaveRoom);
+    connect(&lobbyWindow, &Lobby::startRequested, this, &MainWindow::startGame);
+    connect(&joinRoomWindow, &JoinRoom::joinRequested, this, &MainWindow::onJoinRequested);
+    connect(&discovery, &ServerDiscovery::serverFound, this, &MainWindow::onServerFound);
 
-    // Powrót z okien
-    connect(&createRoomWindow, &CreateRoom::backRequested,
-            this, [this]()
-            {
-                createRoomWindow.hide();
-                show();
-            });
+    // --- Tworzenie nowego pokoju (tryb Hosta) ---
+    connect(&createRoomWindow, &CreateRoom::createRequested, this, [this](int count) {
+        if (isInRoom) {
+            return;
+        }
 
-    connect(&joinRoomWindow, &JoinRoom::backRequested,
-            this, [this]()
-            {
-                joinRoomWindow.hide();
-                show();
-            });
+        questionCount = count;
 
-    connect(&lobbyWindow, &Lobby::leaveRequested,
-            this, &MainWindow::leaveRoom);
+        if (!server.startServer(12345)) {
+            QMessageBox::critical(this, "Błąd serwera", "Nie udało się uruchomić serwera na porcie 12345.");
+            return;
+        }
 
+        if (!discovery.startHosting("Pokój Quizlix", 12345)) {
+            server.stopServer();
+            QMessageBox::critical(this, "Błąd", "Nie udało się uruchomić wykrywania pokoju.");
+            return;
+        }
 
-    // Tworzenie pokoju
-    connect(&createRoomWindow, &CreateRoom::createRequested,
-            this, [this](int count)
-            {
-                questionCount = count;
+        isHost = true;
+        isInRoom = true;
+        myPlayerId = 0;
 
-                // Uruchomienie serwera
-                if (!server.startServer(12345))
-                {
-                    QMessageBox::critical(
-                        this,
-                        "Błąd serwera",
-                        "Nie udało się uruchomić serwera."
-                        );
+        players.clear();
+        lobbyWindow.setHost(true);
+        updateLobby();
 
-                    return;
-                }
+        createRoomWindow.hide();
+        lobbyWindow.show();
+    });
 
-                // Rozgłaszanie informacji o pokoju w sieci
-                if (!discovery.startHosting("Pokoj Quizlix", 12345))
-                {
-                    server.stopServer();
+    // ========================================================================
+    // OBSŁUGA SIECI PO STRONIE KLIENTA (GRACZA)
+    // ========================================================================
 
-                    QMessageBox::critical(
-                        this,
-                        "Błąd",
-                        "Nie udało się uruchomić wykrywania pokoju."
-                        );
+    // Połączono z serwerem - wysłanie powitania z nickiem
+    connect(&client, &Client::connected, this, [this]() {
+        QJsonObject join;
+        join["type"] = "join";
+        join["playerName"] = playerName;
 
-                    return;
-                }
+        client.sendMessage(NetworkMessage::serialize(join));
 
-                isHost = true;
-                isInRoom = true;
-                myPlayerId = 0;
+        waitingForServer = false;
+        joinRoomWindow.setSearching(false, "Połączono. Oczekiwanie na potwierdzenie hosta...");
+    });
 
-                players.clear();
+    // Odbieranie i interpretacja wiadomości JSON od hosta
+    connect(&client, &Client::messageReceived, this, [this](QByteArray message) {
+        const QJsonObject object = NetworkMessage::deserialize(message);
+        const QString type = object.value("type").toString();
 
-                lobbyWindow.setHost(true);
-                updateLobby();
+        // 1. Potwierdzenie wejścia do pokoju
+        if (type == "welcome") {
+            myPlayerId = object.value("playerId").toInt();
+            isHost = false;
+            isInRoom = true;
 
-                createRoomWindow.hide();
-                lobbyWindow.show();
+            lobbyWindow.setHost(false);
+            joinRoomWindow.hide();
+            lobbyWindow.show();
+        }
+        // 2. Aktualizacja listy graczy w lobby
+        else if (type == "players") {
+            players.clear();
 
-                qDebug() << "Utworzono pokoj.";
-                qDebug() << "Liczba pytan:" << questionCount;
-            });
-
-
-    // Dołączanie do pokoju
-    connect(&joinRoomWindow, &JoinRoom::joinRequested,
-            this, &MainWindow::onJoinRequested);
-
-
-    // Połączenie klienta z serwerem
-    connect(&client, &Client::connected,
-            this, [this]()
-            {
-                qDebug() << "Polaczono z serwerem.";
-
-                QJsonObject object;
-
-                object["type"] = "join";
-                object["playerName"] = playerName;
-
-                client.sendMessage(
-                    NetworkMessage::serialize(object)
-                    );
-            });
-
-
-    // Odbieranie komunikatów od serwera
-    connect(&client, &Client::messageReceived,
-            this, [this](QByteArray message)
-            {
-                QJsonObject object =
-                    NetworkMessage::deserialize(message);
-
-                QString type = object["type"].toString();
-
-
-                // Powitanie i przydzielenie ID
-                if (type == "welcome")
-                {
-                    myPlayerId = object["playerId"].toInt();
-
-                    isHost = false;
-                    isInRoom = true;
-
-                    lobbyWindow.setHost(false);
-
-                    joinRoomWindow.hide();
-                    lobbyWindow.show();
-
-                    qDebug() << "Moje ID:" << myPlayerId;
-                }
-
-
-                // Aktualizacja listy graczy
-                else if (type == "players")
-                {
-                    QJsonArray array = object["players"].toArray();
-
-                    players.clear();
-
-                    for (const QJsonValue& value : array)
-                    {
-                        QJsonObject playerObject = value.toObject();
-
-                        Player player;
-
-                        player.id = playerObject["id"].toInt();
-                        player.name = playerObject["name"].toString();
-                        player.points = playerObject["points"].toInt();
-
-                        players.append(player);
-                    }
-
-                    updateLobby();
-                }
-                else if (type == "question")
-                {
-                    qDebug() << "CLIENT: Otrzymano pytanie!";
-                    Question question;
-
-                    question.id = object["id"].toInt();
-                    question.category = object["category"].toString();
-                    question.text = object["text"].toString();
-
-                    QJsonArray answers = object["answers"].toArray();
-
-                    for (const QJsonValue& value : answers)
-                    {
-                        question.answers.append(value.toString());
-                    }
-
-                    currentQuestionId = question.id;
-
-                    gameWindow.setQuestion(
-                        question,
-                        object["round"].toInt(),
-                        object["totalQuestions"].toInt()
-                        );
-
-                    lobbyWindow.hide();
-                    rankingWindow.hide();
-                    gameWindow.show();
-                }
-            });
-
-
-    // Błędy klienta
-    connect(&client, &Client::connectionError,
-            this, [this](QString error)
-            {
-                QMessageBox::warning(
-                    this,
-                    "Błąd połączenia",
-                    error
-                    );
-            });
-
-
-    // Rozłączenie klienta
-    connect(&client, &Client::disconnected,
-            this, [this]()
-            {
-                if (!isHost && isInRoom)
-                {
-                    isInRoom = false;
-
-                    lobbyWindow.hide();
-                    show();
-
-                    QMessageBox::information(
-                        this,
-                        "Rozłączono",
-                        "Połączenie z hostem zostało zakończone."
-                        );
-                }
-            });
-
-
-    // Nowy gracz dołączył do serwera
-    connect(&server, &Server::playerConnected,
-            this, [this](Player player)
-            {
-                if (!isHost)
-                {
-                    return;
-                }
-
-                qDebug() << "Dolaczyl gracz:"
-                         << player.name
-                         << player.id;
-
-
-                // Powitanie i przekazanie ID
-                QJsonObject welcome;
-
-                welcome["type"] = "welcome";
-                welcome["playerId"] = player.id;
-
-                server.sendToPlayer(
-                    player.id,
-                    NetworkMessage::serialize(welcome)
-                    );
-
-
+            for (const QJsonValue& value : object.value("players").toArray()) {
+                const QJsonObject item = value.toObject();
+                Player player;
+                player.id = item.value("id").toInt();
+                player.name = item.value("name").toString();
+                player.points = item.value("points").toInt();
                 players.append(player);
+            }
 
-                updateLobby();
-                sendPlayersToClients();
-            });
+            updateLobby();
+        }
+        // 3. Prośba o zagłosowanie na kategorię pytania
+        else if (type == "category_vote_request") {
+            QStringList displayNames;
+            QMap<QString, QString> idByName;
+            const QJsonArray options = object.value("categories").toArray();
 
+            for (const QJsonValue& value : options) {
+                const QJsonObject item = value.toObject();
+                const QString id = item.value("id").toString();
+                const QString name = item.value("name").toString();
 
-    // Gracz opuścił serwer
-    connect(&server, &Server::playerDisconnected,
-            this, [this](int playerId)
-            {
-                if (!isHost)
-                {
-                    return;
+                if (!id.isEmpty() && !name.isEmpty()) {
+                    displayNames.append(name);
+                    idByName.insert(name, id);
                 }
+            }
 
-                for (int i = 0; i < players.size(); i++)
-                {
-                    if (players[i].id == playerId)
-                    {
-                        players.removeAt(i);
-                        break;
-                    }
-                }
+            if (displayNames.isEmpty()) {
+                return;
+            }
 
-                updateLobby();
-                sendPlayersToClients();
-            });
+            bool ok = false;
+            const QString selected = QInputDialog::getItem(
+                nullptr,
+                "Wybór kategorii",
+                "Wybierz kategorię na tę rundę:",
+                displayNames,
+                0,
+                false,
+                &ok
+                );
 
-    connect(&server, &Server::messageReceived,
-            this, [this](int playerId, QByteArray message)
-            {
-                if (!isHost || !gameManager.isGameRunning())
-                {
-                    return;
-                }
+            if (ok && idByName.contains(selected)) {
+                QJsonObject vote;
+                vote["type"] = "category_vote";
+                vote["category"] = idByName.value(selected);
+                client.sendMessage(NetworkMessage::serialize(vote));
+            }
+        }
+        // 4. Otrzymanie nowego pytania i przejście do ekranu gry
+        else if (type == "question") {
+            Question question;
+            question.id = object.value("id").toInt();
+            question.category = object.value("category").toString();
+            question.text = object.value("text").toString();
 
-                QJsonObject object =
-                    NetworkMessage::deserialize(message);
+            for (const QJsonValue& value : object.value("answers").toArray()) {
+                question.answers.append(value.toString());
+            }
 
-                if (object["type"].toString() != "answer")
-                {
-                    return;
-                }
+            currentQuestionId = question.id;
+            hasSubmittedAnswer = false;
+            questionActive = true;
 
-                Answer answer;
+            gameWindow.setQuestion(
+                question,
+                object.value("round").toInt(),
+                object.value("totalQuestions").toInt()
+                );
 
-                answer.playerId = playerId;
-                answer.questionId = object["questionId"].toInt();
-                answer.answerId = object["answerId"].toInt();
+            gameWindow.setFeedback("Kategoria: " + object.value("categoryName").toString());
+            lobbyWindow.hide();
+            rankingWindow.hide();
+            gameWindow.show();
+        }
+        // 5. Odświeżenie licznika czasu
+        else if (type == "timer") {
+            gameWindow.setTimeRemaining(object.value("seconds").toInt());
+        }
+        // 6. Koniec czasu na pytanie - pokazanie wyników rundy
+        else if (type == "question_end") {
+            questionActive = false;
+            gameWindow.lockAnswers();
 
-                if (!gameManager.submitAnswer(answer))
-                {
-                    return;
-                }
+            const int correct = object.value("correctAnswer").toInt(-1);
+            const QString result = hasSubmittedAnswer
+                                       ? (object.value("lastAnswerCorrect").toBool() ? "Dobra odpowiedź!" : "Niepoprawna odpowiedź")
+                                       : "Koniec czasu!";
 
-                if (gameManager.allPlayersAnswered())
-                {
+            gameWindow.showResults(
+                result,
+                object.value("pointsGained").toInt(),
+                object.value("totalPoints").toInt()
+                );
+
+            if (correct >= 0) {
+                gameWindow.setFeedback("Poprawna odpowiedź: " + QString(QChar('A' + correct)));
+            }
+        }
+        // 7. Aktualizacja tabeli wyników (rankingu)
+        else if (type == "ranking") {
+            rankingWindow.clearRanking();
+            const QJsonArray array = object.value("players").toArray();
+            int place = 1;
+
+            for (const QJsonValue& value : array) {
+                const QJsonObject item = value.toObject();
+                rankingWindow.addPlayer(
+                    place++,
+                    item.value("name").toString(),
+                    item.value("points").toInt()
+                    );
+            }
+
+            if (object.value("final").toBool()) {
+                gameWindow.hide();
+                lobbyWindow.hide();
+                rankingWindow.show();
+            }
+        }
+        // 8. Zakończenie całej gry
+        else if (type == "game_over") {
+            questionActive = false;
+            gameWindow.hide();
+            lobbyWindow.hide();
+            rankingWindow.show();
+        }
+        // 9. Zamknięcie pokoju przez hosta
+        else if (type == "room_closed") {
+            client.disconnectFromServer();
+        }
+    });
+
+    // Błędy połączenia i rozłączenie klienta
+    connect(&client, &Client::connectionError, this, [this](QString error) {
+        waitingForServer = false;
+        joinRoomWindow.setSearching(false, "Nie udało się połączyć: " + error);
+        QMessageBox::warning(this, "Błąd połączenia", error);
+    });
+
+    connect(&client, &Client::disconnected, this, [this]() {
+        if (!isHost && isInRoom) {
+            isInRoom = false;
+            questionActive = false;
+
+            lobbyWindow.hide();
+            gameWindow.hide();
+            rankingWindow.hide();
+            show();
+
+            QMessageBox::information(this, "Rozłączono", "Połączenie z hostem zostało zakończone.");
+        }
+    });
+
+    // ========================================================================
+    // OBSŁUGA SIECI PO STRONIE SERWERA (HOSTA)
+    // ========================================================================
+
+    // Nowy gracz połączył się z hostem
+    connect(&server, &Server::playerConnected, this, [this](Player player) {
+        if (!isHost) {
+            return;
+        }
+
+        players.append(player);
+
+        QJsonObject welcome;
+        welcome["type"] = "welcome";
+        welcome["playerId"] = player.id;
+
+        server.sendToPlayer(player.id, NetworkMessage::serialize(welcome));
+        updateLobby();
+        sendPlayersToClients();
+    });
+
+    // Gracz opuścił pokój lub stracił połączenie
+    connect(&server, &Server::playerDisconnected, this, [this](int playerId) {
+        if (!isHost) {
+            return;
+        }
+
+        for (int i = players.size() - 1; i >= 0; --i) {
+            if (players.at(i).id == playerId) {
+                players.removeAt(i);
+            }
+        }
+
+        votes.remove(playerId);
+        gameManager.removePlayer(playerId);
+        updateLobby();
+        sendPlayersToClients();
+
+        // Jeśli wszyscy pozostali gracze już odpowiedzieli, kończymy rundę szybciej
+        if (questionActive && gameManager.allPlayersAnswered()) {
+            finishCurrentQuestion();
+        }
+
+        if (isHost && isInRoom && players.isEmpty()) {
+            questionTimer.stop();
+            voteTimer.stop();
+        }
+    });
+
+    // Odbieranie głosów i odpowiedzi od klientów
+    connect(&server, &Server::messageReceived, this, [this](int playerId, QByteArray message) {
+        if (!isHost) {
+            return;
+        }
+
+        const QJsonObject object = NetworkMessage::deserialize(message);
+        const QString type = object.value("type").toString();
+
+        // Głos na kategorię
+        if (type == "category_vote" && voteTimer.isActive()) {
+            const QString category = object.value("category").toString();
+
+            if (categories.contains(category) && gameManager.hasMoreRounds(category)) {
+                votes[playerId] = category;
+            }
+
+            if (votes.size() >= players.size()) {
+                resolveCategoryVote();
+            }
+        }
+        // Odpowiedź na pytanie
+        else if (type == "answer" && questionActive && questionTimer.isActive()) {
+            Answer answer;
+            answer.playerId = playerId;
+            answer.questionId = object.value("questionId").toInt();
+            answer.answerId = object.value("answerId").toInt(-1);
+
+            if (gameManager.submitAnswer(answer)) {
+                answeredCorrectly[playerId] = (answer.answerId == gameManager.currentQuestion().correctAnswer);
+
+                if (gameManager.allPlayersAnswered()) {
                     finishCurrentQuestion();
                 }
-            });
+            }
+        }
+    });
 
-    connect(&gameWindow, &Game::answerSelected,
-            this, [this](int answerIndex)
-            {
-                if (isHost || !isInRoom)
-                {
-                    return;
-                }
+    // ========================================================================
+    // INTERFEJS GRY, TIMERY I RANKING
+    // ========================================================================
 
-                QJsonObject object;
+    // Kliknięcie odpowiedzi przez gracza w oknie gry
+    connect(&gameWindow, &Game::answerSelected, this, [this](int answerIndex) {
+        if (isHost || !isInRoom || !questionActive || hasSubmittedAnswer) {
+            return;
+        }
 
-                object["type"] = "answer";
-                object["questionId"] = currentQuestionId;
-                object["answerId"] = answerIndex;
+        hasSubmittedAnswer = true;
 
-                client.sendMessage(
-                    NetworkMessage::serialize(object)
-                    );
+        QJsonObject answer;
+        answer["type"] = "answer";
+        answer["questionId"] = currentQuestionId;
+        answer["answerId"] = answerIndex;
 
-                gameWindow.setFeedback("Odpowiedź wysłana!");
-            });
+        client.sendMessage(NetworkMessage::serialize(answer));
+        gameWindow.setFeedback("Odpowiedź wysłana!");
+    });
 
-    // Obsługa błędów serwera
-    connect(&server, &Server::connectionError,
-            this, [](QString error)
-            {
-                qDebug() << "Blad serwera:" << error;
-            });
+    // Odliczanie czasu na odpowiedź (co 1 sekundę)
+    questionTimer.setInterval(1000);
+    connect(&questionTimer, &QTimer::timeout, this, [this]() {
+        --secondsRemaining;
 
+        if (isHost) {
+            QJsonObject timer;
+            timer["type"] = "timer";
+            timer["seconds"] = secondsRemaining;
 
-    // Na tym etapie przycisk rozpoczęcia gry
-    // jeszcze nie uruchamia rozgrywki.
-    connect(&lobbyWindow, &Lobby::startRequested,
-            this, &MainWindow::startGame);
+            sendToClients(timer);
+            gameWindow.setTimeRemaining(secondsRemaining);
 
+            if (secondsRemaining <= 0) {
+                finishCurrentQuestion();
+            }
+        }
+    });
 
-    // Ranking
-    connect(&rankingWindow, &Ranking::backRequested,
-            this, [this]()
-            {
-                rankingWindow.hide();
-                rankingWindow.clearRanking();
-                gameWindow.clearQuestion();
-                show();
-            });
+    // Timer limitu czasu na głosowanie na kategorię
+    voteTimer.setSingleShot(true);
+    connect(&voteTimer, &QTimer::timeout, this, &MainWindow::resolveCategoryVote);
+
+    // Powrót z ekranu rankingu
+    connect(&rankingWindow, &Ranking::backRequested, this, [this]() {
+        rankingWindow.hide();
+        rankingWindow.clearRanking();
+
+        if (isInRoom) {
+            lobbyWindow.show();
+        } else {
+            show();
+        }
+    });
 }
-
 
 MainWindow::~MainWindow()
 {
+    questionTimer.stop();
+    voteTimer.stop();
     discovery.stop();
     server.stopServer();
     client.disconnectFromServer();
-
     delete ui;
 }
 
+// ============================================================================
+// PRZYCISKI MENU I WYSZUKIWANIE POKOJU W SIECI LOKALNEJ
+// ============================================================================
 
 void MainWindow::onExitButtonClicked()
 {
     close();
 }
-
 
 void MainWindow::onCreateRoomButtonClicked()
 {
@@ -385,205 +434,388 @@ void MainWindow::onCreateRoomButtonClicked()
     createRoomWindow.show();
 }
 
-
 void MainWindow::onJoinRoomButtonClicked()
 {
     hide();
+    joinRoomWindow.setSearching(false);
     joinRoomWindow.show();
 }
 
-
-void MainWindow::onJoinRequested(
-    QString nick,
-    QString ip,
-    quint16 port)
+// Rozpoczęcie szukania hosta po wpisaniu nicku
+void MainWindow::onJoinRequested(QString nick)
 {
     playerName = nick;
+    waitingForServer = true;
+    joinRoomWindow.setSearching(true);
 
-    qDebug() << "Laczenie z:"
-             << ip
-             << port;
+    if (!discovery.startSearching()) {
+        waitingForServer = false;
+        joinRoomWindow.setSearching(false, "Nie można rozpocząć wyszukiwania pokoju.");
+        return;
+    }
 
-    client.connectToServer(ip, port);
+    // Timeout po 8 sekundach, jeśli nie znaleziono pokoju
+    QTimer::singleShot(8000, this, [this]() {
+        if (waitingForServer) {
+            waitingForServer = false;
+            discovery.stop();
+            joinRoomWindow.setSearching(false, "Nie znaleziono pokoju. Upewnij się, że host jest w tej samej sieci Wi-Fi.");
+        }
+    });
 }
 
+// Automatyczne połączenie po wykryciu serwera w sieci
+void MainWindow::onServerFound(QHostAddress address, quint16 port, QString roomName)
+{
+    Q_UNUSED(roomName);
+
+    if (!waitingForServer || isInRoom) {
+        return;
+    }
+
+    waitingForServer = false;
+    discovery.stop();
+    client.connectToServer(address.toString(), port);
+}
+
+// ============================================================================
+// ZARZĄDZANIE LOBBY I KOMUNIKACJA Z KLIENTAMI
+// ============================================================================
 
 void MainWindow::updateLobby()
 {
     lobbyWindow.setPlayers(players);
 }
 
+void MainWindow::sendToClients(const QJsonObject& object)
+{
+    server.sendToAll(NetworkMessage::serialize(object));
+}
 
 void MainWindow::sendPlayersToClients()
 {
     QJsonObject object;
-    QJsonArray array;
-
     object["type"] = "players";
 
-    for (const Player& player : players)
-    {
-        QJsonObject playerObject;
-
-        playerObject["id"] = player.id;
-        playerObject["name"] = player.name;
-        playerObject["points"] = player.points;
-
-        array.append(playerObject);
+    QJsonArray array;
+    for (const Player& player : players) {
+        QJsonObject item;
+        item["id"] = player.id;
+        item["name"] = player.name;
+        item["points"] = player.points;
+        array.append(item);
     }
 
     object["players"] = array;
-
-    QByteArray message =
-        NetworkMessage::serialize(object);
-
-    server.sendToAll(message);
+    sendToClients(object);
 }
 
-
+// Wyjście z pokoju (zamyka serwer jeśli wychodzi host, lub rozłącza klienta)
 void MainWindow::leaveRoom()
 {
-    if (isHost)
-    {
+    questionTimer.stop();
+    voteTimer.stop();
+
+    if (isHost) {
+        server.setAcceptingConnections(true);
+
+        QJsonObject closed;
+        closed["type"] = "room_closed";
+        sendToClients(closed);
+
         discovery.stop();
         server.stopServer();
-    }
-    else
-    {
+    } else {
         client.disconnectFromServer();
     }
 
     isHost = false;
     isInRoom = false;
+    questionActive = false;
     myPlayerId = 0;
 
     players.clear();
-
     lobbyWindow.hide();
+    gameWindow.hide();
+    rankingWindow.hide();
     show();
 }
 
+// ============================================================================
+// LOGIKA PRZEBIEGU GRY (TYLKO HOST)
+// ============================================================================
+
+// Inicjalizacja rozgrywki i wczytanie bazy pytań
 void MainWindow::startGame()
 {
-    if (!isHost)
-    {
+    if (!isHost) {
         return;
     }
 
-    if (players.isEmpty())
-    {
-        QMessageBox::warning(
-            &lobbyWindow,
-            "Brak graczy",
-            "Do pokoju musi dołączyć przynajmniej jeden gracz."
-            );
+    if (players.isEmpty()) {
+        QMessageBox::warning(&lobbyWindow, "Brak graczy", "Do pokoju musi dołączyć przynajmniej jeden gracz.");
         return;
     }
 
-    gameManager.setQuestions(QuestionDatabase::defaultQuestions());
+    QString error;
+    if (!QuestionDatabase::loadQuestions(allQuestions, categories, categoryNames, error)) {
+        QMessageBox::warning(this, "Błąd", "Nie udało się wczytać pytań: " + error);
+        return;
+    }
+
+    server.setAcceptingConnections(false);
+    gameManager.setQuestions(allQuestions);
     gameManager.startGame(players);
 
-    questionCount = 5;
-
+    // Nie nadpisujemy wartości wybranej w oknie tworzenia pokoju.
     lobbyWindow.hide();
     gameWindow.show();
-
-    startNextQuestion();
+    startCategoryVote();
 }
 
-
-void MainWindow::startNextQuestion()
+// Wysłanie listy dostępnych kategorii do głosowania
+void MainWindow::startCategoryVote()
 {
-    if (!gameManager.isGameRunning())
-    {
+    if (!isHost || !gameManager.isGameRunning()) {
         return;
     }
 
-    Question question = gameManager.startNextRound();
+    QStringList available;
+    for (const QString& category : categories) {
+        if (gameManager.hasMoreRounds(category)) {
+            available.append(category);
+        }
+    }
 
-    if (question.id == 0)
-    {
+    // Zakończenie gry, jeśli wyczerpano pytania lub osiągnięto limit rund
+    if (available.isEmpty() || gameManager.roundNumber() >= questionCount) {
         gameManager.endGame();
-        updateRanking();
+        updateRanking(true);
         return;
     }
 
-    gameWindow.setQuestion(
-        question,
-        gameManager.roundNumber(),
-        questionCount
-        );
+    votes.clear();
 
-    gameWindow.lockAnswers();
+    QJsonObject request;
+    request["type"] = "category_vote_request";
 
-    sendQuestionToPlayers(question);
+    QJsonArray options;
+    for (const QString& id : available) {
+        QJsonObject item;
+        item["id"] = id;
+        item["name"] = categoryNames.value(id, id);
+        options.append(item);
+    }
+
+    request["categories"] = options;
+    sendToClients(request);
+
+    voteTimer.start(20000);
+    gameWindow.clearQuestion();
+    gameWindow.setFeedback("Gracze wybierają kategorię następnego pytania...");
+    gameWindow.setTimeRemaining(20);
 }
 
-
-void MainWindow::finishCurrentQuestion()
+// Zliczenie głosów na kategorię (z losowaniem przy remisie lub braku głosów)
+void MainWindow::resolveCategoryVote()
 {
-    QList<Player> ranking = gameManager.finishRound();
+    if (!isHost || !gameManager.isGameRunning()) {
+        return;
+    }
 
-    for (Player& player : players)
-    {
-        for (const Player& rankedPlayer : ranking)
-        {
-            if (player.id == rankedPlayer.id)
-            {
-                player.points = rankedPlayer.points;
-                break;
+    voteTimer.stop();
+
+    QHash<QString, int> counts;
+    for (auto it = votes.cbegin(); it != votes.cend(); ++it) {
+        counts[it.value()]++;
+    }
+
+    int maxVotes = 0;
+    QStringList tied;
+
+    for (auto it = counts.cbegin(); it != counts.cend(); ++it) {
+        if (it.value() > maxVotes) {
+            maxVotes = it.value();
+            tied = {it.key()};
+        } else if (it.value() == maxVotes) {
+            tied.append(it.key());
+        }
+    }
+
+    // Jeśli nikt nie zagłosował, bierzemy pod uwagę wszystkie dostępne kategorie
+    if (tied.isEmpty()) {
+        for (const QString& category : categories) {
+            if (gameManager.hasMoreRounds(category)) {
+                tied.append(category);
             }
         }
     }
 
-    sendPlayersToClients();
+    if (tied.isEmpty()) {
+        gameManager.endGame();
+        updateRanking(true);
+        return;
+    }
 
-    startNextQuestion();
+    const QString selected = tied.at(QRandomGenerator::global()->bounded(tied.size()));
+    startNextQuestion(selected);
 }
 
+// Rozpoczęcie rundy z wylosowanym pytaniem z wybranej kategorii
+void MainWindow::startNextQuestion(const QString& category)
+{
+    if (!isHost || !gameManager.isGameRunning()) {
+        return;
+    }
+
+    Question question = gameManager.startNextRound(category);
+    if (question.id == 0) {
+        startCategoryVote();
+        return;
+    }
+
+    currentCategory = category;
+    questionActive = true;
+    answeredCorrectly.clear();
+    secondsRemaining = 20;
+
+    gameWindow.setQuestion(question, gameManager.roundNumber(), questionCount);
+    gameWindow.setFeedback("Kategoria: " + categoryNames.value(category, category));
+    gameWindow.setTimeRemaining(secondsRemaining);
+    gameWindow.lockAnswers();
+
+    sendQuestionToPlayers(question);
+    questionTimer.start();
+}
+
+// Podsumowanie rundy, przyznanie punktów i przejście dalej
+void MainWindow::finishCurrentQuestion()
+{
+    if (!isHost || !questionActive) {
+        return;
+    }
+
+    questionActive = false;
+    questionTimer.stop();
+
+    const Question question = gameManager.currentQuestion();
+    gameWindow.setFeedback(
+        "Poprawna odpowiedź: " + QString(QChar('A' + question.correctAnswer))
+        );
+
+    // Aktualizacja punktów graczy
+    QList<Player> ranking = gameManager.finishRound();
+    QHash<int, int> newPoints;
+
+    for (const Player& player : ranking) {
+        newPoints.insert(player.id, player.points);
+    }
+
+    for (Player& player : players) {
+        player.points = newPoints.value(player.id, player.points);
+    }
+
+    sendPlayersToClients();
+
+    // Wysłanie spersonalizowanych wyników rundy do każdego gracza
+    QJsonObject end;
+    end["type"] = "question_end";
+    end["correctAnswer"] = question.correctAnswer;
+
+    for (const Player& player : players) {
+        QJsonObject personal = end;
+        const int gained = answeredCorrectly.value(player.id, false) ? 100 : 0;
+
+        personal["pointsGained"] = gained;
+        personal["totalPoints"] = newPoints.value(player.id);
+        // Klient dostaje osobny wynik, bez ujawniania odpowiedzi przed końcem rundy.
+        personal["lastAnswerCorrect"] = gained > 0;
+
+        server.sendToPlayer(player.id, NetworkMessage::serialize(personal));
+    }
+
+    // Wysłanie aktualnego rankingu cząstkowego
+    QJsonObject rankingMessage;
+    rankingMessage["type"] = "ranking";
+
+    QJsonArray array;
+    for (const Player& player : ranking) {
+        QJsonObject item;
+        item["id"] = player.id;
+        item["name"] = player.name;
+        item["points"] = player.points;
+        array.append(item);
+    }
+
+    rankingMessage["players"] = array;
+    rankingMessage["final"] = false;
+    sendToClients(rankingMessage);
+
+    // Sprawdzenie czy to było ostatnie pytanie
+    if (gameManager.roundNumber() >= questionCount) {
+        gameManager.endGame();
+        updateRanking(true);
+    } else {
+        startCategoryVote();
+    }
+}
+
+// ============================================================================
+// FUNKCJE POMOCNICZE WYSYŁANIA DANYCH I RANKINGU
+// ============================================================================
 
 void MainWindow::sendQuestionToPlayers(const Question& question)
 {
     QJsonObject object;
-
     object["type"] = "question";
     object["id"] = question.id;
     object["round"] = gameManager.roundNumber();
     object["totalQuestions"] = questionCount;
     object["category"] = question.category;
+    object["categoryName"] = categoryNames.value(question.category, question.category);
     object["text"] = question.text;
 
     QJsonArray answers;
-
-    for (const QString& answer : question.answers)
-    {
+    for (const QString& answer : question.answers) {
         answers.append(answer);
     }
 
     object["answers"] = answers;
-
-    server.sendToAll(
-        NetworkMessage::serialize(object)
-        );
-    qDebug() << "HOST: Wysylam pytanie:"
-             << question.text;
+    sendToClients(object);
 }
 
-void MainWindow::updateRanking()
+void MainWindow::updateRanking(bool finalRanking)
 {
+    const QList<Player> ranking = gameManager.getRanking();
     rankingWindow.clearRanking();
 
-    QList<Player> ranking = gameManager.getRanking();
+    QJsonObject message;
+    message["type"] = "ranking";
+    message["final"] = finalRanking;
 
-    for (int i = 0; i < ranking.size(); i++)
-    {
-        rankingWindow.addPlayer(
-            i + 1,
-            ranking[i].name,
-            ranking[i].points
-            );
+    QJsonArray array;
+    int place = 1;
+
+    for (const Player& player : ranking) {
+        rankingWindow.addPlayer(place++, player.name, player.points);
+
+        QJsonObject item;
+        item["id"] = player.id;
+        item["name"] = player.name;
+        item["points"] = player.points;
+        array.append(item);
     }
 
-    gameWindow.hide();
-    rankingWindow.show();
+    message["players"] = array;
+    sendToClients(message);
+
+    if (finalRanking) {
+        QJsonObject over;
+        over["type"] = "game_over";
+        sendToClients(over);
+
+        gameWindow.hide();
+        lobbyWindow.hide();
+        rankingWindow.show();
+    }
 }

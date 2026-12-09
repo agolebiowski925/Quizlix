@@ -1,5 +1,10 @@
+// ============================================================================
+// NAGŁÓWKI, KONSTRUKTOR I DESTRUKTOR WIDOKU ROZGRYWKI
+// ============================================================================
+
 #include "game.h"
 #include "ui_game.h"
+
 #include <QPushButton>
 #include <QString>
 #include <QVBoxLayout>
@@ -7,26 +12,35 @@
 #include <QFrame>
 #include <QResizeEvent>
 
-Game::Game(QWidget *parent) :
-    QWidget(parent),
-    ui(new Ui::Game)
+Game::Game(QWidget *parent)
+    : QWidget(parent)
+    , ui(new Ui::Game)
 {
     ui->setupUi(this);
-    connect(ui->answerAButton, &QPushButton::clicked, this, [this]() {
-        handleAnswer(0);
-    });
 
-    connect(ui->answerBButton, &QPushButton::clicked, this, [this]() {
-        handleAnswer(1);
-    });
+    // ------------------------------------------------------------------------
+    // PODPIĘCIE PRZYCISKÓW ODPOWIEDZI (A, B, C, D)
+    // ------------------------------------------------------------------------
 
-    connect(ui->answerCButton, &QPushButton::clicked, this, [this]() {
-        handleAnswer(2);
-    });
+    connect(ui->answerAButton, &QPushButton::clicked, this, [this]()
+            {
+                handleAnswer(0);
+            });
 
-    connect(ui->answerDButton, &QPushButton::clicked, this, [this]() {
-        handleAnswer(3);
-    });
+    connect(ui->answerBButton, &QPushButton::clicked, this, [this]()
+            {
+                handleAnswer(1);
+            });
+
+    connect(ui->answerCButton, &QPushButton::clicked, this, [this]()
+            {
+                handleAnswer(2);
+            });
+
+    connect(ui->answerDButton, &QPushButton::clicked, this, [this]()
+            {
+                handleAnswer(3);
+            });
 
     setupResultsOverlay();
 }
@@ -36,16 +50,26 @@ Game::~Game()
     delete ui;
 }
 
-void Game::handleAnswer(int answerIndex) {
+// ============================================================================
+// OBSŁUGA WYBORU I BLOKOWANIA ODPOWIEDZI
+// ============================================================================
+
+// Blokuje przyciski po wyborze odpowiedzi, wyszarza pozostałe opcje i emituje sygnał
+void Game::handleAnswer(int answerIndex)
+{
     QPushButton* buttons[] = {
         ui->answerAButton,
         ui->answerBButton,
         ui->answerCButton,
         ui->answerDButton
     };
-    for(int i = 0; i < 4; i++) {
+
+    for (int i = 0; i < 4; i++)
+    {
         buttons[i]->setEnabled(false);
-        if(i != answerIndex) {
+
+        if (i != answerIndex)
+        {
             buttons[i]->setStyleSheet(
                 "background-color: #252A3A;"
                 "color: #777F94;"
@@ -58,27 +82,38 @@ void Game::handleAnswer(int answerIndex) {
         }
     }
 
-    if(answerIndex == 0) {
+    if (answerIndex == 0)
+    {
         setFeedback("Wybrano odpowiedź A");
-    } else if(answerIndex == 1) {
+    }
+    else if (answerIndex == 1)
+    {
         setFeedback("Wybrano odpowiedź B");
-    } else if(answerIndex == 2) {
+    }
+    else if (answerIndex == 2)
+    {
         setFeedback("Wybrano odpowiedź C");
-    } else if(answerIndex == 3) {
+    }
+    else if (answerIndex == 3)
+    {
         setFeedback("Wybrano odpowiedź D");
     }
 
     emit answerSelected(answerIndex);
 }
 
-void Game::resetAnswers() {
+// Przywraca domyślny wygląd i aktywność wszystkich czterech przycisków odpowiedzi
+void Game::resetAnswers()
+{
     QPushButton* buttons[] = {
         ui->answerAButton,
         ui->answerBButton,
         ui->answerCButton,
         ui->answerDButton
     };
-    for(int i = 0; i < 4; i++) {
+
+    for (int i = 0; i < 4; i++)
+    {
         buttons[i]->setEnabled(true);
         buttons[i]->setStyleSheet(
             "background-color: #3478F6;"
@@ -94,50 +129,18 @@ void Game::resetAnswers() {
     ui->feedbackLabel->clear();
 }
 
-void Game::setQuestion(const Question &question, int questionNumber, int totalQuestions) {
-    hideResults();
-    ui->questionLabel->setText(question.text);
-    ui->answerAButton->setText(question.answers.value(0));
-    ui->answerBButton->setText(question.answers.value(1));
-    ui->answerCButton->setText(question.answers.value(2));
-    ui->answerDButton->setText(question.answers.value(3));
-
-    ui->questionNumberLabel->setText(
-        QString("PYTANIE %1 / %2").arg(questionNumber).arg(totalQuestions)
-        );
-
-    resetAnswers();
-}
-
-void Game::clearQuestion() {
-    hideResults();
-    ui->questionLabel->clear();
-    ui->answerAButton->setText("");
-    ui->answerBButton->setText("");
-    ui->answerCButton->setText("");
-    ui->answerDButton->setText("");
-    ui->questionNumberLabel->clear();
-
-    resetAnswers();
-
-}
-
-void Game::setFeedback(const QString &message) {
-    ui->feedbackLabel->setText(message);
-}
-
-void Game::setTimeRemaining(int sec) {
-    ui->timerLabel->setText(QString("Pozostały czas: %1 s").arg(sec));
-}
-
-void Game::lockAnswers() {
+// Blokuje wszystkie przyciski odpowiedzi (np. po upływie czasu na pytanie)
+void Game::lockAnswers()
+{
     QPushButton* buttons[] = {
         ui->answerAButton,
         ui->answerBButton,
         ui->answerCButton,
         ui->answerDButton
     };
-    for(int i = 0; i < 4; i++) {
+
+    for (int i = 0; i < 4; i++)
+    {
         buttons[i]->setEnabled(false);
         buttons[i]->setStyleSheet(
             "background-color: #252A3A;"
@@ -151,11 +154,62 @@ void Game::lockAnswers() {
     }
 }
 
-void Game::setupResultsOverlay() {
-    resultsOverlay = new QWidget(this);
-    resultsOverlay->setStyleSheet(
-        "background-color: rgba(0, 0, 0, 160);"
+// ============================================================================
+// AKTUALIZACJA TREŚCI PYTANIA, TIMERA I KOMUNIKATÓW
+// ============================================================================
+
+// Wyświetla nowe pytanie wraz z wariantami odpowiedzi i licznikiem postępu
+void Game::setQuestion(const Question &question, int questionNumber, int totalQuestions)
+{
+    hideResults();
+
+    ui->questionLabel->setText(question.text);
+    ui->answerAButton->setText(question.answers.value(0));
+    ui->answerBButton->setText(question.answers.value(1));
+    ui->answerCButton->setText(question.answers.value(2));
+    ui->answerDButton->setText(question.answers.value(3));
+
+    ui->questionNumberLabel->setText(
+        QString("PYTANIE %1 / %2").arg(questionNumber).arg(totalQuestions)
         );
+
+    resetAnswers();
+}
+
+// Czyści treść pytania i odpowiedzi z widoku
+void Game::clearQuestion()
+{
+    hideResults();
+
+    ui->questionLabel->clear();
+    ui->answerAButton->setText("");
+    ui->answerBButton->setText("");
+    ui->answerCButton->setText("");
+    ui->answerDButton->setText("");
+    ui->questionNumberLabel->clear();
+
+    resetAnswers();
+}
+
+void Game::setFeedback(const QString &message)
+{
+    ui->feedbackLabel->setText(message);
+}
+
+void Game::setTimeRemaining(int sec)
+{
+    ui->timerLabel->setText(QString("Pozostały czas: %1 s").arg(sec));
+}
+
+// ============================================================================
+// NAKŁADKA PODSUMOWANIA RUNDY (RESULTS OVERLAY)
+// ============================================================================
+
+// Tworzy i konfiguruje półprzezroczystą nakładkę wyświetlającą wynik po pytaniu
+void Game::setupResultsOverlay()
+{
+    resultsOverlay = new QWidget(this);
+    resultsOverlay->setStyleSheet("background-color: rgba(0, 0, 0, 160);");
 
     QVBoxLayout *overlayLayout = new QVBoxLayout(resultsOverlay);
     overlayLayout->setContentsMargins(20, 20, 20, 20);
@@ -222,15 +276,20 @@ void Game::setupResultsOverlay() {
     resultsOverlay->hide();
 }
 
-void Game::resizeEvent(QResizeEvent *event) {
+// Dopasowuje rozmiar nakładki wyników przy zmianie wymiarów okna
+void Game::resizeEvent(QResizeEvent *event)
+{
     QWidget::resizeEvent(event);
 
-    if(resultsOverlay != nullptr) {
-       resultsOverlay->setGeometry(rect());
+    if (resultsOverlay != nullptr)
+    {
+        resultsOverlay->setGeometry(rect());
     }
 }
 
-void Game::showResults(const QString &result, int pointsGained, int totalPoints) {
+// Uzupełnia dane o zdobytych punktach i wyświetla nakładkę na wierzchu ekranu
+void Game::showResults(const QString &result, int pointsGained, int totalPoints)
+{
     resultTitleLabel->setText(result);
     pointsGainedLabel->setText(QString("+ %1 pkt").arg(pointsGained));
     totalPointsLabel->setText(QString("Twoje punkty: %1").arg(totalPoints));
@@ -240,6 +299,7 @@ void Game::showResults(const QString &result, int pointsGained, int totalPoints)
     resultsOverlay->show();
 }
 
-void Game::hideResults() {
+void Game::hideResults()
+{
     resultsOverlay->hide();
 }

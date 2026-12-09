@@ -1,26 +1,42 @@
+# ============================================================================
+# PODSTAWOWA KONFIGURACJA PROJEKTU I STANDARD C++
+# ============================================================================
 
 cmake_minimum_required(VERSION 3.19)
-
 project(Quizlix VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Network)
+# Automatyczna obsługa mechanizmów Qt (MOC, UIC dla plików .ui, RCC dla zasobów)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
 
+# ============================================================================
+# WYMAGANE BIBLIOTEKI QT
+# ============================================================================
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Network)
 qt_standard_project_setup()
 
-qt_add_executable(Quizlix
-    WIN32 MACOSX_BUNDLE
+# ============================================================================
+# PLIKI ŹRÓDŁOWE GŁÓWNEJ APLIKACJI (QUIZLIX)
+# ============================================================================
+
+set(QUIZLIX_SOURCES
+    # Główne okno i punkt startowy aplikacji
     main.cpp
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
 
+    # Współdzielone struktury danych
     shared/Player.h
     shared/Question.h
     shared/Answer.h
 
+    # Moduły sieciowe (klient, serwer, komunikaty, wykrywanie w sieci)
     network/client.cpp
     network/client.h
     network/server.cpp
@@ -30,61 +46,104 @@ qt_add_executable(Quizlix
     network/serverdiscovery.cpp
     network/serverdiscovery.h
 
+    # Logika rozgrywki, baza pytań i punktacja
+    gameplay/QuestionDatabase.cpp
     gameplay/QuestionDatabase.h
-    gameplay/QuestionManager.h
     gameplay/QuestionManager.cpp
-    gameplay/ScoreManager.h
+    gameplay/QuestionManager.h
     gameplay/ScoreManager.cpp
-    gameplay/GameManager.h
+    gameplay/ScoreManager.h
     gameplay/GameManager.cpp
+    gameplay/GameManager.h
 
-    interface/createroom.h
+    # Widoki interfejsu użytkownika (ekrany gry)
     interface/createroom.cpp
+    interface/createroom.h
     interface/createroom.ui
-
-    interface/joinroom.h
     interface/joinroom.cpp
+    interface/joinroom.h
     interface/joinroom.ui
-
-    interface/lobby.h
     interface/lobby.cpp
+    interface/lobby.h
     interface/lobby.ui
-
-    interface/game.h
     interface/game.cpp
+    interface/game.h
     interface/game.ui
-
-    interface/ranking.h
     interface/ranking.cpp
+    interface/ranking.h
     interface/ranking.ui
-
 )
 
-target_link_libraries(Quizlix
-    PRIVATE
-        Qt::Core
-        Qt::Widgets
-        Qt::Network
+# ============================================================================
+# BUDOWANIE GŁÓWNEGO PLIKU WYKONYWALNEGO I KOPIOWANIE ZASOBÓW
+# ============================================================================
+
+qt_add_executable(Quizlix WIN32 MACOSX_BUNDLE ${QUIZLIX_SOURCES})
+
+target_link_libraries(Quizlix PRIVATE
+    Qt6::Core
+    Qt6::Widgets
+    Qt6::Network
 )
 
+# Automatyczne kopiowanie bazy pytań (questions.json) obok pliku .exe po kompilacji
+add_custom_command(TARGET Quizlix POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:Quizlix>/Data"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/Data/questions.json"
+        "$<TARGET_FILE_DIR:Quizlix>/Data/questions.json"
+)
+
+# ============================================================================
+# TESTY JEDNOSTKOWE I INTEGRACYJNE
+# ============================================================================
+
+# --- Testy logiki rozgrywki ---
 add_executable(QuizlixGameplayTest
     tests/gameplay_test.cpp
     shared/Player.h
     shared/Question.h
     shared/Answer.h
+    gameplay/QuestionDatabase.cpp
     gameplay/QuestionDatabase.h
-    gameplay/QuestionManager.h
     gameplay/QuestionManager.cpp
-    gameplay/ScoreManager.h
+    gameplay/QuestionManager.h
     gameplay/ScoreManager.cpp
-    gameplay/GameManager.h
+    gameplay/ScoreManager.h
     gameplay/GameManager.cpp
+    gameplay/GameManager.h
 )
+target_link_libraries(QuizlixGameplayTest PRIVATE Qt6::Core)
 
-target_link_libraries(QuizlixGameplayTest
-    PRIVATE
-        Qt::Core
+# --- Testy serwera ---
+add_executable(server_test
+    tests/server_test.cpp
+    network/server.cpp
+    network/server.h
+    network/networkmessage.cpp
+    network/networkmessage.h
+    network/serverdiscovery.cpp
+    network/serverdiscovery.h
 )
+target_link_libraries(server_test PRIVATE Qt6::Core Qt6::Network)
+
+# --- Testy klienta ---
+add_executable(client_test
+    tests/client_test.cpp
+    network/client.cpp
+    network/client.h
+    network/networkmessage.cpp
+    network/networkmessage.h
+    network/serverdiscovery.cpp
+    network/serverdiscovery.h
+)
+target_link_libraries(client_test PRIVATE Qt6::Core Qt6::Network)
+
+# ============================================================================
+# KONFIGURACJA INSTALACJI I WDRAŻANIA (DEPLOY)
+# ============================================================================
+
+include(GNUInstallDirs)
 
 install(TARGETS Quizlix
     BUNDLE DESTINATION .
@@ -92,40 +151,11 @@ install(TARGETS Quizlix
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
+install(FILES Data/questions.json DESTINATION "${CMAKE_INSTALL_BINDIR}/Data")
+
 qt_generate_deploy_app_script(
     TARGET Quizlix
     OUTPUT_SCRIPT deploy_script
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
-
 install(SCRIPT ${deploy_script})
-
-add_executable(server_test
-    tests/server_test.cpp
-    network/server.h
-    network/server.cpp
-    network/networkmessage.h
-    network/networkmessage.cpp
-    network/serverdiscovery.h
-    network/serverdiscovery.cpp
-)
-
-target_link_libraries(server_test
-    Qt6::Core
-    Qt6::Network
-)
-
-add_executable(client_test
-    tests/client_test.cpp
-    network/client.h
-    network/client.cpp
-    network/networkmessage.h
-    network/networkmessage.cpp
-    network/serverdiscovery.h
-    network/serverdiscovery.cpp
-)
-
-target_link_libraries(client_test
-    Qt6::Core
-    Qt6::Network
-)

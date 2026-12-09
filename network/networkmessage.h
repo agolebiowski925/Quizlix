@@ -1,12 +1,22 @@
 #pragma once
 
+// ============================================================================
+// BIBLIOTEKI QT (OBSŁUGA BAJTÓW I FORMATU JSON)
+// ============================================================================
+
 #include <QByteArray>
-#include <QJsonObject> //obsługa klasy JSON
+#include <QJsonObject> // Obsługa klasy JSON
+
+// ============================================================================
+// KLASA NETWORKMESSAGE (KONWERSJA KOMUNIKATÓW MIĘDZY JSON A BAJTAMI)
+// ============================================================================
 
 class NetworkMessage
 {
 public:
-    static QByteArray serialize(const QJsonObject& object); //zamiana JSON na bajty
+    // Zamiana obiektu JSON na ciąg bajtów gotowy do wysłania przez sieć
+    static QByteArray serialize(const QJsonObject& object);
 
-    static QJsonObject deserialize(const QByteArray& message); //zamiana bajtów na JSON
+    // Zamiana odebranego ciągu bajtów z powrotem na obiekt JSON
+    static QJsonObject deserialize(const QByteArray& message);
 };

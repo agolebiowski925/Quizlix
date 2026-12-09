@@ -1,13 +1,22 @@
 #ifndef GAME_H
 #define GAME_H
 
+// ============================================================================
+// BIBLIOTEKI QT, STRUKTURY DANYCH I PRZESTRZEŃ NAZW INTERFEJSU (UI)
+// ============================================================================
+
 #include <QWidget>
 #include <QLabel>
+
 #include "../shared/Question.h"
 
 namespace Ui {
 class Game;
 }
+
+// ============================================================================
+// KLASA GAME (EKRAN ROZGRYWKI: PYTANIA, PRZYCISKI ODPOWIEDZI I NAKŁADKA WYNIKÓW)
+// ============================================================================
 
 class Game : public QWidget
 {
@@ -17,37 +26,38 @@ public:
     explicit Game(QWidget *parent = nullptr);
     ~Game();
 
+    // --- Zarządzanie treścią pytania i stanem przycisków ---
     void resetAnswers();
-
     void setQuestion(const Question &question, int questionNumber, int totalQuestions);
-
     void clearQuestion();
-
     void setFeedback(const QString &message);
-
     void setTimeRemaining(int sec);
-
     void lockAnswers();
 
+    // --- Sterowanie nakładką podsumowania po rundzie ---
     void showResults(const QString &result, int pointsGained, int totalPoints);
-
     void hideResults();
 
 signals:
+    // Sygnał emitowany po kliknięciu przez gracza wybranej odpowiedzi (0-3)
     void answerSelected(int answerIndex);
 
+protected:
+    // Obsługa zmiany rozmiaru okna w celu dopasowania nakładki wyników
+    void resizeEvent(QResizeEvent *event) override;
+
 private:
-    void handleAnswer(int answerIndex);
+    // Wskaźnik na wygenerowany interfejs graficzny (game.ui)
     Ui::Game *ui;
 
-    void setupResultsOverlay();
-    QWidget *resultsOverlay =nullptr;
+    // --- Pola i metody obsługujące nakładkę podsumowania rundy ---
+    QWidget *resultsOverlay = nullptr;
     QLabel *resultTitleLabel;
     QLabel *pointsGainedLabel;
     QLabel *totalPointsLabel;
 
-protected:
-    void resizeEvent(QResizeEvent *event) override;
+    void handleAnswer(int answerIndex);
+    void setupResultsOverlay();
 };
 
 #endif // GAME_H
