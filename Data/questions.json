@@ -1,0 +1,876 @@
+{
+    "categories": [
+        {
+            "id": "informatyka",
+            "name": "Informatyka"
+        },
+        {
+            "id": "matematyka",
+            "name": "Matematyka"
+        },
+        {
+            "id": "geografia",
+            "name": "Geografia"
+        },
+        {
+            "id": "historia",
+            "name": "Historia"
+        },
+        {
+            "id": "nauka",
+            "name": "Nauka"
+        }
+    ],
+    "questions": [
+        {
+            "id": 1,
+            "category": "informatyka",
+            "text": "Który kontener w Qt przechowuje listę ciągów znaków?",
+            "answers": ["QMap", "QStringList", "QSet", "QByteArray"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 2,
+            "category": "informatyka",
+            "text": "Co oznacza skrót HTML?",
+            "answers": [
+                "HyperText Markup Language",
+                "HighText Machine Language",
+                "Hyper Transfer Main Link",
+                "Home Tool Markup Language"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 3,
+            "category": "matematyka",
+            "text": "Ile wynosi 12 × 8?",
+            "answers": ["86", "94", "96", "108"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 4,
+            "category": "matematyka",
+            "text": "Ile wynosi pierwiastek kwadratowy z 144?",
+            "answers": ["10", "11", "12", "14"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 5,
+            "category": "geografia",
+            "text": "Jaka jest stolica Polski?",
+            "answers": ["Kraków", "Gdańsk", "Warszawa", "Wrocław"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 6,
+            "category": "geografia",
+            "text": "Który ocean jest największy?",
+            "answers": ["Atlantycki", "Spokojny", "Indyjski", "Arktyczny"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 7,
+            "category": "historia",
+            "text": "W którym roku odbył się chrzest Polski?",
+            "answers": ["966", "1000", "1025", "1410"],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 8,
+            "category": "historia",
+            "text": "W którym roku rozpoczęła się II wojna światowa?",
+            "answers": ["1914", "1939", "1941", "1945"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 9,
+            "category": "nauka",
+            "text": "Która planeta jest najbliżej Słońca?",
+            "answers": ["Wenus", "Mars", "Merkury", "Jowisz"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 10,
+            "category": "nauka",
+            "text": "Jaki symbol chemiczny ma tlen?",
+            "answers": ["O", "T", "Ox", "Tl"],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 11,
+            "category": "informatyka",
+            "text": "Jaka jest złożoność czasowa wyszukiwania binarnego w posortowanej tablicy?",
+            "answers": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 12,
+            "category": "informatyka",
+            "text": "Który protokół działa na domyślnym porcie 443?",
+            "answers": ["FTP", "SSH", "HTTPS", "SMTP"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 13,
+            "category": "informatyka",
+            "text": "Co robi wskaźnik inteligentny std::unique_ptr w C++?",
+            "answers": [
+                "Zlicza referencje wielu właścicieli",
+                "Zapewnia wyłączną własność obiektu",
+                "Zwalnia pamięć co 100 ms",
+                "Zamienia wskaźnik na referencję"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 14,
+            "category": "informatyka",
+            "text": "Jaka struktura danych działa według zasady LIFO?",
+            "answers": ["Kolejka", "Stos", "Drzewo binarne", "Tablica haszująca"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 15,
+            "category": "informatyka",
+            "text": "Która metoda protokołu HTTP służy głównie do częściowej modyfikacji zasobu?",
+            "answers": ["GET", "HEAD", "PATCH", "TRACE"],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 16,
+            "category": "informatyka",
+            "text": "W systemie binarnym liczba 1010 odpowiada liczbie dziesiętnej:",
+            "answers": ["8", "10", "12", "14"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 17,
+            "category": "informatyka",
+            "text": "Co oznacza skrót SQL?",
+            "answers": [
+                "Structured Query Language",
+                "Simple Question Logic",
+                "System Queue List",
+                "Standard Quantized Link"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 18,
+            "category": "informatyka",
+            "text": "Który algorytm sortowania ma najgorszy przypadek O(n^2), ale średnio O(n log n)?",
+            "answers": ["Counting sort", "Quick sort", "Radix sort", "Bucket sort"],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 19,
+            "category": "informatyka",
+            "text": "Czym jest deadlock (zakleszczenie) w programowaniu wielowątkowym?",
+            "answers": [
+                "Wyciekiem pamięci na stercie",
+                "Wzajemnym oczekiwaniem wątków na zasoby, które blokują",
+                "Przepełnieniem stosu rekurencji",
+                "Zbyt częstym wywoływaniem konstruktora"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 20,
+            "category": "informatyka",
+            "text": "Jaki wzorzec projektowy gwarantuje istnienie tylko jednej instancji klasy?",
+            "answers": ["Fabryka", "Obserwator", "Singleton", "Dekorator"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 21,
+            "category": "informatyka",
+            "text": "Który mechanizm w Qt umożliwia luźne powiązanie obiektów bez bezpośrednich wskaźników?",
+            "answers": [
+                "Sygnały i sloty",
+                "Makro Q_UNUSED",
+                "Klasa QElapsedTimer",
+                "Kontener QCache"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 22,
+            "category": "informatyka",
+            "text": "Co oznacza termin 'undefined behavior' w C++?",
+            "answers": [
+                "Błąd składni wykrywany zawsze przez kompilator",
+                "Sytuację, dla której standard C++ nie narzuca zachowania",
+                "Wyjątek rzucany przez operator new",
+                "Zmienną zainicjalizowaną zerem"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Hard"
+        },
+        {
+            "id": 23,
+            "category": "informatyka",
+            "text": "Która warstwa modelu OSI odpowiada za routing pakietów między sieciami?",
+            "answers": ["Warstwa fizyczna", "Warstwa łącza danych", "Warstwa sieciowa", "Warstwa prezentacji"],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 24,
+            "category": "informatyka",
+            "text": "Co robi polecenie 'git rebase'?",
+            "answers": [
+                "Usuwa zdalne repozytorium",
+                "Przenosi bazę bieżącej gałęzi na inny commit",
+                "Czyści katalog roboczy z plików untracked",
+                "Tworzy nowy tag w repozytorium"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 25,
+            "category": "informatyka",
+            "text": "Jaka jest różnica między TCP a UDP?",
+            "answers": [
+                "UDP jest połączeniowy, a TCP bezpołączeniowy",
+                "TCP zapewnia niezawodność i kolejność pakietów, UDP nie",
+                "TCP działa tylko w sieci lokalnej",
+                "UDP szyfruje ruch algorytmem AES"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 26,
+            "category": "informatyka",
+            "text": "Które słowo kluczowe w C++ wymusza sprawdzenie nadpisania metody wirtualnej w czasie kompilacji?",
+            "answers": ["mutable", "override", "explicit", "volatile"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 27,
+            "category": "informatyka",
+            "text": "Czym jest normalizacja bazy danych do 3. postaci normalnej (3NF)?",
+            "answers": [
+                "Szyfrowaniem kolumn kluczem publicznym",
+                "Eliminacją zależności przechodnich atrybutów niekluczowych od klucza głównego",
+                "Podziałem bazy na pliki JSON",
+                "Usunięciem wszystkich kluczy obcych"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Hard"
+        },
+        {
+            "id": 28,
+            "category": "informatyka",
+            "text": "Jaki jest wynik wyrażenia logicznego !(true && false) || false?",
+            "answers": ["true", "false", "0", "błąd kompilacji"],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 29,
+            "category": "informatyka",
+            "text": "Który algorytm służy do znajdowania najkrótszej ścieżki w grafie o nieujemnych wagach?",
+            "answers": ["Algorytm Dijkstry", "Algorytm Prima", "Przeszukiwanie wszerz dla drzew", "Sortowanie topologiczne"],
+            "correctAnswer": 0,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 30,
+            "category": "informatyka",
+            "text": "Co oznacza skrót RAII w C++?",
+            "answers": [
+                "Random Access Iterator Interface",
+                "Resource Acquisition Is Initialization",
+                "Runtime Array Index Inspection",
+                "Remote API Invocation Interface"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 31,
+            "category": "matematyka",
+            "text": "Ile wynosi 15% z 200?",
+            "answers": ["20", "25", "30", "35"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 32,
+            "category": "matematyka",
+            "text": "Ile wynosi 7! (silnia z 7)?",
+            "answers": ["720", "1440", "5040", "40320"],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 33,
+            "category": "matematyka",
+            "text": "Jaka jest pochodna funkcji f(x) = x^3?",
+            "answers": ["x^2", "3x^2", "3x", "x^4 / 4"],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 34,
+            "category": "matematyka",
+            "text": "Ile wynosi suma kątów wewnętrznych w trójkącie na płaszczyźnie euklidesowej?",
+            "answers": ["90°", "180°", "270°", "360°"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 35,
+            "category": "matematyka",
+            "text": "Która z podanych liczb jest liczbą pierwszą?",
+            "answers": ["21", "27", "29", "33"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 36,
+            "category": "matematyka",
+            "text": "Ile wynosi logarytm dziesiętny z 1000?",
+            "answers": ["2", "3", "4", "10"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 37,
+            "category": "matematyka",
+            "text": "Jaki jest wzór na pole koła o promieniu r?",
+            "answers": ["2πr", "πr^2", "πd", "0.5πr^2"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 38,
+            "category": "matematyka",
+            "text": "Ile wynosi 2^10?",
+            "answers": ["512", "1000", "1024", "2048"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 39,
+            "category": "matematyka",
+            "text": "Ile wynosi wartość sin(90°)?",
+            "answers": ["0", "0.5", "1", "-1"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 40,
+            "category": "matematyka",
+            "text": "Jaki jest kolejny wyraz ciągu Fibonacciego: 1, 1, 2, 3, 5, 8, 13, ...?",
+            "answers": ["18", "20", "21", "24"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 41,
+            "category": "matematyka",
+            "text": "Ile wynosi wartość bezwzględna z -17?",
+            "answers": ["-17", "0", "17", "34"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 42,
+            "category": "matematyka",
+            "text": "Jak nazywa się trójkąt mający wszystkie boki równej długości?",
+            "answers": ["Równoramienny", "Równoboczny", "Prostokątny", "Rozwartokątny"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 43,
+            "category": "matematyka",
+            "text": "Ile wynosi 3/4 + 1/2?",
+            "answers": ["4/6", "1", "5/4", "3/2"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 44,
+            "category": "matematyka",
+            "text": "Ile wynosi całka nieoznaczona ∫ 2x dx?",
+            "answers": ["x^2 + C", "2x^2 + C", "x + C", "0.5x^2 + C"],
+            "correctAnswer": 0,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 45,
+            "category": "matematyka",
+            "text": "Ile wynosi symbol Newtona (5 po 2)?",
+            "answers": ["5", "10", "15", "20"],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 46,
+            "category": "matematyka",
+            "text": "Jaka jest liczba przekątnych sześciokąta wypukłego?",
+            "answers": ["6", "9", "12", "15"],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 47,
+            "category": "matematyka",
+            "text": "Dla jakich x funkcja liniowa f(x) = -2x + 6 przyjmuje wartość 0?",
+            "answers": ["x = -3", "x = 2", "x = 3", "x = 6"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 48,
+            "category": "matematyka",
+            "text": "Ile wynosi objętość sześcianu o krawędzi długości 4 cm?",
+            "answers": ["16 cm³", "24 cm³", "48 cm³", "64 cm³"],
+            "correctAnswer": 3,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 49,
+            "category": "matematyka",
+            "text": "Co oznacza symbol '∀' w logice matematycznej?",
+            "answers": ["Istnieje", "Dla każdego", "Należy do", "Równoważne"],
+            "correctAnswer": 1,
+            "difficulty": "Hard"
+        },
+        {
+            "id": 50,
+            "category": "matematyka",
+            "text": "Ile wynosi najmniejsza wspólna wielokrotność (NWW) liczb 6 i 8?",
+            "answers": ["2", "12", "24", "48"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 51,
+            "category": "geografia",
+            "text": "Jaka jest najdłuższa rzeka w Polsce?",
+            "answers": ["Odra", "Wisła", "Warta", "Bug"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 52,
+            "category": "geografia",
+            "text": "Jaki jest najwyższy szczyt Ziemi?",
+            "answers": ["K2", "Mont Blanc", "Mount Everest", "Kilimandżaro"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 53,
+            "category": "geografia",
+            "text": "Jaka jest stolica Japonii?",
+            "answers": ["Kioto", "Osaka", "Tokio", "Nagoja"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 54,
+            "category": "geografia",
+            "text": "Który kontynent jest najmniejszy pod względem powierzchni?",
+            "answers": ["Europa", "Australia", "Antarktyda", "Ameryka Południowa"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 55,
+            "category": "geografia",
+            "text": "Nad jakim morzem leży Gdańsk?",
+            "answers": ["Nad Morzem Północnym", "Nad Bałtykiem", "Nad Morzem Czarnym", "Nad Morzem Śródziemnym"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 56,
+            "category": "geografia",
+            "text": "Który kraj ma najdłuższą linię brzegową na świecie?",
+            "answers": ["Rosja", "Indonezja", "Kanada", "Norwegia"],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 57,
+            "category": "geografia",
+            "text": "Jaka jest stolica Kanady?",
+            "answers": ["Toronto", "Vancouver", "Montreal", "Ottawa"],
+            "correctAnswer": 3,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 58,
+            "category": "geografia",
+            "text": "Przez które miasto przepływa Sekwana?",
+            "answers": ["Londyn", "Paryż", "Madryt", "Rzym"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 59,
+            "category": "geografia",
+            "text": "Jak nazywa się największa gorąca pustynia na świecie?",
+            "answers": ["Gobi", "Kalahari", "Sahara", "Atakama"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 60,
+            "category": "geografia",
+            "text": "Które państwo leży zarówno w Europie, jak i w Azji?",
+            "answers": ["Turcja", "Hiszpania", "Portugalia", "Szwecja"],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 61,
+            "category": "geografia",
+            "text": "Jaka jest najgłębsza znana głębia oceaniczna na Ziemi?",
+            "answers": ["Rów Portorykański", "Rów Mariański", "Rów Kurylski", "Rów Filipiński"],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 62,
+            "category": "geografia",
+            "text": "Jaka jest stolica Australii?",
+            "answers": ["Sydney", "Melbourne", "Canberra", "Perth"],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 63,
+            "category": "geografia",
+            "text": "Który cieśniną oddzielona jest Europa od Afryki w najwęższym miejscu?",
+            "answers": ["Cieśniną Bosfor", "Cieśniną Gibraltarską", "Cieśniną Kaletańską", "Cieśniną Ormuz"],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 64,
+            "category": "geografia",
+            "text": "Jaki jest najwyższy szczyt Tatr?",
+            "answers": ["Kasprowy Wierch", "Kościelec", "Rysy", "Giewont"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 65,
+            "category": "geografia",
+            "text": "Które jezioro jest największym jeziorem w Polsce?",
+            "answers": ["Mamry", "Śniardwy", "Łebsko", "Miedwie"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 66,
+            "category": "geografia",
+            "text": "W jakim kraju znajduje się Machu Picchu?",
+            "answers": ["Chile", "Boliwia", "Peru", "Ekwador"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 67,
+            "category": "geografia",
+            "text": "Która rzeka przepływa przez Kair?",
+            "answers": ["Eufrat", "Nil", "Tygrys", "Jordan"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 68,
+            "category": "geografia",
+            "text": "Jaki jest najmniejszy kraj świata pod względem powierzchni?",
+            "answers": ["Monako", "San Marino", "Watykan", "Liechtenstein"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 69,
+            "category": "geografia",
+            "text": "Które pasmo górskie oddziela Europę od Azji w jej wschodniej części?",
+            "answers": ["Karpaty", "Alpy", "Ural", "Kaukaz"],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 70,
+            "category": "geografia",
+            "text": "Jaka jest stolica Brazylii?",
+            "answers": ["Rio de Janeiro", "São Paulo", "Brasília", "Salvador"],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 71,
+            "category": "historia",
+            "text": "W którym roku odbyła się bitwa pod Grunwaldem?",
+            "answers": ["1385", "1410", "1466", "1525"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 72,
+            "category": "historia",
+            "text": "Kto był pierwszym królem Polski?",
+            "answers": ["Mieszko I", "Bolesław I Chrobry", "Kazimierz Odnowiciel", "Władysław Łokietek"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 73,
+            "category": "historia",
+            "text": "W którym roku uchwalono Konstytucję 3 maja?",
+            "answers": ["1772", "1791", "1795", "1807"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 74,
+            "category": "historia",
+            "text": "Kiedy wylądowano na Księżycu podczas misji Apollo 11?",
+            "answers": ["1965", "1969", "1971", "1973"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 75,
+            "category": "historia",
+            "text": "Jak nazywał się traktat kończący I wojnę światową z Niemcami?",
+            "answers": ["Traktat w Wersalu", "Traktat rzymski", "Traktat w Brześciu", "Traktat w Locarno"],
+            "correctAnswer": 0,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 76,
+            "category": "historia",
+            "text": "Który władca Polski dokonał hołdu pruskiego w 1525 roku?",
+            "answers": ["Zygmunt I Stary", "Zygmunt II August", "Stefan Batory", "Jan III Sobieski"],
+            "correctAnswer": 0,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 77,
+            "category": "historia",
+            "text": "W którym roku Polska wstąpiła do Unii Europejskiej?",
+            "answers": ["2001", "2004", "2007", "2011"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 78,
+            "category": "historia",
+            "text": "Jak nazywała się starożytna stolica Inków w Peru?",
+            "answers": ["Tenochtitlan", "Cuzco", "Tikal", "Teotihuacan"],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 79,
+            "category": "historia",
+            "text": "W którym roku upadł mur berliński?",
+            "answers": ["1987", "1989", "1991", "1993"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 80,
+            "category": "historia",
+            "text": "Kto stał na czele odsieczy wiedeńskiej w 1683 roku?",
+            "answers": ["Jan III Sobieski", "Stanisław Żółkiewski", "Stefan Czarniecki", "Jan Karol Chodkiewicz"],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 81,
+            "category": "historia",
+            "text": "Kiedy wybuchło Powstanie Warszawskie?",
+            "answers": ["1 września 1939", "18 maja 1944", "1 sierpnia 1944", "16 grudnia 1944"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 82,
+            "category": "historia",
+            "text": "Jak nazywał się starożytny grecki filozof, nauczyciel Aleksandra Wielkiego?",
+            "answers": ["Sokrates", "Platon", "Arystoteles", "Heraklit"],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 83,
+            "category": "historia",
+            "text": "W którym wieku wynaleziono druk ruchomy w Europie przez Gutenberga?",
+            "answers": ["XIII wieku", "XIV wieku", "XV wieku", "XVI wieku"],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 84,
+            "category": "historia",
+            "text": "Jaki był rok odzyskania przez Polskę niepodległości?",
+            "answers": ["1914", "1918", "1920", "1921"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 85,
+            "category": "historia",
+            "text": "Która cywilizacja zbudowała piramidy w Gizie?",
+            "answers": ["Babilończycy", "Starożytni Egipcjanie", "Fenicjanie", "Sumerowie"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 86,
+            "category": "historia",
+            "text": "Jak nazywał się polski astronom, autor teorii heliocentrycznej?",
+            "answers": ["Jan Heweliusz", "Mikołaj Kopernik", "Ignacy Łukasiewicz", "Maria Skłodowska-Curie"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 87,
+            "category": "historia",
+            "text": "W którym roku odbył się zjazd gnieźnieński?",
+            "answers": ["966", "1000", "1025", "1138"],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 88,
+            "category": "historia",
+            "text": "Kto był pierwszym prezydentem III Rzeczypospolitej wybranym w powszechnych wyborach?",
+            "answers": ["Wojciech Jaruzelski", "Lech Wałęsa", "Aleksander Kwaśniewski", "Tadeusz Mazowiecki"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 89,
+            "category": "historia",
+            "text": "Jak nazywał się unia zawarta między Polską a Litwą w 1569 roku?",
+            "answers": ["Unia w Krewie", "Unia horodelska", "Unia lubelska", "Unia brzeska"],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 90,
+            "category": "historia",
+            "text": "W którym roku miała miejsce bitwa pod Waterloo?",
+            "answers": ["1799", "1805", "1815", "1830"],
+            "correctAnswer": 2,
+            "difficulty": "Hard"
+        },
+        {
+            "id": 91,
+            "category": "nauka",
+            "text": "Jaki jest przybliżony przyspieszenie ziemskie na powierzchni Ziemi?",
+            "answers": ["4.9 m/s²", "9.81 m/s²", "15.2 m/s²", "24.8 m/s²"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 92,
+            "category": "nauka",
+            "text": "Który gaz stanowi największą część ziemskiej atmosfery?",
+            "answers": ["Tlen", "Dwutlenek węgla", "Azot", "Argon"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 93,
+            "category": "nauka",
+            "text": "Jak nazywa się proces, w którym rośliny wytwarzają cukry z użyciem światła?",
+            "answers": ["Transpiracja", "Fotosynteza", "Fermentacja", "Chemosynteza"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 94,
+            "category": "nauka",
+            "text": "Jaki jest wzór chemiczny wody?",
+            "answers": ["H2O2", "CO2", "H2O", "NaCl"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 95,
+            "category": "nauka",
+            "text": "Która planeta Układu Słonecznego jest największa?",
+            "answers": ["Saturn", "Uran", "Jowisz", "Neptun"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 96,
+            "category": "nauka",
+            "text": "W jakiej jednostce w układzie SI mierzy się natężenie prądu elektrycznego?",
+            "answers": ["Wolt", "Om", "Amper", "Wat"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 97,
+            "category": "nauka",
+            "text": "Jakie pierwiastki odkryła Maria Skłodowska-Curie?",
+            "answers": ["Polon i rad", "Uran i tor", "Hel i neon", "Bizmut i ołów"],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 98,
+            "category": "nauka",
+            "text": "Co jest podstawową jednostką strukturalną i funkcjonalną organizmów żywych?",
+            "answers": ["Atom", "Komórka", "Tkanka", "Nukleotyd"],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 99,
+            "category": "nauka",
+            "text": "Jaka jest przybliżona prędkość światła w próżni?",
+            "answers": ["30 000 km/s", "150 000 km/s", "300 000 km/s", "1 000 000 km/s"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 100,
+            "category": "nauka",
+            "text": "Który organ ludzkiego ciała odpowiada za pompowanie krwi w krwiobiegu?",
+            "answers": ["Wątroba", "Płuca", "Serce", "Nerki"],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        }
+    ]
+}

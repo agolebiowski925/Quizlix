@@ -9,4 +9,5 @@ struct Question {
     QString text;
     QStringList answers;
     int correctAnswer = -1;
+    QString difficulty = "Medium";
 };
