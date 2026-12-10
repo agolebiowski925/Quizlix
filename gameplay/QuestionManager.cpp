@@ -9,38 +9,86 @@
 QuestionManager::QuestionManager() = default;
 
 // ============================================================================
-// INICJALIZACJA I RESETOWANIE PULI PYTAŃ
+// WALIDACJA, INICJALIZACJA I RESETOWANIE PULI PYTAŃ
 // ============================================================================
 
-// Załadowanie nowej listy pytań i wyczyszczenie historii użytych ID
-void QuestionManager::loadQuestions(const QList<Question>& questions)
+bool QuestionManager::isValidQuestion(const Question& question)
 {
-    m_questions = questions;
-    m_usedQuestionIds.clear();
+    if (question.id <= 0 ||
+        question.category.trimmed().isEmpty() ||
+        question.text.trimmed().isEmpty() ||
+        question.answers.size() != 4 ||
+        question.correctAnswer < 0 ||
+        question.correctAnswer > 3)
+    {
+        return false;
+    }
+
+    for (const QString& answer : question.answers)
+    {
+        if (answer.trimmed().isEmpty())
+        {
+            return false;
+        }
+    }
+
+    return true;
 }
 
-// Resetowanie listy wykorzystanych pytań przed nową grą
+void QuestionManager::loadQuestions(const QList<Question>& questions)
+{
+    m_questions.clear();
+    m_usedQuestionIds.clear();
+
+    QSet<int> seenIds;
+    for (const Question& question : questions)
+    {
+        if (isValidQuestion(question) && !seenIds.contains(question.id))
+        {
+            seenIds.insert(question.id);
+            m_questions.append(question);
+        }
+    }
+}
+
+bool QuestionManager::addQuestion(const Question& question)
+{
+    if (!isValidQuestion(question))
+    {
+        return false;
+    }
+
+    for (const Question& existing : m_questions)
+    {
+        if (existing.id == question.id)
+        {
+            return false;
+        }
+    }
+
+    m_questions.append(question);
+    return true;
+}
+
 void QuestionManager::reset()
 {
     m_usedQuestionIds.clear();
 }
 
 // ============================================================================
-// LOSOWANIE I WYSZUKIWANIE PYTAŃ
+// LOSOWANIE, DOSTĘPNOŚĆ I WYSZUKIWANIE PYTAŃ
 // ============================================================================
 
-// Pobranie losowego pytania z dowolnej kategorii
 Question QuestionManager::getNextQuestion()
 {
     return getNextQuestion(QString());
 }
 
-// Wylosowanie nieużytego jeszcze pytania (opcjonalnie z wybranej kategorii)
 Question QuestionManager::getNextQuestion(const QString& category)
 {
     QList<Question> available;
+    available.reserve(m_questions.size());
 
-    // Zbieramy wszystkie pytania, które nie padły i pasują do kategorii
     for (const Question& question : m_questions)
     {
         if (!m_usedQuestionIds.contains(question.id) &&
@@ -63,28 +111,48 @@ Question QuestionManager::getNextQuestion(const QString& category)
     return chosen;
 }
 
-// Sprawdzenie, czy zostały jeszcze jakiekolwiek nieużyte pytania
 bool QuestionManager::hasMoreQuestions() const
 {
     return hasMoreQuestions(QString());
 }
 
-// Sprawdzenie, czy w danej kategorii są jeszcze dostępne pytania
 bool QuestionManager::hasMoreQuestions(const QString& category) const
 {
+    return remainingQuestionsCount(category) > 0;
+}
+
+int QuestionManager::remainingQuestionsCount() const
+{
+    return remainingQuestionsCount(QString());
+}
+
+int QuestionManager::remainingQuestionsCount(const QString& category) const
+{
+    int count = 0;
     for (const Question& question : m_questions)
     {
         if (!m_usedQuestionIds.contains(question.id) &&
             (category.isEmpty() || question.category == category))
         {
-            return true;
+            ++count;
         }
     }
-
-    return false;
+    return count;
 }
 
-// Wyszukanie konkretnego pytania po jego unikalnym identyfikatorze
+QStringList QuestionManager::availableCategories(const QStringList& candidateCategories) const
+{
+    QStringList result;
+    for (const QString& cat : candidateCategories)
+    {
+        if (!cat.isEmpty() && !result.contains(cat) && hasMoreQuestions(cat))
+        {
+            result.append(cat);
+        }
+    }
+    return result;
+}
+
 const Question* QuestionManager::findQuestionById(int questionId) const
 {
     for (const Question& question : m_questions)
