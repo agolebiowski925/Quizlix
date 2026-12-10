@@ -21,6 +21,7 @@ ServerDiscovery::ServerDiscovery(QObject *parent)
 
     hosting = false;
     tcpPort = 0;
+    roomId = QUuid::createUuid().toString(QUuid::WithoutBraces);
 
     connect(udpSocket, &QUdpSocket::readyRead,
             this, &ServerDiscovery::readPendingDatagrams);
@@ -32,6 +33,9 @@ ServerDiscovery::ServerDiscovery(QObject *parent)
 // Przypisuje gniazdo UDP do portu rozgłoszeniowego z możliwością współdzielenia adresu
 bool ServerDiscovery::bindSocket()
 {
+    if (udpSocket->state() != QAbstractSocket::UnconnectedState)
+        udpSocket->close();
+
     bool result = udpSocket->bind(
         QHostAddress::AnyIPv4,
         DiscoveryPort,
@@ -59,6 +63,7 @@ bool ServerDiscovery::startHosting(const QString& name, quint16 port)
     hosting = true;
     roomName = name;
     tcpPort = port;
+    roomId = QUuid::createUuid().toString(QUuid::WithoutBraces);
 
     if (!bindSocket())
     {
@@ -120,8 +125,11 @@ void ServerDiscovery::broadcastRoom()
 
     QJsonObject object;
     object["type"] = "quizlix_discovery";
+    object["protocolVersion"] = 1;
+    object["roomId"] = roomId;
     object["roomName"] = roomName;
     object["tcpPort"] = static_cast<int>(tcpPort);
+    object["phoneEnabled"] = true;
 
     QJsonDocument document(object);
     QByteArray datagram = document.toJson(QJsonDocument::Compact);
@@ -144,7 +152,13 @@ void ServerDiscovery::readPendingDatagrams()
     while (udpSocket->hasPendingDatagrams())
     {
         QByteArray datagram;
-        datagram.resize(static_cast<int>(udpSocket->pendingDatagramSize()));
+        const qint64 datagramSize = udpSocket->pendingDatagramSize();
+        if (datagramSize <= 0 || datagramSize > 4096) {
+            char discard = 0;
+            udpSocket->readDatagram(&discard, 1);
+            continue;
+        }
+        datagram.resize(static_cast<int>(datagramSize));
 
         QHostAddress sender;
         udpSocket->readDatagram(datagram.data(), datagram.size(), &sender);
@@ -170,6 +184,10 @@ void ServerDiscovery::readPendingDatagrams()
             continue;
         }
 
+        const int protocolVersion = object.value("protocolVersion").toInt(1);
+        if (protocolVersion != 1)
+            continue;
+
         int port = object["tcpPort"].toInt();
 
         if (port <= 0 || port > 65535)
@@ -177,7 +195,9 @@ void ServerDiscovery::readPendingDatagrams()
             continue;
         }
 
-        QString name = object["roomName"].toString();
+        QString name = object["roomName"].toString().trimmed();
+        if (name.isEmpty() || sender.isNull())
+            continue;
 
         emit serverFound(sender, static_cast<quint16>(port), name);
     }

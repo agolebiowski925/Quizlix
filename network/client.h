@@ -1,16 +1,9 @@
-#pragma once // Zapobiega wielokrotnemu dołączeniu nagłówka
-
-// ============================================================================
-// BIBLIOTEKI QT (OBSŁUGA OBIEKTÓW I POŁĄCZEŃ TCP)
-// ============================================================================
+#pragma once
 
 #include <QObject>
-#include <QTcpSocket> // Klasa obsługująca połączenie TCP
-#include <QByteArray> // Klasa przechowująca dane w bajtach
-
-// ============================================================================
-// KLASA CLIENT (ZARZĄDZA POŁĄCZENIEM SIECIOWYM PO STRONIE GRACZA)
-// ============================================================================
+#include <QTcpSocket>
+#include <QByteArray>
+#include <QString>
 
 class Client : public QObject
 {
@@ -19,21 +12,21 @@ class Client : public QObject
 public:
     explicit Client(QObject *parent = nullptr);
 
-    // --- Zarządzanie połączeniem i wysyłaniem danych ---
     void connectToServer(const QString& address, quint16 port);
     void disconnectFromServer();
     void sendMessage(const QByteArray& message);
 
+    bool isConnected() const;
+    QString peerAddress() const;
+
 signals:
-    // --- Sygnały informujące o stanie połączenia i odebranych wiadomościach ---
     void connected();
     void disconnected();
     void messageReceived(QByteArray message);
     void connectionError(QString error);
 
 private:
-    // --- Pola wewnętrzne i obsługa odbioru danych ---
-    QTcpSocket *tcpSocket;
+    QTcpSocket *tcpSocket = nullptr;
     QByteArray buffer;
 
     void handleReadyRead();

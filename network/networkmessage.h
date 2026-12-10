@@ -1,22 +1,27 @@
 #pragma once
 
-// ============================================================================
-// BIBLIOTEKI QT (OBSŁUGA BAJTÓW I FORMATU JSON)
-// ============================================================================
-
 #include <QByteArray>
-#include <QJsonObject> // Obsługa klasy JSON
+#include <QJsonObject>
+#include <QString>
+#include <QStringList>
 
-// ============================================================================
-// KLASA NETWORKMESSAGE (KONWERSJA KOMUNIKATÓW MIĘDZY JSON A BAJTAMI)
-// ============================================================================
-
+// Wspólny format komunikatów Quizlix: jeden obiekt JSON zakończony '\n'.
+// Zachowujemy istniejące pola na najwyższym poziomie, aby aktualny MainWindow,
+// gameplay i interface mogły migrować do rozszerzonego protokołu etapami.
 class NetworkMessage
 {
 public:
-    // Zamiana obiektu JSON na ciąg bajtów gotowy do wysłania przez sieć
-    static QByteArray serialize(const QJsonObject& object);
+    static constexpr int ProtocolVersion = 1;
+    static constexpr qsizetype MaxMessageSize = 64 * 1024;
 
-    // Zamiana odebranego ciągu bajtów z powrotem na obiekt JSON
+    static QByteArray serialize(const QJsonObject& object);
     static QJsonObject deserialize(const QByteArray& message);
+
+    // Walidacja strukturalna i walidacja poleceń, które klient może wysyłać hostowi.
+    static bool validate(const QJsonObject& object, QString* error = nullptr);
+    static bool validateClientMessage(const QJsonObject& object,
+                                      bool playerAlreadyJoined,
+                                      QString* error = nullptr);
+
+    static QJsonObject createError(const QString& code, const QString& message);
 };

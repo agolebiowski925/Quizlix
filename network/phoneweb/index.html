@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>Quizlix – gracz mobilny</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark">Q</div>
+      <div>
+        <p class="eyebrow">QUIZLIX · LAN GAME</p>
+        <h1>Quizlix</h1>
+      </div>
+      <div class="connection"><span id="connectionDot" class="dot"></span><span id="connectionLabel">Łączenie…</span></div>
+    </header>
+
+    <section id="joinPanel" class="panel join-panel">
+      <p class="eyebrow">DOŁĄCZ DO ROZGRYWKI</p>
+      <h2>Witaj w Quizlix</h2>
+      <p class="muted">Wpisz nick, aby dołączyć do pokoju hostowanego w tej sieci Wi-Fi.</p>
+      <form id="joinForm">
+        <label for="nickname">Twój nick</label>
+        <input id="nickname" name="nickname" maxlength="20" autocomplete="nickname" required placeholder="np. Gracz123">
+        <button class="primary" type="submit">Dołącz do gry</button>
+      </form>
+      <p id="joinError" class="error" role="alert"></p>
+    </section>
+
+    <section id="gamePanel" class="panel hidden">
+      <div class="player-line">
+        <div><p class="eyebrow">GRASZ JAKO</p><strong id="playerName">Gracz</strong></div>
+        <button id="leaveButton" class="ghost small" type="button">Opuść pokój</button>
+      </div>
+      <div class="status-strip">
+        <span id="phaseLabel">Oczekiwanie na hosta</span>
+        <span id="timer" class="timer"></span>
+      </div>
+      <div id="content" class="content-area">
+        <div class="empty-state"><div class="pulse"></div><h2>Jesteś w lobby</h2><p class="muted">Poczekaj, aż host rozpocznie grę.</p></div>
+      </div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+    </section>
+
+    <footer>Połączenie lokalne · Bez Internetu</footer>
+  </main>
+</body>
+</html>

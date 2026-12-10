@@ -1,21 +1,18 @@
 #pragma once
 
-// ============================================================================
-// BIBLIOTEKI QT I WŁASNE STRUKTURY DANYCH
-// ============================================================================
-
 #include <QObject>
-#include <QTcpServer> // Nasłuchiwanie połączeń przychodzących
+#include <QTcpServer>
 #include <QTcpSocket>
-#include <QHash>
 #include <QByteArray>
+#include <QHash>
+#include <QJsonObject>
+#include <QList>
 #include <QSet>
+#include <QTimer>
+#include <QString>
 
-#include "../shared/Player.h" // Struktura opisująca gracza
-
-// ============================================================================
-// KLASA SERVER (ZARZĄDZA POŁĄCZENIAMI GRACZY I ROZSYŁANIEM WIADOMOŚCI TCP)
-// ============================================================================
+#include "../shared/Player.h"
+#include "phonegateway.h"
 
 class Server : public QObject
 {
@@ -23,40 +20,76 @@ class Server : public QObject
 
 public:
     explicit Server(QObject *parent = nullptr);
+    ~Server() override;
 
-    // --- Kontrola pracy serwera i przyjmowania graczy ---
     bool startServer(quint16 port);
     void stopServer();
     void setAcceptingConnections(bool accepting);
 
-    // --- Wysyłanie komunikatów do klientów ---
     void sendToAll(const QByteArray& message);
     void sendToPlayer(int playerId, const QByteArray& message);
 
+    bool isListening() const;
+    quint16 serverPort() const;
+    QString phoneJoinUrl() const;
+    QByteArray phoneQrPng() const;
+    QByteArray phoneQrSvg() const;
+
 signals:
-    // --- Sygnały informujące o zdarzeniach w pokoju ---
     void playerConnected(Player player);
     void playerDisconnected(int playerId);
     void messageReceived(int playerId, QByteArray message);
     void connectionError(QString error);
 
 private:
-    // --- Główne gniazdo nasłuchujące serwera ---
-    QTcpServer *tcpServer;
+    struct PhoneEvent
+    {
+        quint64 sequence = 0;
+        QJsonObject message;
+    };
 
-    // --- Mapowanie gniazd sieciowych na graczy oraz bufory danych ---
+    QTcpServer *tcpServer = nullptr;
+
+    // Surowe połączenia TCP aplikacji desktopowej.
     QHash<QTcpSocket*, int> socketToPlayer;
     QHash<int, QTcpSocket*> playerToSocket;
     QHash<QTcpSocket*, QByteArray> buffers;
+    QSet<QTcpSocket*> classifiedSockets;
+    QSet<QTcpSocket*> httpSockets;
 
-    // --- Lista aktywnych graczy i stan pokoju ---
+    // Gracze hostowani przez jeden proces Server, niezależnie od transportu.
     QHash<int, Player> players;
     QSet<int> joinedPlayers;
-    int nextPlayerId;
+    QSet<int> phonePlayers;
+    QHash<int, QString> phoneTokenByPlayer;
+    QHash<QString, int> phonePlayerByToken;
+    QHash<int, QList<PhoneEvent>> phoneOutbox;
+    QHash<int, quint64> phoneLastSequence;
+    QHash<int, qint64> phoneLastActivityMs;
+    QTimer *phoneCleanupTimer = nullptr;
+    QHash<int, QSet<QString>> receivedMessageIds;
+
+    int nextPlayerId = 1;
     bool acceptingConnections = true;
 
-    // --- Wewnętrzne metody obsługi zdarzeń sieciowych ---
     void handleNewConnection();
     void handleReadyRead(QTcpSocket *socket);
     void handleDisconnect(QTcpSocket *socket);
+
+    bool classifyAsHttp(QTcpSocket *socket);
+    void processTcpBuffer(QTcpSocket *socket);
+    void processHttpRequest(QTcpSocket *socket);
+    void handleHttpRequest(QTcpSocket *socket, const PhoneGateway::HttpRequest& request);
+
+    int registerTcpPeer(QTcpSocket *socket);
+    int registerPhonePeer(const QString& playerName, QString& token, QString& error);
+    void removePhonePeer(int playerId);
+    void enqueuePhoneMessage(int playerId, const QByteArray& message);
+    void sendHttpJson(QTcpSocket *socket, int statusCode, const QJsonObject& object);
+    void sendHttpResponse(QTcpSocket *socket,
+                          int statusCode,
+                          const QByteArray& contentType,
+                          const QByteArray& body);
+    QString localIPv4Address() const;
+    void rejectTcpPeer(QTcpSocket *socket, const QString& code, const QString& message);
 };

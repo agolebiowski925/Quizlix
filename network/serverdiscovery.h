@@ -9,6 +9,7 @@
 #include <QTimer>
 #include <QHostAddress>
 #include <QString>
+#include <QUuid>
 
 // ============================================================================
 // KLASA SERVERDISCOVERY (WYKRYWANIE POKOI GRY W SIECI LOKALNEJ PRZEZ UDP)
@@ -43,6 +44,7 @@ private:
     bool hosting;
     QString roomName;
     quint16 tcpPort;
+    QString roomId;
 
     // --- Wewnętrzne metody obsługi gniazda i datagramów ---
     bool bindSocket();

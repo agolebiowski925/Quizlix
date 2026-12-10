@@ -17,7 +17,7 @@ set(CMAKE_AUTORCC ON)
 # WYMAGANE BIBLIOTEKI QT
 # ============================================================================
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Network)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Network)
 qt_standard_project_setup()
 
 # ============================================================================
@@ -45,6 +45,11 @@ set(QUIZLIX_SOURCES
     network/networkmessage.h
     network/serverdiscovery.cpp
     network/serverdiscovery.h
+    network/phonegateway.cpp
+    network/phonegateway.h
+    network/qrcodegenerator.cpp
+    network/qrcodegenerator.h
+    network/phoneweb.qrc
 
     # Logika rozgrywki, baza pytań i punktacja
     gameplay/QuestionDatabase.cpp
@@ -82,6 +87,7 @@ qt_add_executable(Quizlix WIN32 MACOSX_BUNDLE ${QUIZLIX_SOURCES})
 
 target_link_libraries(Quizlix PRIVATE
     Qt6::Core
+    Qt6::Gui
     Qt6::Widgets
     Qt6::Network
 )
@@ -124,8 +130,13 @@ add_executable(server_test
     network/networkmessage.h
     network/serverdiscovery.cpp
     network/serverdiscovery.h
+    network/phonegateway.cpp
+    network/phonegateway.h
+    network/qrcodegenerator.cpp
+    network/qrcodegenerator.h
+    network/phoneweb.qrc
 )
-target_link_libraries(server_test PRIVATE Qt6::Core Qt6::Network)
+target_link_libraries(server_test PRIVATE Qt6::Core Qt6::Gui Qt6::Network)
 
 # --- Testy klienta ---
 add_executable(client_test
@@ -138,6 +149,20 @@ add_executable(client_test
     network/serverdiscovery.h
 )
 target_link_libraries(client_test PRIVATE Qt6::Core Qt6::Network)
+
+
+# --- Testy protokołu i lokalnej warstwy HTTP/QR ---
+add_executable(network_module_test
+    tests/network_module_test.cpp
+    network/networkmessage.cpp
+    network/networkmessage.h
+    network/phonegateway.cpp
+    network/phonegateway.h
+    network/qrcodegenerator.cpp
+    network/qrcodegenerator.h
+    network/phoneweb.qrc
+)
+target_link_libraries(network_module_test PRIVATE Qt6::Core Qt6::Gui Qt6::Network)
 
 # ============================================================================
 # KONFIGURACJA INSTALACJI I WDRAŻANIA (DEPLOY)

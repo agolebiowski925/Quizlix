@@ -1,0 +1,7 @@
+<RCC>
+  <qresource prefix="/phone">
+    <file alias="index.html">phoneweb/index.html</file>
+    <file alias="app.js">phoneweb/app.js</file>
+    <file alias="style.css">phoneweb/style.css</file>
+  </qresource>
+</RCC>
