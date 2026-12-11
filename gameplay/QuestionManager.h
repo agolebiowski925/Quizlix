@@ -18,6 +18,7 @@ public:
 
     // --- Pobieranie, sprawdzanie dostępności i wyszukiwanie pytań ---
     Question getNextQuestion();
+    Question getNextQuestion(const QString& category);
     bool hasMoreQuestions() const;
     bool hasMoreQuestions(const QString& category) const;
     int remainingQuestionsCount() const;

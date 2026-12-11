@@ -15,15 +15,23 @@ add_executable(QuizlixGameplayTest
     shared/Question.h
     shared/Answer.h
     gameplay/QuestionDatabase.h
+    gameplay/QuestionDatabase.cpp
     gameplay/QuestionManager.h
     gameplay/QuestionManager.cpp
     gameplay/ScoreManager.h
     gameplay/ScoreManager.cpp
     gameplay/GameManager.h
     gameplay/GameManager.cpp
+    Data/questions.json
 )
 
 target_link_libraries(QuizlixGameplayTest
     PRIVATE
         Qt6::Core
+)
+
+add_custom_command(TARGET QuizlixGameplayTest POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/Data/questions.json"
+        "$<TARGET_FILE_DIR:QuizlixGameplayTest>/Data/questions.json"
 )

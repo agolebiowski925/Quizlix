@@ -1,10 +1,7 @@
 #include "QuestionManager.h"
-#include "QuestionDatabase.h"
 #include <QRandomGenerator>
 
-QuestionManager::QuestionManager() {
-    loadQuestions(QuestionDatabase::defaultQuestions());
-}
+QuestionManager::QuestionManager() = default;
 
 // ============================================================================
 // WALIDACJA, INICJALIZACJA I RESETOWANIE PULI PYTAŃ
