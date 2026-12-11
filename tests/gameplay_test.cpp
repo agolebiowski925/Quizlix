@@ -128,6 +128,56 @@ int main(int argc, char *argv[]) {
     Q_ASSERT(!timedGame.hasMoreRounds());
     Q_ASSERT(!timedGame.startCategoryVoting(categories));
 
+    // ------------------------------------------------------------------------
+    // 4. TEST KONTRY (1 NA GRĘ, PO GŁOSIE, PIERWSZA WYGRYWA)
+    // ------------------------------------------------------------------------
+
+    GameManager counterGame;
+    counterGame.setQuestions(questions);
+    counterGame.startGame(players, 3);
+
+    Q_ASSERT(counterGame.startCategoryVoting(categories));
+    const QStringList cPool = counterGame.votingCategories();
+    Q_ASSERT(cPool.size() >= 2);
+
+    const QString cCat1 = cPool.at(0);
+    const QString cCat2 = cPool.at(1);
+
+    // Przed oddaniem głosu gracz nie może użyć kontry
+    Q_ASSERT(!counterGame.canUseCounter(1));
+    Q_ASSERT(!counterGame.submitCounter(1, cCat1));
+
+    // Gracz 1 głosuje na cCat1, gracze 2 i 3 na cCat2 (większość ma cCat2)
+    Q_ASSERT(counterGame.submitCategoryVote(1, cCat1));
+    Q_ASSERT(counterGame.submitCategoryVote(2, cCat2));
+    Q_ASSERT(counterGame.submitCategoryVote(3, cCat2));
+
+    // Gracz 1 nie może skontrować innej kategorii niż ta, na którą głosował
+    Q_ASSERT(!counterGame.isCounterValid(1, cCat2));
+    Q_ASSERT(counterGame.canUseCounter(1));
+
+    // Pierwsza poprawna kontra (gracz 1 -> cCat1) zostaje zaakceptowana; druga (gracz 2 -> cCat2) odrzucona
+    Q_ASSERT(counterGame.acceptCounter(1, cCat1));
+    Q_ASSERT(counterGame.hasUsedCounter(1));
+    Q_ASSERT(!counterGame.canUseCounter(1));
+    Q_ASSERT(!counterGame.acceptCounter(1, cCat1));
+    Q_ASSERT(!counterGame.acceptCounter(2, cCat2));
+
+    const QString counterWinner = counterGame.resolveCategoryVoting();
+    qDebug() << "Zwycięzca po kontrze gracza 1:" << counterWinner;
+    Q_ASSERT(counterWinner == cCat1);
+
+    Question cq1 = counterGame.startNextRound(counterWinner);
+    Q_ASSERT(cq1.id != 0 && cq1.category == cCat1);
+    counterGame.finishRound();
+
+    // W kolejnej rundzie gracz 1 nie ma już kontry, ale gracz 2 nadal może użyć swojej
+    Q_ASSERT(counterGame.startCategoryVoting(categories));
+    Q_ASSERT(!counterGame.canUseCounter(1));
+    Q_ASSERT(!counterGame.canUseCounter(2)); // nie zagłosował jeszcze w tej rundzie
+    Q_ASSERT(counterGame.submitCategoryVote(2, counterGame.votingCategories().first()));
+    Q_ASSERT(counterGame.canUseCounter(2));
+
     const bool invalidPlayerAccepted = game.submitAnswer(Answer{99, q1.id, q1.correctAnswer});
     Q_ASSERT(!invalidPlayerAccepted);
     return 0;

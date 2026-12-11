@@ -35,6 +35,8 @@ void GameManager::startGame(const QList<Player>& players, int totalQuestions) {
     m_votingCategories.clear();
     m_categoryVotes.clear();
     m_selectedCategory.clear();
+
+    resetCounters();
 }
 
 void GameManager::endGame() {
@@ -62,11 +64,17 @@ bool GameManager::startCategoryVoting(const QStringList& candidateCategories) {
         m_votingActive = false;
         m_votingCategories.clear();
         m_categoryVotes.clear();
+        m_counterAcceptedInRound = false;
+        m_counterPlayerId = 0;
+        m_counterCategory.clear();
         return false;
     }
 
     QStringList pool = m_questionManager.availableCategories(candidateCategories);
     m_categoryVotes.clear();
+    m_counterAcceptedInRound = false;
+    m_counterPlayerId = 0;
+    m_counterCategory.clear();
 
     if (pool.isEmpty()) {
         m_votingActive = false;
@@ -103,12 +111,100 @@ bool GameManager::submitCategoryVote(int playerId, const QString& category) {
     return true;
 }
 
+bool GameManager::canUseCounter(int playerId) const {
+    if (!m_running || !m_votingActive) {
+        return false;
+    }
+    if (m_counterAcceptedInRound) {
+        return false;
+    }
+    if (!m_scoreManager.hasPlayer(playerId)) {
+        return false;
+    }
+    if (m_usedCounterPlayers.contains(playerId)) {
+        return false;
+    }
+    if (!m_categoryVotes.contains(playerId)) {
+        return false;
+    }
+
+    const QString votedCat = m_categoryVotes.value(playerId);
+    return m_votingCategories.contains(votedCat) && m_questionManager.hasMoreQuestions(votedCat);
+}
+
+bool GameManager::isCounterValid(int playerId, const QString& category) const {
+    if (!canUseCounter(playerId)) {
+        return false;
+    }
+
+    const QString votedCat = m_categoryVotes.value(playerId);
+    if (!category.isEmpty() && category != votedCat) {
+        return false;
+    }
+    return true;
+}
+
+bool GameManager::submitCounter(int playerId, const QString& category) {
+    return acceptCounter(playerId, category);
+}
+
+bool GameManager::acceptCounter(int playerId, const QString& category) {
+    if (!isCounterValid(playerId, category)) {
+        return false;
+    }
+
+    const QString votedCat = m_categoryVotes.value(playerId);
+    m_usedCounterPlayers.insert(playerId);
+    m_counterAcceptedInRound = true;
+    m_counterPlayerId = playerId;
+    m_counterCategory = votedCat;
+    return true;
+}
+
+bool GameManager::hasUsedCounter(int playerId) const {
+    return m_usedCounterPlayers.contains(playerId);
+}
+
+bool GameManager::isCounterAcceptedInRound() const {
+    return m_counterAcceptedInRound;
+}
+
+int GameManager::counterPlayerId() const {
+    return m_counterPlayerId;
+}
+
+QString GameManager::counterCategory() const {
+    return m_counterCategory;
+}
+
+void GameManager::resetCounters() {
+    m_usedCounterPlayers.clear();
+    m_counterAcceptedInRound = false;
+    m_counterPlayerId = 0;
+    m_counterCategory.clear();
+}
+
 QString GameManager::resolveCategoryVoting() {
+    if (m_counterAcceptedInRound && !m_counterCategory.isEmpty() &&
+        m_questionManager.hasMoreQuestions(m_counterCategory)) {
+        m_selectedCategory = m_counterCategory;
+        m_votingActive = false;
+        m_votingCategories.clear();
+        m_categoryVotes.clear();
+        m_counterAcceptedInRound = false;
+        m_counterPlayerId = 0;
+        m_counterCategory.clear();
+        return m_selectedCategory;
+    }
+
     QStringList pool = m_questionManager.availableCategories(m_votingCategories);
     if (pool.isEmpty()) {
         m_votingActive = false;
         m_votingCategories.clear();
         m_categoryVotes.clear();
+        m_counterAcceptedInRound = false;
+        m_counterPlayerId = 0;
+        m_counterCategory.clear();
         m_selectedCategory.clear();
         return QString();
     }
@@ -148,6 +244,9 @@ QString GameManager::resolveCategoryVoting() {
     m_votingActive = false;
     m_votingCategories.clear();
     m_categoryVotes.clear();
+    m_counterAcceptedInRound = false;
+    m_counterPlayerId = 0;
+    m_counterCategory.clear();
 
     return m_selectedCategory;
 }

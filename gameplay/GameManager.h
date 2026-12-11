@@ -37,6 +37,17 @@ public:
     bool allPlayersVotedCategory() const;
     QString selectedCategory() const;
 
+    // --- Kontra (max 1 na grę, po oddaniu głosu, przed końcem głosowania) ---
+    bool canUseCounter(int playerId) const;
+    bool isCounterValid(int playerId, const QString& category = QString()) const;
+    bool submitCounter(int playerId, const QString& category = QString());
+    bool acceptCounter(int playerId, const QString& category = QString());
+    bool hasUsedCounter(int playerId) const;
+    bool isCounterAcceptedInRound() const;
+    int counterPlayerId() const;
+    QString counterCategory() const;
+    void resetCounters();
+
     // --- Cykl rundy i odpowiedzi (limit 20s na odpowiedź) ---
     Question startNextRound();
     Question startNextRound(const QString& category);
@@ -68,4 +79,9 @@ private:
     QStringList m_votingCategories;
     QMap<int, QString> m_categoryVotes;
     QString m_selectedCategory;
+
+    QSet<int> m_usedCounterPlayers;
+    bool m_counterAcceptedInRound = false;
+    int m_counterPlayerId = 0;
+    QString m_counterCategory;
 };
