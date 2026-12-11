@@ -19,6 +19,7 @@
 #include "interface/lobby.h"
 #include "interface/game.h"
 #include "interface/ranking.h"
+#include "categoryvote.h"
 
 // Moduły sieciowe (serwer, klient, wykrywanie w sieci lokalnej)
 #include "network/server.h"
@@ -66,6 +67,7 @@ private:
     // --- Przebieg rozgrywki (wykonywane po stronie hosta) ---
     void startGame();
     void startCategoryVote();
+    void updateCategoryVoteDisplay();
     void resolveCategoryVote();
     void startNextQuestion(const QString& category);
     void finishCurrentQuestion();
@@ -83,6 +85,8 @@ private:
     Lobby lobbyWindow;
     Game gameWindow;
     Ranking rankingWindow;
+    CategoryVote categoryVoteWindow;
+    QMap<QString, QString> categoryIdByName;
 
     // --- Komunikacja sieciowa ---
     Server server;
@@ -114,6 +118,7 @@ private:
     int secondsRemaining = 20;
     QTimer questionTimer;
     QTimer voteTimer;
+    QTimer voteDisplayTimer;
 };
 
 #endif // MAINWINDOW_H

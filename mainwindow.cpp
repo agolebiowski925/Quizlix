@@ -125,7 +125,8 @@ MainWindow::MainWindow(QWidget *parent)
         // 3. Prośba o zagłosowanie na kategorię pytania
         else if (type == "category_vote_request") {
             QStringList displayNames;
-            QMap<QString, QString> idByName;
+            categoryIdByName.clear();
+
             const QJsonArray options = object.value("categories").toArray();
 
             for (const QJsonValue& value : options) {
@@ -135,7 +136,7 @@ MainWindow::MainWindow(QWidget *parent)
 
                 if (!id.isEmpty() && !name.isEmpty()) {
                     displayNames.append(name);
-                    idByName.insert(name, id);
+                    categoryIdByName.insert(name, id);
                 }
             }
 
@@ -143,26 +144,45 @@ MainWindow::MainWindow(QWidget *parent)
                 return;
             }
 
-            bool ok = false;
-            const QString selected = QInputDialog::getItem(
-                nullptr,
-                "Wybór kategorii",
-                "Wybierz kategorię na tę rundę:",
-                displayNames,
-                0,
-                false,
-                &ok
-                );
+            if (displayNames.size() > 4) {
+                bool ok = false;
 
-            if (ok && idByName.contains(selected)) {
-                QJsonObject vote;
-                vote["type"] = "category_vote";
-                vote["category"] = idByName.value(selected);
-                client.sendMessage(NetworkMessage::serialize(vote));
+                QString selected = QInputDialog::getItem(
+                    nullptr,
+                    "Wybór kategorii",
+                    "Wybierz kategorię na tę rundę:",
+                    displayNames,
+                    0,
+                    false,
+                    &ok
+                    );
+
+                if (ok && categoryIdByName.contains(selected)) {
+                    QJsonObject vote;
+                    vote["type"] = "category_vote";
+                    vote["category"] = categoryIdByName.value(selected);
+
+                    client.sendMessage(NetworkMessage::serialize(vote));
+                }
+
+                return;
             }
+
+            categoryVoteWindow.setHost(false);
+            categoryVoteWindow.setCategories(displayNames);
+            categoryVoteWindow.clearTime();
+
+            lobbyWindow.hide();
+            gameWindow.hide();
+            rankingWindow.hide();
+
+            categoryVoteWindow.show();
         }
         // 4. Otrzymanie nowego pytania i przejście do ekranu gry
         else if (type == "question") {
+            categoryVoteWindow.lockVoting();
+            categoryVoteWindow.hide();
+
             Question question;
             question.id = object.value("id").toInt();
             question.category = object.value("category").toString();
@@ -227,6 +247,8 @@ MainWindow::MainWindow(QWidget *parent)
             }
 
             if (object.value("final").toBool()) {
+                categoryVoteWindow.lockVoting();
+                categoryVoteWindow.hide();
                 gameWindow.hide();
                 lobbyWindow.hide();
                 rankingWindow.show();
@@ -235,6 +257,8 @@ MainWindow::MainWindow(QWidget *parent)
         // 8. Zakończenie całej gry
         else if (type == "game_over") {
             questionActive = false;
+            categoryVoteWindow.lockVoting();
+            categoryVoteWindow.hide();
             gameWindow.hide();
             lobbyWindow.hide();
             rankingWindow.show();
@@ -260,6 +284,8 @@ MainWindow::MainWindow(QWidget *parent)
             lobbyWindow.hide();
             gameWindow.hide();
             rankingWindow.hide();
+            categoryVoteWindow.lockVoting();
+            categoryVoteWindow.hide();
             show();
 
             QMessageBox::information(this, "Rozłączono", "Połączenie z hostem zostało zakończone.");
@@ -300,6 +326,7 @@ MainWindow::MainWindow(QWidget *parent)
         }
 
         votes.remove(playerId);
+        updateCategoryVoteDisplay();
         gameManager.removePlayer(playerId);
         updateLobby();
         sendPlayersToClients();
@@ -312,6 +339,7 @@ MainWindow::MainWindow(QWidget *parent)
         if (isHost && isInRoom && players.isEmpty()) {
             questionTimer.stop();
             voteTimer.stop();
+            voteDisplayTimer.stop();
         }
     });
 
@@ -330,6 +358,8 @@ MainWindow::MainWindow(QWidget *parent)
 
             if (categories.contains(category) && gameManager.hasMoreRounds(category)) {
                 votes[playerId] = category;
+
+                updateCategoryVoteDisplay();
             }
 
             if (votes.size() >= players.size()) {
@@ -397,6 +427,23 @@ MainWindow::MainWindow(QWidget *parent)
     voteTimer.setSingleShot(true);
     connect(&voteTimer, &QTimer::timeout, this, &MainWindow::resolveCategoryVote);
 
+    voteDisplayTimer.setInterval(100);
+
+    connect(&voteDisplayTimer, &QTimer::timeout, this, [this]() {
+        if (!voteTimer.isActive()) {
+            voteDisplayTimer.stop();
+            return;
+        }
+
+        int remaining = (voteTimer.remainingTime() + 999) / 1000;
+
+        if (categoryVoteWindow.isVisible()) {
+            categoryVoteWindow.setTimeRemaining(remaining);
+        } else {
+            gameWindow.setTimeRemaining(remaining);
+        }
+    });
+
     // Powrót z ekranu rankingu
     connect(&rankingWindow, &Ranking::backRequested, this, [this]() {
         rankingWindow.hide();
@@ -408,12 +455,30 @@ MainWindow::MainWindow(QWidget *parent)
             show();
         }
     });
+
+    connect(&categoryVoteWindow, &CategoryVote::categorySelected, this, [this](const QString &category) {
+        if (isHost || !isInRoom) {
+            return;
+        }
+
+        if (!categoryIdByName.contains(category)) {
+            return;
+        }
+
+        QJsonObject vote;
+
+        vote["type"] = "category_vote";
+        vote["category"] = categoryIdByName.value(category);
+
+        client.sendMessage(NetworkMessage::serialize(vote));
+    });
 }
 
 MainWindow::~MainWindow()
 {
     questionTimer.stop();
     voteTimer.stop();
+    voteDisplayTimer.stop();
     discovery.stop();
     server.stopServer();
     client.disconnectFromServer();
@@ -516,6 +581,7 @@ void MainWindow::leaveRoom()
 {
     questionTimer.stop();
     voteTimer.stop();
+    voteDisplayTimer.stop();
 
     if (isHost) {
         server.setAcceptingConnections(true);
@@ -539,6 +605,8 @@ void MainWindow::leaveRoom()
     lobbyWindow.hide();
     gameWindow.hide();
     rankingWindow.hide();
+    categoryVoteWindow.lockVoting();
+    categoryVoteWindow.hide();
     show();
 }
 
@@ -601,20 +669,60 @@ void MainWindow::startCategoryVote()
     request["type"] = "category_vote_request";
 
     QJsonArray options;
+    QStringList displayNames;
     for (const QString& id : available) {
         QJsonObject item;
         item["id"] = id;
         item["name"] = categoryNames.value(id, id);
         options.append(item);
+        displayNames.append(categoryNames.value(id, id));
     }
 
     request["categories"] = options;
     sendToClients(request);
 
     voteTimer.start(20000);
+    voteDisplayTimer.start();
+
     gameWindow.clearQuestion();
-    gameWindow.setFeedback("Gracze wybierają kategorię następnego pytania...");
-    gameWindow.setTimeRemaining(20);
+    gameWindow.lockAnswers();
+
+    if (displayNames.size() <= 4) {
+        categoryVoteWindow.setHost(true);
+        categoryVoteWindow.setCategories(displayNames);
+        categoryVoteWindow.setTimeRemaining(20);
+        updateCategoryVoteDisplay();
+
+        lobbyWindow.hide();
+        gameWindow.hide();
+        rankingWindow.hide();
+
+        categoryVoteWindow.show();
+    } else {
+        categoryVoteWindow.hide();
+
+        gameWindow.setFeedback("Gracze wybierają kategorię następnego pytania...");
+
+        gameWindow.setTimeRemaining(20);
+        gameWindow.show();
+    }
+}
+
+void MainWindow::updateCategoryVoteDisplay() {
+    if (!isHost || !voteTimer.isActive()) {
+        return;
+    }
+
+    QMap<QString, int> counts;
+
+    for (auto it = votes.cbegin(); it != votes.cend(); ++it) {
+        QString categoryId = it.value();
+        QString categoryName = categoryNames.value(categoryId, categoryId);
+
+        counts[categoryName]++;
+    }
+
+    categoryVoteWindow.setVoteCounts(counts,votes.size(),players.size());
 }
 
 // Zliczenie głosów na kategorię (z losowaniem przy remisie lub braku głosów)
@@ -625,6 +733,9 @@ void MainWindow::resolveCategoryVote()
     }
 
     voteTimer.stop();
+    voteDisplayTimer.stop();
+    categoryVoteWindow.setTimeRemaining(0);
+    categoryVoteWindow.lockVoting();
 
     QHash<QString, int> counts;
     for (auto it = votes.cbegin(); it != votes.cend(); ++it) {
@@ -680,10 +791,14 @@ void MainWindow::startNextQuestion(const QString& category)
     answeredCorrectly.clear();
     secondsRemaining = 20;
 
+    categoryVoteWindow.hide();
+
     gameWindow.setQuestion(question, gameManager.roundNumber(), questionCount);
     gameWindow.setFeedback("Kategoria: " + categoryNames.value(category, category));
     gameWindow.setTimeRemaining(secondsRemaining);
     gameWindow.lockAnswers();
+
+    gameWindow.show();
 
     sendQuestionToPlayers(question);
     questionTimer.start();
@@ -814,6 +929,9 @@ void MainWindow::updateRanking(bool finalRanking)
         QJsonObject over;
         over["type"] = "game_over";
         sendToClients(over);
+
+        categoryVoteWindow.lockVoting();
+        categoryVoteWindow.hide();
 
         gameWindow.hide();
         lobbyWindow.hide();
