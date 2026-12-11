@@ -8,7 +8,9 @@
 
 class ScoreManager {
 public:
-    static constexpr int kPointsPerCorrectAnswer = 100;
+    static constexpr int kBasePointsPerCorrectAnswer = 50;
+    static constexpr int kMaxSpeedBonusPoints = 150;
+    static constexpr int kAnswerTimeLimitMs = 20000;
 
     void setPlayers(const QList<Player>& players);
     void addOrUpdatePlayer(const Player& player);

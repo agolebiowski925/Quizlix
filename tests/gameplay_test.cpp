@@ -53,6 +53,34 @@ int main(int argc, char *argv[]) {
     qDebug() << "Wszyscy odpowiedzieli:" << game.allPlayersAnswered();
     qDebug() << "Są jeszcze rundy:" << game.hasMoreRounds();
 
+    // ------------------------------------------------------------------------
+    // 2. TEST GŁOSOWANIA NA KATEGORIĘ I RUNDY Z WYBRANĄ KATEGORIĄ
+    // ------------------------------------------------------------------------
+
+    if (game.startCategoryVoting(categories)) {
+        qDebug() << "Głosowanie aktywne:" << game.isCategoryVotingActive()
+                 << "| Kategorie:" << game.votingCategories();
+
+        const QString firstCat = game.votingCategories().first();
+        const QString secondCat = game.votingCategories().size() > 1
+                                      ? game.votingCategories().at(1)
+                                      : firstCat;
+
+        game.submitCategoryVote(1, firstCat);
+        game.submitCategoryVote(2, secondCat);
+        game.submitCategoryVote(3, firstCat);
+
+        qDebug() << "Wszyscy zagłosowali na kategorię:" << game.allPlayersVotedCategory();
+
+        const QString chosenCategory = game.resolveCategoryVoting();
+        qDebug() << "Wybrana kategoria:" << chosenCategory;
+
+        const Question qCategory = game.startNextRound(chosenCategory);
+        qDebug() << "Runda:" << game.roundNumber()
+                 << "| Kategoria pytania:" << qCategory.category
+                 << "| Pytanie:" << qCategory.text;
+    }
+
     const bool invalidPlayerAccepted = game.submitAnswer(Answer{99, q1.id, q1.correctAnswer});
     Q_ASSERT(!invalidPlayerAccepted);
     return 0;
