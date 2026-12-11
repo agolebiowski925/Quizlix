@@ -16,23 +16,35 @@
   <property name="styleSheet">
    <string notr="true">background-color: #171923;</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_2">
+  <layout class="QVBoxLayout" name="verticalLayout_3">
+   <property name="spacing">
+    <number>15</number>
+   </property>
+   <property name="leftMargin">
+    <number>25</number>
+   </property>
+   <property name="topMargin">
+    <number>25</number>
+   </property>
+   <property name="rightMargin">
+    <number>25</number>
+   </property>
+   <property name="bottomMargin">
+    <number>25</number>
+   </property>
    <item>
-    <layout class="QVBoxLayout" name="verticalLayout">
+    <layout class="QVBoxLayout" name="verticalLayout_2">
      <property name="spacing">
       <number>15</number>
      </property>
-     <property name="leftMargin">
-      <number>40</number>
-     </property>
      <property name="topMargin">
-      <number>30</number>
+      <number>25</number>
      </property>
      <property name="rightMargin">
-      <number>40</number>
+      <number>25</number>
      </property>
      <property name="bottomMargin">
-      <number>30</number>
+      <number>25</number>
      </property>
      <item>
       <widget class="QLabel" name="titleLabel">
@@ -64,22 +76,144 @@ font-size: 17px;</string>
       </widget>
      </item>
      <item>
-      <widget class="QListWidget" name="playersListWidget">
-       <property name="minimumSize">
-        <size>
-         <width>350</width>
-         <height>250</height>
-        </size>
-       </property>
-       <property name="styleSheet">
-        <string notr="true">background-color: #252A3A;
+      <layout class="QHBoxLayout" name="horizontalLayout_2">
+       <item>
+        <widget class="QListWidget" name="playersListWidget">
+         <property name="minimumSize">
+          <size>
+           <width>350</width>
+           <height>250</height>
+          </size>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">background-color: #252A3A;
 color: white;
 border: 1px solid #3478F6;
 border-radius: 12px;
 padding: 10px;
 font-size: 17px;</string>
-       </property>
-      </widget>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="phoneJoinFrame">
+         <property name="minimumSize">
+          <size>
+           <width>350</width>
+           <height>250</height>
+          </size>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">QFrame#phoneJoinFrame {
+    background-color: #252A3A;
+    border: 1px solid #3478F6;
+    border-radius: 12px;
+}
+
+QLabel {
+    background-color: transparent;
+    border: none;
+    color: white;
+}</string>
+         </property>
+         <property name="frameShape">
+          <enum>QFrame::Shape::NoFrame</enum>
+         </property>
+         <property name="frameShadow">
+          <enum>QFrame::Shadow::Raised</enum>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout" stretch="0,1,0">
+          <property name="spacing">
+           <number>10</number>
+          </property>
+          <property name="leftMargin">
+           <number>10</number>
+          </property>
+          <property name="topMargin">
+           <number>10</number>
+          </property>
+          <property name="rightMargin">
+           <number>10</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="phoneTitleLabel">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">background-color: transparent;
+color: white;
+font-size: 22px;
+font-weight: bold;
+border: none;</string>
+            </property>
+            <property name="text">
+             <string>Dołącz na telefonie</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignmentFlag::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="qrCodeLabel">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">background-color: transparent;
+color: #AAB2C5;
+border: none;</string>
+            </property>
+            <property name="text">
+             <string>Kod QR</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignmentFlag::AlignCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="phoneUrlLabel">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="styleSheet">
+             <string notr="true">background-color: transparent;
+color: #AAB2C5;
+font-size: 15px;
+border: none;</string>
+            </property>
+            <property name="text">
+             <string>Adres pokoju</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignmentFlag::AlignCenter</set>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+            <property name="textInteractionFlags">
+             <set>Qt::TextInteractionFlag::LinksAccessibleByMouse|Qt::TextInteractionFlag::TextSelectableByMouse</set>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
      </item>
      <item>
       <layout class="QHBoxLayout" name="horizontalLayout">

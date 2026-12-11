@@ -7,6 +7,8 @@
 
 #include <QWidget>
 #include <QList>
+#include <QString>
+#include <QByteArray>
 
 #include "../shared/Player.h"
 
@@ -29,6 +31,7 @@ public:
     // --- Aktualizacja stanu poczekalni (lista graczy i uprawnienia hosta) ---
     void setPlayers(const QList<Player>& players);
     void setHost(bool host);
+    void setPhoneJoinInfo(const QString &url, const QByteArray &qrPng);
 
 signals:
     // --- Sygnały akcji użytkownika (wyjście z pokoju lub start gry) ---

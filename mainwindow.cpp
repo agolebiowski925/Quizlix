@@ -69,6 +69,7 @@ MainWindow::MainWindow(QWidget *parent)
 
         players.clear();
         lobbyWindow.setHost(true);
+        lobbyWindow.setPhoneJoinInfo(server.phoneJoinUrl(), server.phoneQrPng());
         updateLobby();
 
         createRoomWindow.hide();

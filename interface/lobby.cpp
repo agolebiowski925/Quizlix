@@ -6,6 +6,7 @@
 #include "ui_lobby.h"
 
 #include <QPushButton>
+#include <QPixmap>
 
 Lobby::Lobby(QWidget *parent)
     : QWidget(parent)
@@ -21,6 +22,8 @@ Lobby::Lobby(QWidget *parent)
             this, &Lobby::onLeaveRoomButtonClicked);
 
     ui->playersListWidget->clear();
+
+    setHost(false);
 }
 
 Lobby::~Lobby()
@@ -55,6 +58,22 @@ void Lobby::setPlayers(const QList<Player>& players)
 void Lobby::setHost(bool host)
 {
     ui->startGameButton->setEnabled(host);
+    ui->phoneJoinFrame->setVisible(host);
+}
+
+void Lobby::setPhoneJoinInfo(const QString &url, const QByteArray &qrPng) {
+    ui->phoneUrlLabel ->setText(url);
+    QPixmap qr;
+
+    if(qr.loadFromData(qrPng, "PNG")) {
+        ui->qrCodeLabel->setPixmap(qr);
+    } else {
+        ui->qrCodeLabel->setText("Kod QR Niedostępny");
+    }
+
+    if(url.isEmpty()) {
+        ui->phoneUrlLabel->setText("Brak adresu pokoju");
+    }
 }
 
 // ============================================================================
