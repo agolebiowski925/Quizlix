@@ -81,6 +81,53 @@ int main(int argc, char *argv[]) {
                  << "| Pytanie:" << qCategory.text;
     }
 
+    // ------------------------------------------------------------------------
+    // 3. TEST CZASÓW, PUNKTACJI ZA CZAS, REMISU I LIMITU RUND
+    // ------------------------------------------------------------------------
+
+    GameManager timedGame;
+    timedGame.setQuestions(questions);
+    timedGame.startGame(players, 2);
+
+    qDebug() << "Limit pytań:" << timedGame.totalQuestions()
+             << "| Czas głosowania [s]:" << timedGame.categoryVotingTimeSeconds()
+             << "| Czas odpowiedzi [s]:" << timedGame.answerTimeSeconds();
+
+    Question qTimed1 = timedGame.startNextRound();
+    Q_ASSERT(qTimed1.id != 0 && !qTimed1.answers.isEmpty());
+
+    timedGame.submitAnswer(Answer{1, qTimed1.id, qTimed1.correctAnswer, 2000});
+    timedGame.submitAnswer(Answer{2, qTimed1.id, qTimed1.correctAnswer, 16000});
+    timedGame.submitAnswer(Answer{3, qTimed1.id, static_cast<int>((qTimed1.correctAnswer + 1) % qTimed1.answers.size()), 1000});
+
+    for (const Player& p : timedGame.finishRound()) {
+        qDebug() << "Po pytaniu 1:" << p.name << "-" << p.points << "pkt";
+    }
+
+    Q_ASSERT(timedGame.startCategoryVoting(categories));
+    Q_ASSERT(timedGame.votingCategories().size() <= GameManager::CATEGORY_VOTE_POOL_SIZE);
+
+    const QString tieCatA = timedGame.votingCategories().first();
+    const QString tieCatB = timedGame.votingCategories().size() > 1
+                                ? timedGame.votingCategories().at(1)
+                                : tieCatA;
+
+    timedGame.submitCategoryVote(1, tieCatA);
+    timedGame.submitCategoryVote(2, tieCatB);
+
+    const QString tieChosen = timedGame.resolveCategoryVoting();
+    qDebug() << "Wynik remisu w głosowaniu:" << tieChosen;
+    Q_ASSERT(tieChosen == tieCatA || tieChosen == tieCatB);
+
+    Question qTimed2 = timedGame.startNextRound(tieChosen);
+    Q_ASSERT(qTimed2.id != 0);
+    timedGame.finishRound();
+
+    qDebug() << "Runda po limicie 2 pytań:" << timedGame.roundNumber()
+             << "| Są jeszcze rundy:" << timedGame.hasMoreRounds();
+    Q_ASSERT(!timedGame.hasMoreRounds());
+    Q_ASSERT(!timedGame.startCategoryVoting(categories));
+
     const bool invalidPlayerAccepted = game.submitAnswer(Answer{99, q1.id, q1.correctAnswer});
     Q_ASSERT(!invalidPlayerAccepted);
     return 0;
