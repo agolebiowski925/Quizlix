@@ -22,6 +22,8 @@ CategoryVote::CategoryVote(QWidget *parent)
     connect(ui->category4Button, &QPushButton::clicked, this, [this]() {
         handleVote(3);
     });
+
+    connect(ui->counterButton, &QPushButton::clicked, this, &CategoryVote::handleCounter);
 }
 
 CategoryVote::~CategoryVote()
@@ -33,6 +35,7 @@ void CategoryVote::setCategories(const QStringList &categories) {
     availableCategories = categories;
     hasVoted = false;
     votingLocked = false;
+    counterPending = false;
 
     QPushButton *buttons[] = {
         ui->category1Button,
@@ -98,6 +101,8 @@ void CategoryVote::handleVote(int index) {
     ui->feedbackLabel->setText("Wybrano kategorię: " + category);
 
     emit categorySelected(category);
+
+    ui->counterButton->setEnabled(counterAvailable && !counterPending && !votingLocked && !isHost);
 }
 
 void CategoryVote::setTimeRemaining(int seconds) {
@@ -169,4 +174,45 @@ void CategoryVote::setVoteCounts(const QMap<QString, int> &counts, int votedPlay
 
     ui->voteProgressBar->setRange(0, qMax(1, totalPlayers));
     ui->voteProgressBar->setValue(votedPlayers);
+}
+
+void CategoryVote::setCounterAvailable(bool available) {
+    counterAvailable = available;
+    counterPending = false;
+
+    if(available) {
+        ui->counterInfoLabel->setText("Pozostałe kontry: 1");
+    } else {
+        ui->counterInfoLabel->setText("Pozostałe kontry: 0");
+    }
+
+    ui->counterButton->setEnabled(counterAvailable && hasVoted && !votingLocked && !isHost);
+}
+
+void CategoryVote::handleCounter() {
+    if(!counterAvailable || !hasVoted || votingLocked || isHost || counterPending) {
+        return;
+    }
+
+    counterPending = true;
+
+    ui->counterButton->setEnabled(false);
+
+    ui->counterInfoLabel->setText("Oczekiwanie na potwierdzenie");
+
+    emit counterRequested();
+}
+
+void CategoryVote::confirmCounterUsed() {
+    setCounterAvailable(false);
+
+    ui->counterInfoLabel->setText("Kontra została wykorzystana");
+}
+
+void CategoryVote::rejectCounter(const QString& reason) {
+    counterPending = false;
+
+    ui->counterInfoLabel->setText(reason);
+
+    ui->counterButton->setEnabled(counterAvailable && hasVoted && !votingLocked && !isHost);
 }

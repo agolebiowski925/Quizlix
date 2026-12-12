@@ -23,9 +23,13 @@ public:
     void clearTime();
     void setHost(bool host);
     void setVoteCounts(const QMap<QString, int> &counts, int votedPlayers, int totalPlayers);
+    void setCounterAvailable(bool available);
+    void confirmCounterUsed();
+    void rejectCounter(const QString& reason);
 
 signals:
     void categorySelected(const QString &category);
+    void counterRequested();
 
 private:
     Ui::CategoryVote *ui;
@@ -35,6 +39,10 @@ private:
     bool hasVoted = false;
     bool votingLocked = true;
     bool isHost = false;
+
+    void handleCounter();
+    bool counterAvailable = false;
+    bool counterPending = false;
 };
 
 #endif // CATEGORYVOTE_H
