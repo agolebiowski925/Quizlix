@@ -472,6 +472,33 @@ MainWindow::MainWindow(QWidget *parent)
 
         client.sendMessage(NetworkMessage::serialize(vote));
     });
+    connect(&playSelectionWindow, &PlaySelection::playSelected,
+            this, [this](int playId)
+            {
+                QMap<int, QString> testPlayers = {
+                    {1, "Kacper"},
+                    {2, "Adam"},
+                    {3, "Maks"},
+                    {4, "Bartek"},
+                    {5, "Jakub"}
+                };
+
+                opponentSelectionWindow.setOpponents(testPlayers, 1);
+                opponentSelectionWindow.setSelectedPlay(playId);
+                opponentSelectionWindow.setTimeRemaining(10);
+
+                playSelectionWindow.hide();
+                opponentSelectionWindow.show();
+            });
+    connect(&opponentSelectionWindow,
+            &OpponentSelection::opponentSelected,
+            this, [](int playerId)
+            {
+                qDebug() << "Wybrany przeciwnik:" << playerId;
+            });
+    playSelectionWindow.resetSelection();
+    playSelectionWindow.setTimeRemaining(10);
+    playSelectionWindow.show();
 }
 
 MainWindow::~MainWindow()
