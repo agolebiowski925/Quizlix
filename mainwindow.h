@@ -20,6 +20,7 @@
 #include "interface/game.h"
 #include "interface/ranking.h"
 #include "categoryvote.h"
+#include "playselection.h"
 
 // Moduły sieciowe (serwer, klient, wykrywanie w sieci lokalnej)
 #include "network/server.h"
@@ -87,6 +88,7 @@ private:
     Ranking rankingWindow;
     CategoryVote categoryVoteWindow;
     QMap<QString, QString> categoryIdByName;
+    PlaySelection playSelectionWindow;
 
     // --- Komunikacja sieciowa ---
     Server server;

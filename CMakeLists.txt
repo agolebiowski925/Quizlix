@@ -78,6 +78,7 @@ set(QUIZLIX_SOURCES
     interface/ranking.h
     interface/ranking.ui
     categoryvote.h categoryvote.cpp categoryvote.ui
+    playselection.h playselection.cpp playselection.ui
 )
 
 # ============================================================================
