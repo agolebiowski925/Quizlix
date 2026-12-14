@@ -255,7 +255,7 @@ int main(int argc, char *argv[]) {
     Q_ASSERT(answerGame.currentQuestion().id == 0);
 
     // ------------------------------------------------------------------------
-    // 7. ETAP 6 - FAZY RUNDY, PODSUMOWANIE RUNDY I RESTART GRY
+    // 7. TEST FAZ RUNDY, PODSUMOWANIA RUNDY I RESTARTU GRY
     // ------------------------------------------------------------------------
 
     GameManager stageSixGame;
@@ -297,6 +297,62 @@ int main(int argc, char *argv[]) {
     }
     stageSixGame.endGame();
     Q_ASSERT(!stageSixGame.isGameRunning());
+
+    // ------------------------------------------------------------------------
+    // 8. TESTY RANKINGU KOŃCOWEGO, REMISU I OBSŁUGI CAŁEJ GRY
+    // ------------------------------------------------------------------------
+
+    GameManager finalStageGame;
+    finalStageGame.setQuestions(questions);
+    const QList<Player> duelPlayers = {
+        Player{1, "Adam", 0},
+        Player{2, "Maks", 0}
+    };
+    finalStageGame.startGame(duelPlayers, 2);
+
+    // Runda 1: obaj odpowiadają z identycznym czasem -> remis punktowy po 1. rundzie
+    const Question f1 = finalStageGame.startNextRound();
+    Q_ASSERT(f1.id != 0 && !f1.answers.isEmpty());
+    Q_ASSERT(finalStageGame.submitAnswer(Answer{1, f1.id, f1.correctAnswer, 5000}));
+    Q_ASSERT(finalStageGame.submitAnswer(Answer{2, f1.id, f1.correctAnswer, 5000}));
+    finalStageGame.finishRound();
+
+    // Runda 2: gracz 1 odpowiada szybciej, gracz 2 błędnie -> koniec gry i faza GameFinished
+    const Question f2 = finalStageGame.startNextRound();
+    Q_ASSERT(f2.id != 0 && !f2.answers.isEmpty());
+    const int f2Wrong = static_cast<int>((f2.correctAnswer + 1) % f2.answers.size());
+    Q_ASSERT(finalStageGame.submitAnswer(Answer{1, f2.id, f2.correctAnswer, 1500}));
+    Q_ASSERT(finalStageGame.submitAnswer(Answer{2, f2.id, f2Wrong, 4000}));
+    finalStageGame.finishRound();
+
+    Q_ASSERT(finalStageGame.isGameFinished());
+    Q_ASSERT(finalStageGame.roundPhase() == GameManager::RoundPhase::GameFinished);
+
+    const GameManager::GameSummary gameSummary = finalStageGame.lastGameSummary();
+    Q_ASSERT(gameSummary.roundsPlayed == 2);
+    Q_ASSERT(gameSummary.totalQuestionsConfigured == 2);
+    Q_ASSERT(!gameSummary.finalRanking.isEmpty());
+    Q_ASSERT(gameSummary.finalRanking.first().id == 1);
+    Q_ASSERT(finalStageGame.finalRanking().first().id == 1);
+    Q_ASSERT(finalStageGame.winners().size() == 1);
+    Q_ASSERT(finalStageGame.winners().first().id == 1);
+    Q_ASSERT(!gameSummary.isTie);
+    Q_ASSERT(gameSummary.correctAnswersByPlayer.value(1) == 2);
+    Q_ASSERT(gameSummary.wrongAnswersByPlayer.value(2) == 1);
+
+    qDebug() << "Zwycięzca całej gry:" << finalStageGame.winners().first().name
+             << "| Liczba rund:" << gameSummary.roundsPlayed;
+
+    // Test wyjścia wszystkich graczy w trakcie aktywnej gry
+    GameManager emptyDisconnectGame;
+    emptyDisconnectGame.setQuestions(questions);
+    emptyDisconnectGame.startGame(duelPlayers, 3);
+    Q_ASSERT(emptyDisconnectGame.startNextRound().id != 0);
+    emptyDisconnectGame.removePlayer(1);
+    emptyDisconnectGame.removePlayer(2);
+    Q_ASSERT(!emptyDisconnectGame.isGameRunning());
+    Q_ASSERT(emptyDisconnectGame.isGameFinished());
+    Q_ASSERT(emptyDisconnectGame.roundPhase() == GameManager::RoundPhase::GameFinished);
 
     const bool invalidPlayerAccepted = game.submitAnswer(Answer{99, q1.id, q1.correctAnswer});
     Q_ASSERT(!invalidPlayerAccepted);
