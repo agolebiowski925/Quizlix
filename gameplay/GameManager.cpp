@@ -38,12 +38,14 @@ void GameManager::startGame(const QList<Player>& players, int totalQuestions) {
     m_scoreManager.resetScores();
 
     m_running = true;
+    m_phase = RoundPhase::Idle;
     m_roundNumber = 0;
     m_totalQuestions = (totalQuestions > 0) ? totalQuestions : 0;
     m_currentQuestion = Question{};
     m_answeredPlayers.clear();
     m_roundAnswers.clear();
     m_disconnectedInRound.clear();
+    m_lastRoundSummary = RoundSummary{};
 
     m_votingActive = false;
     m_votingCategories.clear();
@@ -54,15 +56,31 @@ void GameManager::startGame(const QList<Player>& players, int totalQuestions) {
     clearRoundTricks();
 }
 
+void GameManager::restartGame(int totalQuestions) {
+    const QList<Player> currentPlayers = m_scoreManager.getRanking();
+    const int nextTotal = (totalQuestions >= 0) ? totalQuestions : m_totalQuestions;
+    startGame(currentPlayers, nextTotal);
+}
+
 void GameManager::endGame() {
     m_running = false;
+    m_phase = RoundPhase::Idle;
     m_votingActive = false;
     m_trickSelectionActive = false;
     m_categoryVotes.clear();
+    clearRoundTricks();
 }
 
 bool GameManager::isGameRunning() const {
     return m_running;
+}
+
+GameManager::RoundPhase GameManager::roundPhase() const {
+    return m_phase;
+}
+
+bool GameManager::isGameFinished() const {
+    return !m_running && m_roundNumber > 0;
 }
 
 bool GameManager::canStartAnotherRound() const {
@@ -107,6 +125,7 @@ bool GameManager::startCategoryVoting(const QStringList& candidateCategories) {
     const int count = qMin(CATEGORY_VOTE_POOL_SIZE, pool.size());
     m_votingCategories = pool.mid(0, count);
     m_votingActive = true;
+    m_phase = RoundPhase::CategoryVoting;
     return true;
 }
 
@@ -257,6 +276,9 @@ bool GameManager::startTrickSelection() {
     const int count = qMin(TRICK_POOL_SIZE, catalog.size());
     m_availableTricks = catalog.mid(0, count);
     m_trickSelectionActive = !m_availableTricks.isEmpty();
+    if (m_trickSelectionActive) {
+        m_phase = RoundPhase::TrickSelection;
+    }
     return m_trickSelectionActive;
 }
 
@@ -342,6 +364,7 @@ void GameManager::beginQuestionPhase(const Question& question, const QString& ch
     }
     m_currentQuestion = question;
     ++m_roundNumber;
+    m_phase = RoundPhase::QuestionActive;
     m_answeredPlayers.clear();
     m_roundAnswers.clear();
     m_disconnectedInRound.clear();
@@ -357,6 +380,7 @@ QString GameManager::resolveCategoryVoting() {
         m_counterAcceptedInRound = false;
         m_counterPlayerId = 0;
         m_counterCategory.clear();
+        m_phase = RoundPhase::Idle;
         return m_selectedCategory;
     }
 
@@ -369,6 +393,7 @@ QString GameManager::resolveCategoryVoting() {
         m_counterPlayerId = 0;
         m_counterCategory.clear();
         m_selectedCategory.clear();
+        m_phase = RoundPhase::Idle;
         return QString();
     }
 
@@ -410,6 +435,7 @@ QString GameManager::resolveCategoryVoting() {
     m_counterAcceptedInRound = false;
     m_counterPlayerId = 0;
     m_counterCategory.clear();
+    m_phase = RoundPhase::Idle;
 
     return m_selectedCategory;
 }
@@ -439,6 +465,7 @@ Question GameManager::startNextRound() {
     if (!canStartAnotherRound()) {
         m_currentQuestion = Question{};
         m_running = false;
+        m_phase = RoundPhase::Idle;
         return m_currentQuestion;
     }
 
@@ -456,6 +483,7 @@ Question GameManager::startNextRound(const QString& category) {
     if (!canStartAnotherRound()) {
         m_currentQuestion = Question{};
         m_running = false;
+        m_phase = RoundPhase::Idle;
         return m_currentQuestion;
     }
 
@@ -526,9 +554,37 @@ QList<int> GameManager::playersWithoutAnswer() const {
 }
 
 QList<Player> GameManager::finishRound() {
+    RoundSummary summary;
+    summary.roundNumber = m_roundNumber;
+    summary.questionId = m_currentQuestion.id;
+    summary.category = m_currentQuestion.category;
+    summary.missingPlayerIds = playersWithoutAnswer();
+
+    for (auto it = m_roundAnswers.cbegin(); it != m_roundAnswers.cend(); ++it) {
+        if (it.value().answerId == m_currentQuestion.correctAnswer && m_currentQuestion.correctAnswer >= 0) {
+            summary.correctPlayerIds.append(it.key());
+        } else {
+            summary.wrongPlayerIds.append(it.key());
+        }
+    }
+
     clearRoundTricks();
     m_currentQuestion = Question{};
-    return m_scoreManager.getRanking();
+    m_phase = RoundPhase::RoundFinished;
+
+    summary.ranking = m_scoreManager.getRanking();
+    m_lastRoundSummary = summary;
+
+    if (!hasMoreRounds()) {
+        m_running = false;
+        m_phase = RoundPhase::Idle;
+    }
+
+    return summary.ranking;
+}
+
+const GameManager::RoundSummary& GameManager::lastRoundSummary() const {
+    return m_lastRoundSummary;
 }
 
 QList<Player> GameManager::getRanking() const {

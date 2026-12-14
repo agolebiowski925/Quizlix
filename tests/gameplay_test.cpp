@@ -254,6 +254,50 @@ int main(int argc, char *argv[]) {
     answerGame.finishRound();
     Q_ASSERT(answerGame.currentQuestion().id == 0);
 
+    // ------------------------------------------------------------------------
+    // 7. ETAP 6 - FAZY RUNDY, PODSUMOWANIE RUNDY I RESTART GRY
+    // ------------------------------------------------------------------------
+
+    GameManager stageSixGame;
+    stageSixGame.setQuestions(questions);
+    stageSixGame.startGame(players, 1);
+    Q_ASSERT(stageSixGame.roundPhase() == GameManager::RoundPhase::Idle);
+
+    Q_ASSERT(stageSixGame.startCategoryVoting(categories));
+    Q_ASSERT(stageSixGame.roundPhase() == GameManager::RoundPhase::CategoryVoting);
+    stageSixGame.submitCategoryVote(1, stageSixGame.votingCategories().first());
+    const QString s6Cat = stageSixGame.resolveCategoryVoting();
+    Q_ASSERT(!s6Cat.isEmpty());
+    Q_ASSERT(stageSixGame.roundPhase() == GameManager::RoundPhase::Idle);
+
+    Q_ASSERT(stageSixGame.startTrickSelection());
+    Q_ASSERT(stageSixGame.roundPhase() == GameManager::RoundPhase::TrickSelection);
+
+    const Question s6q = stageSixGame.startNextRound(s6Cat);
+    Q_ASSERT(s6q.id != 0 && !s6q.answers.isEmpty());
+    Q_ASSERT(stageSixGame.roundPhase() == GameManager::RoundPhase::QuestionActive);
+
+    const int s6Wrong = static_cast<int>((s6q.correctAnswer + 1) % s6q.answers.size());
+    Q_ASSERT(stageSixGame.submitAnswer(Answer{1, s6q.id, s6q.correctAnswer, 2000}));
+    Q_ASSERT(stageSixGame.submitAnswer(Answer{2, s6q.id, s6Wrong, 2500}));
+
+    stageSixGame.finishRound();
+    const GameManager::RoundSummary summary = stageSixGame.lastRoundSummary();
+    Q_ASSERT(summary.correctPlayerIds.contains(1));
+    Q_ASSERT(summary.wrongPlayerIds.contains(2));
+    Q_ASSERT(summary.missingPlayerIds.contains(3));
+    Q_ASSERT(stageSixGame.isGameFinished());
+
+    stageSixGame.restartGame(1);
+    Q_ASSERT(stageSixGame.isGameRunning());
+    Q_ASSERT(stageSixGame.roundNumber() == 0);
+    Q_ASSERT(!stageSixGame.isGameFinished());
+    for (const Player& p : stageSixGame.getRanking()) {
+        Q_ASSERT(p.points == 0);
+    }
+    stageSixGame.endGame();
+    Q_ASSERT(!stageSixGame.isGameRunning());
+
     const bool invalidPlayerAccepted = game.submitAnswer(Answer{99, q1.id, q1.correctAnswer});
     Q_ASSERT(!invalidPlayerAccepted);
     return 0;

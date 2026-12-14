@@ -14,6 +14,24 @@
 
 class GameManager {
 public:
+    enum class RoundPhase {
+        Idle,
+        CategoryVoting,
+        TrickSelection,
+        QuestionActive,
+        RoundFinished
+    };
+
+    struct RoundSummary {
+        int roundNumber = 0;
+        int questionId = 0;
+        QString category;
+        QList<int> correctPlayerIds;
+        QList<int> wrongPlayerIds;
+        QList<int> missingPlayerIds;
+        QList<Player> ranking;
+    };
+
     static constexpr int CATEGORY_VOTE_POOL_SIZE = 4;
     static constexpr int CATEGORY_VOTING_SECONDS = 15;
     static constexpr int ANSWER_TIME_SECONDS = 20;
@@ -23,11 +41,14 @@ public:
 
     // totalQuestions <= 0 oznacza brak sztywnego limitu pytań/rund
     void startGame(const QList<Player>& players, int totalQuestions = 0);
+    void restartGame(int totalQuestions = -1);
     void endGame();
     void setQuestions(const QList<Question>& questions);
     void addPlayer(const Player& player);
     void removePlayer(int playerId);
     bool isGameRunning() const;
+    RoundPhase roundPhase() const;
+    bool isGameFinished() const;
 
     // --- Głosowanie na kategorię (losowane max 4 kategorie, limit 15s) ---
     bool startCategoryVoting(const QStringList& candidateCategories);
@@ -69,6 +90,7 @@ public:
     Answer playerAnswerInRound(int playerId) const;
     QList<int> playersWithoutAnswer() const;
     QList<Player> finishRound();
+    const RoundSummary& lastRoundSummary() const;
     QList<Player> getRanking() const;
 
     const Question& currentQuestion() const;
@@ -88,12 +110,14 @@ private:
     ScoreManager m_scoreManager;
 
     bool m_running = false;
+    RoundPhase m_phase = RoundPhase::Idle;
     int m_roundNumber = 0;
     int m_totalQuestions = 0;
     Question m_currentQuestion;
     QSet<int> m_answeredPlayers;
     QMap<int, Answer> m_roundAnswers;
     QSet<int> m_disconnectedInRound;
+    RoundSummary m_lastRoundSummary;
 
     bool m_votingActive = false;
     QStringList m_votingCategories;
