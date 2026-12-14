@@ -7,6 +7,7 @@
 
 #include <QWidget>
 #include <QLabel>
+#include <QStringList>
 
 #include "../shared/Question.h"
 
@@ -33,6 +34,10 @@ public:
     void setFeedback(const QString &message);
     void setTimeRemaining(int sec);
     void lockAnswers();
+    void applyHiddenLetters(int lettersCount);
+    void resetPlayEffects();
+    void applyMultipleClicks(int clicksRequired);
+    void applyCoveredAnswers(int charactersCount);
 
     // --- Sterowanie nakładką podsumowania po rundzie ---
     void showResults(const QString &result, int pointsGained, int totalPoints);
@@ -55,6 +60,16 @@ private:
     QLabel *resultTitleLabel;
     QLabel *pointsGainedLabel;
     QLabel *totalPointsLabel;
+    QStringList originalAnswers;
+    QString hideLetters(const QString &text, int lettersCount);
+    int requiredClicks = 1;
+    int currentClicks = 0;
+    int clickedAnswerIndex = -1;
+    QString coverAnswer(const QString &text, int charactersCount);
+    QStringList modifiedAnswers;
+    QStringList activePlayNames;
+    void updateAnswerTexts();
+    void updatePlayFeedback();
 
     void handleAnswer(int answerIndex);
     void setupResultsOverlay();

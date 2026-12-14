@@ -11,6 +11,8 @@
 #include <QHBoxLayout>
 #include <QFrame>
 #include <QResizeEvent>
+#include <QRandomGenerator>
+#include <QList>
 
 Game::Game(QWidget *parent)
     : QWidget(parent)
@@ -57,6 +59,17 @@ Game::~Game()
 // Blokuje przyciski po wyborze odpowiedzi, wyszarza pozostałe opcje i emituje sygnał
 void Game::handleAnswer(int answerIndex)
 {
+    if(clickedAnswerIndex != answerIndex) {
+        clickedAnswerIndex = answerIndex;
+        currentClicks = 0;
+    }
+
+    currentClicks++;
+
+    if(currentClicks < requiredClicks) {
+        setFeedback(QString("Kliknięcia: %1 / %2").arg(currentClicks).arg(requiredClicks));
+        return;
+    }
     QPushButton* buttons[] = {
         ui->answerAButton,
         ui->answerBButton,
@@ -163,6 +176,12 @@ void Game::setQuestion(const Question &question, int questionNumber, int totalQu
 {
     hideResults();
 
+    originalAnswers.clear();
+
+    for(int i = 0; i < 4; i++) {
+        originalAnswers.append(question.answers.value(i));
+    }
+
     ui->questionLabel->setText(question.text);
     ui->answerAButton->setText(question.answers.value(0));
     ui->answerBButton->setText(question.answers.value(1));
@@ -174,12 +193,14 @@ void Game::setQuestion(const Question &question, int questionNumber, int totalQu
         );
 
     resetAnswers();
+    resetPlayEffects();
 }
 
 // Czyści treść pytania i odpowiedzi z widoku
 void Game::clearQuestion()
 {
     hideResults();
+    originalAnswers.clear();
 
     ui->questionLabel->clear();
     ui->answerAButton->setText("");
@@ -189,6 +210,7 @@ void Game::clearQuestion()
     ui->questionNumberLabel->clear();
 
     resetAnswers();
+    resetPlayEffects();
 }
 
 void Game::setFeedback(const QString &message)
@@ -302,4 +324,126 @@ void Game::showResults(const QString &result, int pointsGained, int totalPoints)
 void Game::hideResults()
 {
     resultsOverlay->hide();
+}
+
+QString Game::hideLetters(const QString &text, int lettersCount) {
+    QString result = text;
+
+    QList<int> letterPositions;
+
+    for(int i = 0; i < result.length(); i++) {
+        if(result.at(i).isLetter()) {
+            letterPositions.append(i);
+        }
+    }
+
+    int count = qBound(0, lettersCount, qMax(0, int(letterPositions.size()) - 1));
+
+    for(int i = 0; i < count; i++) {
+        int randomIndex = QRandomGenerator::global()->bounded(int(letterPositions.size()));
+        int position = letterPositions.takeAt(randomIndex);
+        result[position] = QChar('_');
+    }
+
+    return result;
+}
+
+void Game::applyHiddenLetters(int lettersCount) {
+    for(int i = 0; i < 4; i++) {
+        modifiedAnswers[i] = hideLetters(modifiedAnswers.at(i), lettersCount);
+
+        if(!activePlayNames.contains("Usunięcie liter")) {
+            activePlayNames.append("Usunięcie liter");
+        }
+
+        updateAnswerTexts();
+        updatePlayFeedback();
+    }
+}
+
+void Game::resetPlayEffects() {
+    requiredClicks = 1;
+    currentClicks = 0;
+    clickedAnswerIndex = -1;
+
+    activePlayNames.clear();
+
+    modifiedAnswers = originalAnswers;
+
+    updateAnswerTexts();
+    updatePlayFeedback();
+}
+
+void Game::applyMultipleClicks(int clicksRequired) {
+    if (clicksRequired <= 1) {
+        return;
+    }
+
+    requiredClicks += clicksRequired - 1;
+
+    currentClicks = 0;
+    clickedAnswerIndex = -1;
+
+    if (!activePlayNames.contains("Kilkukrotne kliknięcie")) {
+        activePlayNames.append("Kilkukrotne kliknięcie");
+    }
+
+    updatePlayFeedback();
+    }
+
+QString Game::coverAnswer(const QString &text, int charactersCount) {
+    QString result = text;
+
+    int count = qBound(0, charactersCount, qMax(0, int(result.length()) - 1));
+
+    if(count == 0) {
+        return result;
+    }
+
+    int startPosition = QRandomGenerator::global()->bounded(int(result.length()) - count + 1);
+
+    for(int i = startPosition; i < startPosition + count; i++) {
+        result[i] = QChar(0x2588);
+    }
+
+    return result;
+}
+
+void Game::applyCoveredAnswers(int charactersCount) {
+    if (modifiedAnswers.size() != 4 || charactersCount <= 0) {
+        return;
+    }
+
+    for (int i = 0; i < 4; i++) {
+        modifiedAnswers[i] = coverAnswer(modifiedAnswers.at(i), charactersCount);
+    }
+
+    if (!activePlayNames.contains("Zasłonięcie odpowiedzi")) {
+        activePlayNames.append("Zasłonięcie odpowiedzi");
+    }
+
+    updateAnswerTexts();
+    updatePlayFeedback();
+}
+
+void Game::updateAnswerTexts() {
+    QPushButton* buttons[] = {
+        ui->answerAButton,
+        ui->answerBButton,
+        ui->answerCButton,
+        ui->answerDButton
+    };
+
+    for(int i = 0; i < 4; i++) {
+        buttons[i]->setText(modifiedAnswers.value(i));
+    }
+}
+
+void Game::updatePlayFeedback() {
+    if(activePlayNames.isEmpty()) {
+        ui->feedbackLabel->clear();
+        return;
+    }
+
+    setFeedback("Aktywne zagrywki: " + activePlayNames.join(", "));
 }
