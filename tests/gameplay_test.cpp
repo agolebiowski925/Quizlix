@@ -223,6 +223,37 @@ int main(int argc, char *argv[]) {
     trickGame.finishRound();
     Q_ASSERT(trickGame.allActiveTricks().isEmpty());
 
+    // ------------------------------------------------------------------------
+    // 6. TEST OBSŁUGI ODPOWIEDZI, LIMITU CZASU, BRAKU ODPOWIEDZI I ROZŁĄCZENIA
+    // ------------------------------------------------------------------------
+
+    GameManager answerGame;
+    answerGame.setQuestions(questions);
+    answerGame.startGame(players, 2);
+
+    const Question aq1 = answerGame.startNextRound();
+    Q_ASSERT(aq1.id != 0 && !aq1.answers.isEmpty());
+    Q_ASSERT(!answerGame.hasPlayerAnswered(1));
+
+    // Złe id pytania lub czas przekraczający limit 20s (20000 ms) musi zostać odrzucony
+    Q_ASSERT(!answerGame.submitAnswer(Answer{1, aq1.id + 999, aq1.correctAnswer, 1000}));
+    Q_ASSERT(!answerGame.submitAnswer(Answer{1, aq1.id, aq1.correctAnswer, 25000}));
+
+    // Gracz 1 odpowiada poprawnie w czasie, gracz 2 odpowiada błędnie, gracz 3 nie odpowiada (i rozłącza się)
+    const int wrongIdx = static_cast<int>((aq1.correctAnswer + 1) % aq1.answers.size());
+    Q_ASSERT(answerGame.submitAnswer(Answer{1, aq1.id, aq1.correctAnswer, 3000}));
+    Q_ASSERT(!answerGame.submitAnswer(Answer{1, aq1.id, aq1.correctAnswer, 3500})); // brak duplikatu
+    Q_ASSERT(answerGame.submitAnswer(Answer{2, aq1.id, wrongIdx, 4000}));
+    Q_ASSERT(answerGame.hasPlayerAnswered(1));
+    Q_ASSERT(answerGame.playerAnswerInRound(1).answerId == aq1.correctAnswer);
+
+    answerGame.removePlayer(3);
+    const QList<int> missingAfterDisconnect = answerGame.playersWithoutAnswer();
+    Q_ASSERT(missingAfterDisconnect.contains(3));
+
+    answerGame.finishRound();
+    Q_ASSERT(answerGame.currentQuestion().id == 0);
+
     const bool invalidPlayerAccepted = game.submitAnswer(Answer{99, q1.id, q1.correctAnswer});
     Q_ASSERT(!invalidPlayerAccepted);
     return 0;

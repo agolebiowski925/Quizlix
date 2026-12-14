@@ -11,14 +11,17 @@ void GameManager::setQuestions(const QList<Question>& questions)
 void GameManager::addPlayer(const Player& player)
 {
     m_scoreManager.addOrUpdatePlayer(player);
+    m_disconnectedInRound.remove(player.id);
 }
 
 void GameManager::removePlayer(int playerId)
 {
     m_scoreManager.removePlayer(playerId);
     m_answeredPlayers.remove(playerId);
+    m_roundAnswers.remove(playerId);
     m_categoryVotes.remove(playerId);
     m_chosenTricksBySource.remove(playerId);
+    m_disconnectedInRound.insert(playerId);
 
     for (auto it = m_chosenTricksBySource.begin(); it != m_chosenTricksBySource.end(); ) {
         if (it.value().targetPlayerId == playerId) {
@@ -39,6 +42,8 @@ void GameManager::startGame(const QList<Player>& players, int totalQuestions) {
     m_totalQuestions = (totalQuestions > 0) ? totalQuestions : 0;
     m_currentQuestion = Question{};
     m_answeredPlayers.clear();
+    m_roundAnswers.clear();
+    m_disconnectedInRound.clear();
 
     m_votingActive = false;
     m_votingCategories.clear();
@@ -328,6 +333,20 @@ void GameManager::clearRoundTricks() {
     m_chosenTricksBySource.clear();
 }
 
+void GameManager::beginQuestionPhase(const Question& question, const QString& chosenCategory) {
+    m_trickSelectionActive = false;
+    m_votingActive = false;
+    m_categoryVotes.clear();
+    if (!chosenCategory.isEmpty()) {
+        m_selectedCategory = chosenCategory;
+    }
+    m_currentQuestion = question;
+    ++m_roundNumber;
+    m_answeredPlayers.clear();
+    m_roundAnswers.clear();
+    m_disconnectedInRound.clear();
+}
+
 QString GameManager::resolveCategoryVoting() {
     if (m_counterAcceptedInRound && !m_counterCategory.isEmpty() &&
         m_questionManager.hasMoreQuestions(m_counterCategory)) {
@@ -423,12 +442,13 @@ Question GameManager::startNextRound() {
         return m_currentQuestion;
     }
 
-    m_trickSelectionActive = false;
-    m_currentQuestion = m_questionManager.getNextQuestion();
-    if (m_currentQuestion.id != 0) {
-        ++m_roundNumber;
-        m_answeredPlayers.clear();
+    Question next = m_questionManager.getNextQuestion();
+    if (next.id == 0) {
+        m_currentQuestion = Question{};
+        return m_currentQuestion;
     }
+
+    beginQuestionPhase(next, next.category);
     return m_currentQuestion;
 }
 
@@ -450,18 +470,12 @@ Question GameManager::startNextRound(const QString& category) {
         return m_currentQuestion;
     }
 
-    m_trickSelectionActive = false;
-    m_selectedCategory = category;
-    m_votingActive = false;
-    m_categoryVotes.clear();
-    m_currentQuestion = next;
-    ++m_roundNumber;
-    m_answeredPlayers.clear();
+    beginQuestionPhase(next, category);
     return m_currentQuestion;
 }
 
 bool GameManager::submitAnswer(const Answer& answer) {
-    if (!m_running || m_currentQuestion.id == 0) {
+    if (!m_running || m_currentQuestion.id == 0 || m_trickSelectionActive || m_votingActive) {
         return false;
     }
     if (answer.questionId != m_currentQuestion.id) {
@@ -473,14 +487,47 @@ bool GameManager::submitAnswer(const Answer& answer) {
     if (!m_scoreManager.hasPlayer(answer.playerId)) {
         return false;
     }
+    if (answer.responseTimeMs > ANSWER_TIME_SECONDS * 1000) {
+        return false;
+    }
 
-    m_answeredPlayers.insert(answer.playerId);
-    m_scoreManager.applyAnswer(answer, m_currentQuestion);
+    Answer recorded = answer;
+    if (recorded.answerId < 0 || recorded.answerId >= m_currentQuestion.answers.size()) {
+        recorded.answerId = -1;
+    }
+
+    m_answeredPlayers.insert(recorded.playerId);
+    m_roundAnswers.insert(recorded.playerId, recorded);
+    m_scoreManager.applyAnswer(recorded, m_currentQuestion);
     return true;
+}
+
+bool GameManager::hasPlayerAnswered(int playerId) const {
+    return m_answeredPlayers.contains(playerId);
+}
+
+Answer GameManager::playerAnswerInRound(int playerId) const {
+    return m_roundAnswers.value(playerId, Answer{});
+}
+
+QList<int> GameManager::playersWithoutAnswer() const {
+    QList<int> missing;
+    for (const Player& p : m_scoreManager.getRanking()) {
+        if (!m_answeredPlayers.contains(p.id)) {
+            missing.append(p.id);
+        }
+    }
+    for (int disconnectedId : m_disconnectedInRound) {
+        if (!missing.contains(disconnectedId)) {
+            missing.append(disconnectedId);
+        }
+    }
+    return missing;
 }
 
 QList<Player> GameManager::finishRound() {
     clearRoundTricks();
+    m_currentQuestion = Question{};
     return m_scoreManager.getRanking();
 }
 

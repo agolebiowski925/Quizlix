@@ -65,6 +65,9 @@ public:
     Question startNextRound();
     Question startNextRound(const QString& category);
     bool submitAnswer(const Answer& answer);
+    bool hasPlayerAnswered(int playerId) const;
+    Answer playerAnswerInRound(int playerId) const;
+    QList<int> playersWithoutAnswer() const;
     QList<Player> finishRound();
     QList<Player> getRanking() const;
 
@@ -79,6 +82,7 @@ public:
 private:
     bool canStartAnotherRound() const;
     QList<Trick> buildTrickCatalog() const;
+    void beginQuestionPhase(const Question& question, const QString& chosenCategory = QString());
 
     QuestionManager m_questionManager;
     ScoreManager m_scoreManager;
@@ -88,6 +92,8 @@ private:
     int m_totalQuestions = 0;
     Question m_currentQuestion;
     QSet<int> m_answeredPlayers;
+    QMap<int, Answer> m_roundAnswers;
+    QSet<int> m_disconnectedInRound;
 
     bool m_votingActive = false;
     QStringList m_votingCategories;
