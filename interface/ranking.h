@@ -7,6 +7,7 @@
 
 #include <QWidget>
 #include <QString>
+#include <QStringList>
 
 namespace Ui {
 class Ranking;
@@ -39,6 +40,10 @@ private slots:
 private:
     // Wskaźnik na wygenerowany interfejs graficzny (ranking.ui)
     Ui::Ranking *ui;
+
+    QStringList winnerNames;
+    int winnerPoints = 0;
+    void updateWinner();
 };
 
 #endif // RANKING_H
