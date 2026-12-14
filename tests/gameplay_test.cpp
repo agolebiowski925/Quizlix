@@ -178,6 +178,51 @@ int main(int argc, char *argv[]) {
     Q_ASSERT(counterGame.submitCategoryVote(2, counterGame.votingCategories().first()));
     Q_ASSERT(counterGame.canUseCounter(2));
 
+    // ------------------------------------------------------------------------
+    // 5. TEST ZAGRYWEK, CELÓW, WIELU CELÓW I ROZŁĄCZENIA
+    // ------------------------------------------------------------------------
+
+    GameManager trickGame;
+    trickGame.setQuestions(questions);
+    trickGame.startGame(players, 2);
+
+    Q_ASSERT(trickGame.startCategoryVoting(categories));
+    trickGame.submitCategoryVote(1, trickGame.votingCategories().first());
+    const QString trickCat = trickGame.resolveCategoryVoting();
+    Q_ASSERT(!trickCat.isEmpty());
+
+    Q_ASSERT(trickGame.startTrickSelection());
+    Q_ASSERT(trickGame.isTrickSelectionActive());
+    const QList<Trick> poolTricks = trickGame.availableTricks();
+    Q_ASSERT(!poolTricks.isEmpty());
+
+    const QString chosenTrickId = poolTricks.first().id;
+
+    // Nie można wycelować w siebie ani nieistniejącego gracza
+    Q_ASSERT(!trickGame.submitTrickChoice(1, chosenTrickId, 1));
+    Q_ASSERT(!trickGame.submitTrickChoice(1, chosenTrickId, 999));
+
+    // Gracze 1 i 2 celują w gracza 3; gracz 3 celuje w gracza 1
+    Q_ASSERT(trickGame.submitTrickChoice(1, chosenTrickId, 3));
+    Q_ASSERT(!trickGame.submitTrickChoice(1, chosenTrickId, 2)); // brak ponownego wyboru
+    Q_ASSERT(trickGame.submitTrickChoice(2, chosenTrickId, 3));
+    Q_ASSERT(trickGame.submitTrickChoice(3, chosenTrickId, 1));
+    Q_ASSERT(trickGame.allPlayersSubmittedTrick());
+
+    // Gracz 3 dostaje dwie zagrywki, gracz 2 nie dostaje żadnej
+    Q_ASSERT(trickGame.activeTricksForTarget(3).size() == 2);
+    Q_ASSERT(trickGame.activeTricksForTarget(2).isEmpty());
+
+    // Rozłączenie gracza 1 usuwa jego zagrywkę wymierzoną w gracza 3
+    trickGame.removePlayer(1);
+    Q_ASSERT(trickGame.activeTricksForTarget(3).size() == 1);
+
+    const Question qTrick = trickGame.startNextRound(trickCat);
+    Q_ASSERT(qTrick.id != 0 && !qTrick.answers.isEmpty());
+    Q_ASSERT(qTrick.correctAnswer >= 0 && qTrick.correctAnswer < qTrick.answers.size());
+    trickGame.finishRound();
+    Q_ASSERT(trickGame.allActiveTricks().isEmpty());
+
     const bool invalidPlayerAccepted = game.submitAnswer(Answer{99, q1.id, q1.correctAnswer});
     Q_ASSERT(!invalidPlayerAccepted);
     return 0;

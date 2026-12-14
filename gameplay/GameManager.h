@@ -10,12 +10,14 @@
 #include "../shared/Answer.h"
 #include "../shared/Player.h"
 #include "../shared/Question.h"
+#include "../shared/Trick.h"
 
 class GameManager {
 public:
     static constexpr int CATEGORY_VOTE_POOL_SIZE = 4;
     static constexpr int CATEGORY_VOTING_SECONDS = 15;
     static constexpr int ANSWER_TIME_SECONDS = 20;
+    static constexpr int TRICK_POOL_SIZE = 3;
 
     GameManager();
 
@@ -48,6 +50,17 @@ public:
     QString counterCategory() const;
     void resetCounters();
 
+    // --- Zagrywki i cele ---
+    bool startTrickSelection();
+    bool isTrickSelectionActive() const;
+    QList<Trick> availableTricks() const;
+    bool submitTrickChoice(int playerId, const QString& trickId, int targetPlayerId);
+    bool hasPlayerSubmittedTrick(int playerId) const;
+    bool allPlayersSubmittedTrick() const;
+    QList<Trick> activeTricksForTarget(int targetPlayerId) const;
+    QList<Trick> allActiveTricks() const;
+    void clearRoundTricks();
+
     // --- Cykl rundy i odpowiedzi (limit 20s na odpowiedź) ---
     Question startNextRound();
     Question startNextRound(const QString& category);
@@ -65,6 +78,7 @@ public:
 
 private:
     bool canStartAnotherRound() const;
+    QList<Trick> buildTrickCatalog() const;
 
     QuestionManager m_questionManager;
     ScoreManager m_scoreManager;
@@ -84,4 +98,8 @@ private:
     bool m_counterAcceptedInRound = false;
     int m_counterPlayerId = 0;
     QString m_counterCategory;
+
+    bool m_trickSelectionActive = false;
+    QList<Trick> m_availableTricks;
+    QMap<int, Trick> m_chosenTricksBySource;
 };

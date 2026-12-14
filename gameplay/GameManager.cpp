@@ -18,6 +18,15 @@ void GameManager::removePlayer(int playerId)
     m_scoreManager.removePlayer(playerId);
     m_answeredPlayers.remove(playerId);
     m_categoryVotes.remove(playerId);
+    m_chosenTricksBySource.remove(playerId);
+
+    for (auto it = m_chosenTricksBySource.begin(); it != m_chosenTricksBySource.end(); ) {
+        if (it.value().targetPlayerId == playerId) {
+            it = m_chosenTricksBySource.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 void GameManager::startGame(const QList<Player>& players, int totalQuestions) {
@@ -37,11 +46,13 @@ void GameManager::startGame(const QList<Player>& players, int totalQuestions) {
     m_selectedCategory.clear();
 
     resetCounters();
+    clearRoundTricks();
 }
 
 void GameManager::endGame() {
     m_running = false;
     m_votingActive = false;
+    m_trickSelectionActive = false;
     m_categoryVotes.clear();
 }
 
@@ -70,6 +81,7 @@ bool GameManager::startCategoryVoting(const QStringList& candidateCategories) {
         return false;
     }
 
+    clearRoundTricks();
     QStringList pool = m_questionManager.availableCategories(candidateCategories);
     m_categoryVotes.clear();
     m_counterAcceptedInRound = false;
@@ -184,6 +196,138 @@ void GameManager::resetCounters() {
     m_counterCategory.clear();
 }
 
+QList<Trick> GameManager::buildTrickCatalog() const {
+    return {
+        Trick{
+            "trick_every_4th_letter",
+            "Usunięcie co czwartej litery",
+            "Co czwarta litera w odpowiedziach przeciwnika jest ukryta.",
+            TrickEffectType::RemoveEveryFourthLetter,
+            {{"step", 4}},
+            0,
+            0
+        },
+        Trick{
+            "trick_multi_click",
+            "Kilkukrotne kliknięcie",
+            "Przeciwnik musi kliknąć odpowiedź kilka razy, aby ją odkryć.",
+            TrickEffectType::MultiClickReveal,
+            {{"clicksRequired", 3}},
+            0,
+            0
+        },
+        Trick{
+            "trick_cover_answer",
+            "Zasłonięcie odpowiedzi",
+            "Część odpowiedzi przeciwnika zostaje zasłonięta.",
+            TrickEffectType::CoverAnswer,
+            {{"coveredAnswers", 1}},
+            0,
+            0
+        },
+        Trick{
+            "trick_fake_delay",
+            "Zakłócenie koncentracji",
+            "Ekran przeciwnika otrzymuje krótkie ostrzeżenie wizualne na starcie pytania.",
+            TrickEffectType::FakeDelayBanner,
+            {{"bannerMs", 1500}},
+            0,
+            0
+        }
+    };
+}
+
+bool GameManager::startTrickSelection() {
+    if (!canStartAnotherRound() || m_votingActive) {
+        return false;
+    }
+
+    m_chosenTricksBySource.clear();
+    QList<Trick> catalog = buildTrickCatalog();
+    for (int i = catalog.size() - 1; i > 0; --i) {
+        const int j = QRandomGenerator::global()->bounded(i + 1);
+        catalog.swapItemsAt(i, j);
+    }
+
+    const int count = qMin(TRICK_POOL_SIZE, catalog.size());
+    m_availableTricks = catalog.mid(0, count);
+    m_trickSelectionActive = !m_availableTricks.isEmpty();
+    return m_trickSelectionActive;
+}
+
+bool GameManager::isTrickSelectionActive() const {
+    return m_trickSelectionActive;
+}
+
+QList<Trick> GameManager::availableTricks() const {
+    return m_availableTricks;
+}
+
+bool GameManager::submitTrickChoice(int playerId, const QString& trickId, int targetPlayerId) {
+    if (!m_running || !m_trickSelectionActive) {
+        return false;
+    }
+    if (!m_scoreManager.hasPlayer(playerId) || !m_scoreManager.hasPlayer(targetPlayerId)) {
+        return false;
+    }
+    if (playerId == targetPlayerId) {
+        return false;
+    }
+    if (m_chosenTricksBySource.contains(playerId)) {
+        return false;
+    }
+
+    for (const Trick& templateTrick : m_availableTricks) {
+        if (templateTrick.id == trickId) {
+            Trick chosen = templateTrick;
+            chosen.sourcePlayerId = playerId;
+            chosen.targetPlayerId = targetPlayerId;
+            m_chosenTricksBySource.insert(playerId, chosen);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool GameManager::hasPlayerSubmittedTrick(int playerId) const {
+    return m_chosenTricksBySource.contains(playerId);
+}
+
+bool GameManager::allPlayersSubmittedTrick() const {
+    const int total = m_scoreManager.playerCount();
+    return total > 0 && m_chosenTricksBySource.size() >= total;
+}
+
+QList<Trick> GameManager::activeTricksForTarget(int targetPlayerId) const {
+    QList<Trick> result;
+    if (!m_scoreManager.hasPlayer(targetPlayerId)) {
+        return result;
+    }
+    for (auto it = m_chosenTricksBySource.cbegin(); it != m_chosenTricksBySource.cend(); ++it) {
+        if (it.value().targetPlayerId == targetPlayerId) {
+            result.append(it.value());
+        }
+    }
+    return result;
+}
+
+QList<Trick> GameManager::allActiveTricks() const {
+    QList<Trick> result;
+    for (auto it = m_chosenTricksBySource.cbegin(); it != m_chosenTricksBySource.cend(); ++it) {
+        if (m_scoreManager.hasPlayer(it.value().sourcePlayerId) &&
+            m_scoreManager.hasPlayer(it.value().targetPlayerId)) {
+            result.append(it.value());
+        }
+    }
+    return result;
+}
+
+void GameManager::clearRoundTricks() {
+    m_trickSelectionActive = false;
+    m_availableTricks.clear();
+    m_chosenTricksBySource.clear();
+}
+
 QString GameManager::resolveCategoryVoting() {
     if (m_counterAcceptedInRound && !m_counterCategory.isEmpty() &&
         m_questionManager.hasMoreQuestions(m_counterCategory)) {
@@ -279,6 +423,7 @@ Question GameManager::startNextRound() {
         return m_currentQuestion;
     }
 
+    m_trickSelectionActive = false;
     m_currentQuestion = m_questionManager.getNextQuestion();
     if (m_currentQuestion.id != 0) {
         ++m_roundNumber;
@@ -305,6 +450,7 @@ Question GameManager::startNextRound(const QString& category) {
         return m_currentQuestion;
     }
 
+    m_trickSelectionActive = false;
     m_selectedCategory = category;
     m_votingActive = false;
     m_categoryVotes.clear();
@@ -334,6 +480,7 @@ bool GameManager::submitAnswer(const Answer& answer) {
 }
 
 QList<Player> GameManager::finishRound() {
+    clearRoundTricks();
     return m_scoreManager.getRanking();
 }
 

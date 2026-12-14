@@ -14,6 +14,7 @@ add_executable(QuizlixGameplayTest
     shared/Player.h
     shared/Question.h
     shared/Answer.h
+    shared/Trick.h
     gameplay/QuestionDatabase.h
     gameplay/QuestionDatabase.cpp
     gameplay/QuestionManager.h
