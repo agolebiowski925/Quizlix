@@ -80,6 +80,7 @@ set(QUIZLIX_SOURCES
     categoryvote.h categoryvote.cpp categoryvote.ui
     playselection.h playselection.cpp playselection.ui
     opponentselection.h opponentselection.cpp opponentselection.ui
+    roundresults.h roundresults.cpp roundresults.ui
 )
 
 # ============================================================================
