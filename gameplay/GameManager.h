@@ -19,7 +19,8 @@ public:
         CategoryVoting,
         TrickSelection,
         QuestionActive,
-        RoundFinished
+        RoundFinished,
+        GameFinished
     };
 
     struct RoundSummary {
@@ -30,6 +31,16 @@ public:
         QList<int> wrongPlayerIds;
         QList<int> missingPlayerIds;
         QList<Player> ranking;
+    };
+
+    struct GameSummary {
+        int roundsPlayed = 0;
+        int totalQuestionsConfigured = 0;
+        QList<Player> finalRanking;
+        QList<Player> winners;
+        bool isTie = false;
+        QMap<int, int> correctAnswersByPlayer;
+        QMap<int, int> wrongAnswersByPlayer;
     };
 
     static constexpr int CATEGORY_VOTE_POOL_SIZE = 4;
@@ -91,7 +102,12 @@ public:
     QList<int> playersWithoutAnswer() const;
     QList<Player> finishRound();
     const RoundSummary& lastRoundSummary() const;
+
+    // --- Ranking końcowy i obsługa całej gry ---
     QList<Player> getRanking() const;
+    QList<Player> finalRanking() const;
+    QList<Player> winners() const;
+    const GameSummary& lastGameSummary() const;
 
     const Question& currentQuestion() const;
     int roundNumber() const;
@@ -105,6 +121,7 @@ private:
     bool canStartAnotherRound() const;
     QList<Trick> buildTrickCatalog() const;
     void beginQuestionPhase(const Question& question, const QString& chosenCategory = QString());
+    void finalizeGameSummary();
 
     QuestionManager m_questionManager;
     ScoreManager m_scoreManager;
@@ -118,6 +135,10 @@ private:
     QMap<int, Answer> m_roundAnswers;
     QSet<int> m_disconnectedInRound;
     RoundSummary m_lastRoundSummary;
+
+    QMap<int, int> m_gameCorrectCounts;
+    QMap<int, int> m_gameWrongCounts;
+    GameSummary m_lastGameSummary;
 
     bool m_votingActive = false;
     QStringList m_votingCategories;
