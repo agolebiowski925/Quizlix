@@ -5,9 +5,9 @@
 // ============================================================================
 
 #include <QList>
-#include <QStringList>
 #include <QMap>
-
+#include <QString>
+#include <QStringList>
 #include "../shared/Question.h"
 
 // ============================================================================
@@ -16,19 +16,13 @@
 
 namespace QuestionDatabase {
 
-// Wczytuje pytania oraz identyfikatory kategorii (wersja uproszczona)
-bool loadQuestions(
-    QList<Question>& questions,
-    QStringList& categories,
-    QString& error
-    );
+bool loadQuestions(QList<Question>& questions,
+                   QStringList& categories,
+                   QString& error);
 
-// Wczytuje pytania, identyfikatory kategorii oraz ich czytelne nazwy (id -> nazwa)
-bool loadQuestions(
-    QList<Question>& questions,
-    QStringList& categories,
-    QMap<QString, QString>& categoryNames,
-    QString& error
-    );
+bool loadQuestions(QList<Question>& questions,
+                   QStringList& categories,
+                   QMap<QString, QString>& categoryNames,
+                   QString& error);
 
 } // namespace QuestionDatabase

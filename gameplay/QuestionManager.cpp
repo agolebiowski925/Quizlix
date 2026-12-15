@@ -3,7 +3,6 @@
 // ============================================================================
 
 #include "QuestionManager.h"
-
 #include <QRandomGenerator>
 
 QuestionManager::QuestionManager() = default;

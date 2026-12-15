@@ -17,8 +17,9 @@
 
 class ScoreManager {
 public:
-    // Stała liczba punktów przyznawana za poprawną odpowiedź
-    static constexpr int kPointsPerCorrectAnswer = 100;
+    static constexpr int kBasePointsPerCorrectAnswer = 50;
+    static constexpr int kMaxSpeedBonusPoints = 150;
+    static constexpr int kAnswerTimeLimitMs = 20000;
 
     // --- Zarządzanie listą graczy i stanem punktów ---
     void setPlayers(const QList<Player>& players);

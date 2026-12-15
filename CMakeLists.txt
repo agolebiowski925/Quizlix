@@ -114,16 +114,32 @@ add_executable(QuizlixGameplayTest
     shared/Player.h
     shared/Question.h
     shared/Answer.h
-    gameplay/QuestionDatabase.cpp
+    shared/Trick.h
     gameplay/QuestionDatabase.h
+    gameplay/QuestionDatabase.cpp
+    gameplay/QuestionManager.h
     gameplay/QuestionManager.cpp
     gameplay/QuestionManager.h
     gameplay/ScoreManager.cpp
     gameplay/ScoreManager.h
     gameplay/GameManager.cpp
     gameplay/GameManager.h
+    Data/questions.json
 )
-target_link_libraries(QuizlixGameplayTest PRIVATE Qt6::Core)
+
+target_link_libraries(QuizlixGameplayTest
+    PRIVATE
+        Qt6::Core
+)
+
+# Kopiowanie bazy pytań do folderu testu gameplay
+add_custom_command(TARGET QuizlixGameplayTest POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+        "$<TARGET_FILE_DIR:QuizlixGameplayTest>/Data"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/Data/questions.json"
+        "$<TARGET_FILE_DIR:QuizlixGameplayTest>/Data/questions.json"
+)
 
 # --- Testy serwera ---
 add_executable(server_test
@@ -140,6 +156,7 @@ add_executable(server_test
     network/qrcodegenerator.h
     network/phoneweb.qrc
 )
+
 target_link_libraries(server_test PRIVATE Qt6::Core Qt6::Gui Qt6::Network)
 
 # --- Testy klienta ---
@@ -152,8 +169,8 @@ add_executable(client_test
     network/serverdiscovery.cpp
     network/serverdiscovery.h
 )
-target_link_libraries(client_test PRIVATE Qt6::Core Qt6::Network)
 
+target_link_libraries(client_test PRIVATE Qt6::Core Qt6::Network)
 
 # --- Testy protokołu i lokalnej warstwy HTTP/QR ---
 add_executable(network_module_test
@@ -166,6 +183,7 @@ add_executable(network_module_test
     network/qrcodegenerator.h
     network/phoneweb.qrc
 )
+
 target_link_libraries(network_module_test PRIVATE Qt6::Core Qt6::Gui Qt6::Network)
 
 # ============================================================================
@@ -187,4 +205,5 @@ qt_generate_deploy_app_script(
     OUTPUT_SCRIPT deploy_script
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
+
 install(SCRIPT ${deploy_script})
