@@ -48,7 +48,15 @@ void CategoryVote::setCategories(const QStringList &categories) {
         ui->category4Button
     };
 
+    const QString categoryStyles[] = {
+        "QPushButton { background-color: #6D4AFF; color: white; font-size: 22px; font-weight: bold; border: none; border-radius: 12px; } QPushButton:hover { background-color: #5938DB; } QPushButton:disabled { color: white; } QPushButton[selected=\"true\"]:disabled { border: 3px solid #E9D5FF; }",
+        "QPushButton { background-color: #0F9D8A; color: white; font-size: 22px; font-weight: bold; border: none; border-radius: 12px; } QPushButton:hover { background-color: #0B806F; } QPushButton:disabled { color: white; } QPushButton[selected=\"true\"]:disabled { border: 3px solid #99F6E4; }",
+        "QPushButton { background-color: #D97706; color: white; font-size: 22px; font-weight: bold; border: none; border-radius: 12px; } QPushButton:hover { background-color: #B45309; } QPushButton:disabled { color: white; } QPushButton[selected=\"true\"]:disabled { border: 3px solid #FDE68A; }",
+        "QPushButton { background-color: #DB5368; color: white; font-size: 22px; font-weight: bold; border: none; border-radius: 12px; } QPushButton:hover { background-color: #BE4055; } QPushButton:disabled { color: white; } QPushButton[selected=\"true\"]:disabled { border: 3px solid #FECDD3; }"
+    };
+
     for (int i = 0; i < 4; i++) {
+        buttons[i]->setStyleSheet(categoryStyles[i]);
         buttons[i]->setProperty("selected", false);
         buttons[i]->style()->unpolish(buttons[i]);
         buttons[i]->style()->polish(buttons[i]);
@@ -71,6 +79,7 @@ void CategoryVote::setCategories(const QStringList &categories) {
     ui->counterButton->setEnabled(false);
     ui->voteProgressBar->setRange(0, 100);
     ui->voteProgressBar->setValue(0);
+    ResponsiveUi::refresh(this);
 }
 
 void CategoryVote::handleVote(int index) {

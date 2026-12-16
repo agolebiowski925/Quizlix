@@ -112,7 +112,7 @@ void Game::handleAnswer(int answerIndex)
                 "color: #777F94;"
                 "border: none;"
                 "border-radius: 12px;"
-                "font-size: 18px;"
+                "font-size: 24px;"
                 "font-weight: bold;"
                 "padding: 15px;"
                 );
@@ -136,6 +136,7 @@ void Game::handleAnswer(int answerIndex)
         setFeedback("Wybrano odpowiedź D");
     }
 
+    ResponsiveUi::refresh(this);
     emit answerSelected(answerIndex);
 }
 
@@ -157,12 +158,13 @@ void Game::resetAnswers()
             "color: white;"
             "border: none;"
             "border-radius: 12px;"
-            "font-size: 18px;"
+            "font-size: 24px;"
             "font-weight: bold;"
             "padding: 15px;"
             );
     }
 
+    ResponsiveUi::refresh(this);
     ui->feedbackLabel->clear();
 }
 
@@ -184,11 +186,13 @@ void Game::lockAnswers()
             "color: #777F94;"
             "border: none;"
             "border-radius: 12px;"
-            "font-size: 18px;"
+            "font-size: 24px;"
             "font-weight: bold;"
             "padding: 15px;"
             );
     }
+
+    ResponsiveUi::refresh(this);
 }
 
 // ============================================================================
@@ -252,7 +256,7 @@ void Game::revealCorrectAnswer(int answerIndex)
                 "color: white;"
                 "border: 3px solid #62D99B;"
                 "border-radius: 12px;"
-                "font-size: 18px;"
+                "font-size: 24px;"
                 "font-weight: bold;"
                 "padding: 15px;"
                 );
@@ -262,12 +266,14 @@ void Game::revealCorrectAnswer(int answerIndex)
                 "color: #AAB2C5;"
                 "border: 1px solid #505463;"
                 "border-radius: 12px;"
-                "font-size: 18px;"
+                "font-size: 24px;"
                 "font-weight: bold;"
                 "padding: 15px;"
                 );
         }
     }
+
+    ResponsiveUi::refresh(this);
 }
 
 void Game::clearQuestion()

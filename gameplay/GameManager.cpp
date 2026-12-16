@@ -297,7 +297,7 @@ QList<Trick> GameManager::buildTrickCatalog() const {
             "Zakłócenie koncentracji",
             "Ekran przeciwnika otrzymuje krótkie ostrzeżenie wizualne na starcie pytania.",
             TrickEffectType::FakeDelayBanner,
-            {{"bannerMs", 1500}},
+            {{"bannerMs", 3000}},
             0,
             0
         }

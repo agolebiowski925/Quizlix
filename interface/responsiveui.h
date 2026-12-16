@@ -33,6 +33,12 @@ public:
         window->installEventFilter(this);
     }
 
+    void refresh()
+    {
+        captureWidgets();
+        applyScale();
+    }
+
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override
     {
@@ -235,6 +241,15 @@ inline void install(QWidget *window)
 {
     if (window && !window->findChild<ResponsiveUiScaler *>()) {
         new ResponsiveUiScaler(window);
+    }
+}
+
+inline void refresh(QWidget *window)
+{
+    if (window) {
+        if (auto *scaler = window->findChild<ResponsiveUiScaler *>()) {
+            scaler->refresh();
+        }
     }
 }
 }

@@ -50,9 +50,9 @@ QLabel#feedbackLabel {
 }
 
 QListWidget {
-    background-color: #1E2330;
+    background-color: #211B31;
     color: #FFFFFF;
-    border: none;
+    border: 1px solid #5B477D;
     border-radius: 10px;
     font-size: 17px;
     padding: 8px;
@@ -60,19 +60,19 @@ QListWidget {
 }
 
 QListWidget::item {
-    background-color: #252B3B;
+    background-color: #352746;
     border: 2px solid transparent;
     border-radius: 8px;
     padding: 15px;
 }
 
 QListWidget::item:hover {
-    background-color: #343C50;
+    background-color: #49365F;
 }
 
 QListWidget::item:selected {
-    background-color: #2563EB;
-    border: 2px solid #60A5FA;
+    background-color: #7546A8;
+    border: 2px solid #D8B4FE;
     color: #FFFFFF;
 }
 

@@ -465,6 +465,14 @@
         }
 
         content.append(list);
+
+        if (effects.includes('fake_delay')) {
+            const disruption = document.createElement('div');
+            disruption.className = 'distraction-overlay';
+            disruption.innerHTML = '<div class="distraction-card"><strong>ZAKŁÓCENIE KONCENTRACJI!</strong><span>Przeciwnik użył zagrywki!</span><span>Przygotuj się do odpowiedzi...</span></div>';
+            content.append(disruption);
+            window.setTimeout(() => disruption.remove(), 3000);
+        }
     }
 
 
@@ -480,15 +488,16 @@
         screen.className = 'result-screen';
 
         const correct = message.lastAnswerCorrect === true;
+        const hasAnswered = message.hasAnswered === true;
 
         const title = document.createElement('h2');
         title.textContent = correct
             ? 'Poprawna odpowiedź!'
-            : 'Niepoprawna odpowiedź!';
+            : (hasAnswered ? 'Niepoprawna odpowiedź!' : 'Koniec czasu!');
 
         title.className = correct
             ? 'result-correct'
-            : 'result-incorrect';
+            : (hasAnswered ? 'result-incorrect' : 'result-timeout');
 
         screen.append(title);
 

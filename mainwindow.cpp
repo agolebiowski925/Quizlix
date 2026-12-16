@@ -268,7 +268,7 @@ MainWindow::MainWindow(QWidget *parent)
                     gameWindow.applyCoveredAnswers(2);
                 }
                 else if (effect == "fake_delay") {
-                    gameWindow.showDistraction(1500);
+                    gameWindow.showDistraction(3000);
                 }
             }
 
@@ -303,10 +303,11 @@ MainWindow::MainWindow(QWidget *parent)
 
             const int correct = object.value("correctAnswer").toInt(-1);
             const bool isCorrect = object.value("lastAnswerCorrect").toBool();
+            const bool hasAnswered = object.value("hasAnswered").toBool(hasSubmittedAnswer);
 
             QString result;
 
-            if (!hasSubmittedAnswer) {
+            if (!hasAnswered) {
                 result = "Koniec czasu!";
             }
             else if (isCorrect) {
@@ -663,7 +664,11 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(&resultsTimer, &QTimer::timeout, this, [this]() {
         roundResultsWindow.hide();
-        startCategoryVote();
+        if (!gameManager.isGameRunning()) {
+            updateRanking(true);
+        } else {
+            startCategoryVote();
+        }
     });
 
     roundResultsSwitchTimer.setSingleShot(true);
@@ -1192,6 +1197,7 @@ void MainWindow::finishCurrentQuestion()
         personal["pointsGained"] = gained;
         personal["totalPoints"] = newPoints.value(player.id);
         personal["lastAnswerCorrect"] = answeredCorrectly.value(player.id, false);
+        personal["hasAnswered"] = gameManager.playerAnswerInRound(player.id).answerId >= 0;
 
         server.sendToPlayer(player.id, NetworkMessage::serialize(personal));
     }
