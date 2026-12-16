@@ -268,7 +268,7 @@ MainWindow::MainWindow(QWidget *parent)
                     gameWindow.applyCoveredAnswers(2);
                 }
                 else if (effect == "fake_delay") {
-                    gameWindow.setFeedback("Przeciwnik użył zakłócenia koncentracji!");
+                    gameWindow.showDistraction(1500);
                 }
             }
 
@@ -1036,6 +1036,7 @@ void MainWindow::startTrickSelection()
     opponentSelectionWindow.hide();
     categoryVoteWindow.hide();
 
+    gameWindow.clearQuestion();
     gameWindow.setFeedback("Gracze wybierają zagrywki i cele...");
     gameWindow.showFullScreen();
 

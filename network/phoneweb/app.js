@@ -467,6 +467,7 @@
         content.append(list);
     }
 
+
     function renderQuestionResult(message) {
         answerLocked = true;
 
@@ -478,10 +479,9 @@
         const screen = document.createElement('div');
         screen.className = 'result-screen';
 
-        const title = document.createElement('h2');
-
         const correct = message.lastAnswerCorrect === true;
 
+        const title = document.createElement('h2');
         title.textContent = correct
             ? 'Poprawna odpowiedź!'
             : 'Niepoprawna odpowiedź!';
@@ -492,16 +492,20 @@
 
         screen.append(title);
 
-        if (correct) {
-            const points = document.createElement('p');
-            points.textContent =
-                '+' + (message.pointsGained || 0) + ' pkt';
+        const points = document.createElement('p');
+        points.textContent =
+            (Number(message.pointsGained) > 0 ? '+' : '') +
+            Number(message.pointsGained || 0) + ' pkt';
 
-            screen.append(points);
-        }
+        screen.append(points);
+
+        const totalPoints = document.createElement('p');
+        totalPoints.textContent =
+            'Łącznie punktów: ' + Number(message.totalPoints || 0);
+
+        screen.append(totalPoints);
 
         const correctAnswer = document.createElement('p');
-
         correctAnswer.textContent =
             'Poprawna odpowiedź: ' +
             String.fromCharCode(65 + Number(message.correctAnswer));
@@ -514,6 +518,7 @@
         screen.append(waiting);
         content.append(screen);
     }
+
 
     // Obsługa komunikatów serwera
 

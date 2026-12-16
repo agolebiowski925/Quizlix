@@ -8,6 +8,7 @@
 #include <QWidget>
 #include <QLabel>
 #include <QStringList>
+#include <QTimer>
 
 #include "../shared/Question.h"
 
@@ -41,6 +42,7 @@ public:
     void applyMultipleClicks(int clicksRequired);
     void applyCoveredAnswers(int charactersCount);
     void setAnswerTextsVisible(bool visible);
+    void showDistraction(int durationMs);
 
     // --- Sterowanie nakładką podsumowania po rundzie ---
     void showResults(const QString &result, int pointsGained, int totalPoints);
@@ -74,6 +76,8 @@ private:
     void updateAnswerTexts();
     void updatePlayFeedback();
     bool answerTextsVisible = true;
+    QLabel *distractionOverlay = nullptr;
+    QTimer distractionTimer;
 
     void handleAnswer(int answerIndex);
     void setupResultsOverlay();

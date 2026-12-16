@@ -48,6 +48,27 @@ Game::Game(QWidget *parent)
             });
 
     setupResultsOverlay();
+
+    distractionOverlay = new QLabel(this);
+    distractionOverlay->setAlignment(Qt::AlignCenter);
+    distractionOverlay->setWordWrap(true);
+
+    distractionOverlay->setStyleSheet(
+        "background-color: rgba(23, 25, 35, 245);"
+        "color: #E5AE59;"
+        "border: 2px solid #52617D;"
+        "border-radius: 18px;"
+        "font-size: 26px;"
+        "font-weight: bold;"
+        "padding: 25px;"
+        );
+
+    distractionOverlay->hide();
+
+    distractionTimer.setSingleShot(true);
+
+    connect(&distractionTimer, &QTimer::timeout,
+            distractionOverlay, &QLabel::hide);
 }
 
 Game::~Game()
@@ -232,6 +253,21 @@ void Game::setFeedback(const QString &message)
     ui->feedbackLabel->setText(message);
 }
 
+void Game::showDistraction(int durationMs)
+{
+    distractionOverlay->setText(
+        "ZAKŁÓCENIE KONCENTRACJI!\n\n"
+        "Przeciwnik użył zagrywki!\n\n"
+        "Przygotuj się do odpowiedzi..."
+        );
+
+    distractionOverlay->setGeometry(rect());
+    distractionOverlay->raise();
+    distractionOverlay->show();
+
+    distractionTimer.start(durationMs);
+}
+
 void Game::setTimeRemaining(int sec)
 {
     ui->timerLabel->setText(QString("Pozostały czas: %1 s").arg(sec));
@@ -255,8 +291,8 @@ void Game::setupResultsOverlay()
     centerLayout->addStretch();
 
     QFrame *panel = new QFrame();
-    panel->setMinimumWidth(200);
-    panel->setMaximumWidth(520);
+    panel->setMinimumWidth(280);
+    panel->setMaximumWidth(600);
     panel->setStyleSheet(
         "QFrame {"
         "background-color: #252A3A;"
@@ -270,10 +306,11 @@ void Game::setupResultsOverlay()
     panelLayout->setSpacing(15);
 
     resultTitleLabel = new QLabel("Dobra odpowiedź!");
+    resultTitleLabel->setWordWrap(true);
     resultTitleLabel->setAlignment(Qt::AlignCenter);
     resultTitleLabel->setStyleSheet(
         "color: #62D99B;"
-        "font-size: 30px;"
+        "font-size: 22px;"
         "font-weight: bold;"
         "border: none;"
         "background: transparent;"
@@ -320,6 +357,11 @@ void Game::resizeEvent(QResizeEvent *event)
     if (resultsOverlay != nullptr)
     {
         resultsOverlay->setGeometry(rect());
+    }
+
+    if (distractionOverlay != nullptr)
+    {
+        distractionOverlay->setGeometry(rect());
     }
 }
 

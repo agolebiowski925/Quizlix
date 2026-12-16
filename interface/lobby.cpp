@@ -61,6 +61,19 @@ void Lobby::setPlayers(const QList<Player>& players)
 void Lobby::setHost(bool host)
 {
     ui->startGameButton->setEnabled(host);
+
+    if (host) {
+        ui->startGameButton->setStyleSheet("");
+    }
+    else {
+        ui->startGameButton->setStyleSheet(
+            "background-color: #414552;"
+            "color: #888E9E;"
+            "border: 1px solid #505463;"
+            "border-radius: 8px;"
+            );
+    }
+
     ui->phoneJoinFrame->setVisible(host);
 }
 

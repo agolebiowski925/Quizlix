@@ -874,3 +874,69 @@ body.target-mode #phaseLabel {
         min-height: 72px;
     }
 }
+
+/* Ekran wyników pytania */
+
+.result-screen {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+}
+
+.result-screen h2 {
+    margin: 0;
+    font-size: clamp(22px, 4vh, 32px);
+    font-weight: 900;
+}
+
+.result-correct {
+    color: #55c58b;
+}
+
+.result-incorrect {
+    color: var(--danger);
+}
+
+.result-points {
+    width: 100%;
+    padding: 15px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.result-points p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.result-points strong {
+    display: block;
+    margin-top: 5px;
+    color: var(--text);
+    font-size: 28px;
+}
+
+.result-gained {
+    color: #55c58b !important;
+}
+
+.result-answer {
+    width: 100%;
+    padding: 12px;
+    background: var(--card);
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.result-waiting {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
