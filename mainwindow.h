@@ -119,6 +119,7 @@ private:
     QTimer trickTimer;
     QTimer trickDisplayTimer;
     QTimer resultsTimer;
+    QTimer roundResultsSwitchTimer;
     QElapsedTimer answerElapsed;
     QList<Trick> offeredTricks;
     QString pendingTrickId;

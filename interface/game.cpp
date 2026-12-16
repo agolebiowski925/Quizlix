@@ -232,6 +232,44 @@ void Game::setAnswerTextsVisible(bool visible)
     updateAnswerTexts();
 }
 
+void Game::revealCorrectAnswer(int answerIndex)
+{
+    setAnswerTextsVisible(true);
+
+    QPushButton* buttons[] = {
+        ui->answerAButton,
+        ui->answerBButton,
+        ui->answerCButton,
+        ui->answerDButton
+    };
+
+    for (int i = 0; i < 4; ++i) {
+        buttons[i]->setEnabled(false);
+
+        if (i == answerIndex) {
+            buttons[i]->setStyleSheet(
+                "background-color: #3478F6;"
+                "color: white;"
+                "border: 3px solid #62D99B;"
+                "border-radius: 12px;"
+                "font-size: 18px;"
+                "font-weight: bold;"
+                "padding: 15px;"
+                );
+        } else {
+            buttons[i]->setStyleSheet(
+                "background-color: #252A3A;"
+                "color: #AAB2C5;"
+                "border: 1px solid #505463;"
+                "border-radius: 12px;"
+                "font-size: 18px;"
+                "font-weight: bold;"
+                "padding: 15px;"
+                );
+        }
+    }
+}
+
 void Game::clearQuestion()
 {
     hideResults();

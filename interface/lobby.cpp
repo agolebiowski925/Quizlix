@@ -63,7 +63,15 @@ void Lobby::setHost(bool host)
     ui->startGameButton->setEnabled(host);
 
     if (host) {
-        ui->startGameButton->setStyleSheet("");
+        ui->startGameButton->setStyleSheet(
+            "background-color: #3478F6;"
+            "color: white;"
+            "border: none;"
+            "border-radius: 12px;"
+            "font-size: 17px;"
+            "font-weight: bold;"
+            "padding: 12px;"
+            );
     }
     else {
         ui->startGameButton->setStyleSheet(

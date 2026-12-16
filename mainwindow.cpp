@@ -662,7 +662,19 @@ MainWindow::MainWindow(QWidget *parent)
     resultsTimer.setSingleShot(true);
 
     connect(&resultsTimer, &QTimer::timeout, this, [this]() {
+        roundResultsWindow.hide();
         startCategoryVote();
+    });
+
+    roundResultsSwitchTimer.setSingleShot(true);
+    connect(&roundResultsSwitchTimer, &QTimer::timeout, this, [this]() {
+        if (!isHost || !isInRoom) {
+            return;
+        }
+
+        gameWindow.hide();
+        roundResultsWindow.setTimeRemaining(5, 5);
+        roundResultsWindow.showFullScreen();
     });
 
     // Powrót z rankingu
@@ -891,6 +903,9 @@ void MainWindow::startCategoryVote()
         return;
     }
 
+    roundResultsSwitchTimer.stop();
+    roundResultsWindow.hide();
+
     if (gameManager.roundNumber() >= questionCount ||
         !gameManager.startCategoryVoting(categories)) {
         gameManager.endGame();
@@ -1109,6 +1124,9 @@ void MainWindow::finishCurrentQuestion()
 
     const Question question = gameManager.currentQuestion();
 
+    gameWindow.revealCorrectAnswer(question.correctAnswer);
+    roundResultsSwitchTimer.start(5000);
+
     gameWindow.setFeedback(
         "Poprawna odpowiedź: " + QString(QChar('A' + question.correctAnswer))
         );
@@ -1130,6 +1148,35 @@ void MainWindow::finishCurrentQuestion()
     for (Player& player : players) {
         player.points = newPoints.value(player.id, player.points);
     }
+
+    QList<RoundResultRow> roundRows;
+    QHash<int, int> positions;
+
+    for (int i = 0; i < ranking.size(); ++i) {
+        positions.insert(ranking.at(i).id, i + 1);
+    }
+
+    for (const Player& player : ranking) {
+        const Answer answer = gameManager.playerAnswerInRound(player.id);
+        RoundResultRow row;
+        row.playerId = player.id;
+        row.playerName = player.name;
+        row.answered = answer.answerId >= 0;
+        row.correct = row.answered && answer.answerId == question.correctAnswer;
+        row.answer = row.answered
+                         ? question.answers.value(answer.answerId)
+                         : QString();
+        row.responseTimeMs = answer.responseTimeMs;
+        row.roundPoints = newPoints.value(player.id) - oldPoints.value(player.id);
+        row.totalPoints = newPoints.value(player.id);
+        row.position = positions.value(player.id);
+        roundRows.append(row);
+    }
+
+    roundResultsWindow.resetResults();
+    roundResultsWindow.setRoundInfo(gameManager.roundNumber(), questionCount);
+    roundResultsWindow.setCorrectAnswer(question.answers.value(question.correctAnswer));
+    roundResultsWindow.setResults(roundRows);
 
     sendPlayersToClients();
 
@@ -1169,7 +1216,7 @@ void MainWindow::finishCurrentQuestion()
 
     sendToClients(rankingMessage);
 
-    resultsTimer.start(5000);
+    resultsTimer.start(10000);
 }
 
 // Wysyłanie pytania i efektów zagrywek

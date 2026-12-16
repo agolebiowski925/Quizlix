@@ -42,6 +42,7 @@ public:
     void applyMultipleClicks(int clicksRequired);
     void applyCoveredAnswers(int charactersCount);
     void setAnswerTextsVisible(bool visible);
+    void revealCorrectAnswer(int answerIndex);
     void showDistraction(int durationMs);
 
     // --- Sterowanie nakładką podsumowania po rundzie ---

@@ -505,13 +505,6 @@
 
         screen.append(totalPoints);
 
-        const correctAnswer = document.createElement('p');
-        correctAnswer.textContent =
-            'Poprawna odpowiedź: ' +
-            String.fromCharCode(65 + Number(message.correctAnswer));
-
-        screen.append(correctAnswer);
-
         const waiting = document.createElement('p');
         waiting.textContent = 'Kolejna kategoria za chwilę...';
 
