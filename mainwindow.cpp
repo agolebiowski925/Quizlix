@@ -302,23 +302,30 @@ MainWindow::MainWindow(QWidget *parent)
             gameWindow.lockAnswers();
 
             const int correct = object.value("correctAnswer").toInt(-1);
+            const bool isCorrect = object.value("lastAnswerCorrect").toBool();
 
-            const QString result = hasSubmittedAnswer
-                                       ? (object.value("lastAnswerCorrect").toBool() ? "Dobra odpowiedź!" : "Niepoprawna odpowiedź")
-                                       : "Koniec czasu!";
+            QString result;
 
-            if (object.value("lastAnswerCorrect").toBool()) {
-                gameWindow.showResults(
-                    result,
-                    object.value("pointsGained").toInt(),
-                    object.value("totalPoints").toInt()
-                    );
-            } else {
-                gameWindow.hideResults();
+            if (!hasSubmittedAnswer) {
+                result = "Koniec czasu!";
+            }
+            else if (isCorrect) {
+                result = "Poprawna odpowiedź!";
+            }
+            else {
+                result = "Niepoprawna odpowiedź!";
             }
 
+            gameWindow.showResults(
+                result,
+                object.value("pointsGained").toInt(),
+                object.value("totalPoints").toInt()
+                );
+
             if (correct >= 0) {
-                gameWindow.setFeedback("Poprawna odpowiedź: " + QString(QChar('A' + correct)));
+                gameWindow.setFeedback(
+                    "Poprawna odpowiedź: " + QString(QChar('A' + correct))
+                    );
             }
         }
         // Aktualizacja rankingu
@@ -1127,7 +1134,7 @@ void MainWindow::finishCurrentQuestion()
 
         personal["pointsGained"] = gained;
         personal["totalPoints"] = newPoints.value(player.id);
-        personal["lastAnswerCorrect"] = gained > 0;
+        personal["lastAnswerCorrect"] = answeredCorrectly.value(player.id, false);
 
         server.sendToPlayer(player.id, NetworkMessage::serialize(personal));
     }

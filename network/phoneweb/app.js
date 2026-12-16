@@ -528,13 +528,24 @@
             return;
         }
 
-        if (
-            type === 'answer_result' ||
-            type === 'round_result' ||
-            type === 'question_end'
-        ) {
+        if (type === 'question_end') {
             answerLocked = true;
-            renderIdle();
+
+            const correct = message.lastAnswerCorrect;
+            const correctAnswer = String.fromCharCode(
+                65 + Number(message.correctAnswer)
+            );
+
+            if (correct === true) {
+                feedback.textContent =
+                    'Poprawna odpowiedź! +' +
+                    (message.pointsGained || 0) + ' pkt';
+            } else {
+                feedback.textContent =
+                    'Niepoprawna odpowiedź! Poprawna odpowiedź: ' +
+                    correctAnswer;
+            }
+
             return;
         }
 
