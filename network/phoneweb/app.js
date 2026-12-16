@@ -467,6 +467,54 @@
         content.append(list);
     }
 
+    function renderQuestionResult(message) {
+        answerLocked = true;
+
+        setScreenMode('question-mode');
+        setPhase('Wyniki odpowiedzi');
+
+        content.replaceChildren();
+
+        const screen = document.createElement('div');
+        screen.className = 'result-screen';
+
+        const title = document.createElement('h2');
+
+        const correct = message.lastAnswerCorrect === true;
+
+        title.textContent = correct
+            ? 'Poprawna odpowiedź!'
+            : 'Niepoprawna odpowiedź!';
+
+        title.className = correct
+            ? 'result-correct'
+            : 'result-incorrect';
+
+        screen.append(title);
+
+        if (correct) {
+            const points = document.createElement('p');
+            points.textContent =
+                '+' + (message.pointsGained || 0) + ' pkt';
+
+            screen.append(points);
+        }
+
+        const correctAnswer = document.createElement('p');
+
+        correctAnswer.textContent =
+            'Poprawna odpowiedź: ' +
+            String.fromCharCode(65 + Number(message.correctAnswer));
+
+        screen.append(correctAnswer);
+
+        const waiting = document.createElement('p');
+        waiting.textContent = 'Kolejna kategoria za chwilę...';
+
+        screen.append(waiting);
+        content.append(screen);
+    }
+
     // Obsługa komunikatów serwera
 
     function processMessage(message) {
@@ -529,23 +577,7 @@
         }
 
         if (type === 'question_end') {
-            answerLocked = true;
-
-            const correct = message.lastAnswerCorrect;
-            const correctAnswer = String.fromCharCode(
-                65 + Number(message.correctAnswer)
-            );
-
-            if (correct === true) {
-                feedback.textContent =
-                    'Poprawna odpowiedź! +' +
-                    (message.pointsGained || 0) + ' pkt';
-            } else {
-                feedback.textContent =
-                    'Niepoprawna odpowiedź! Poprawna odpowiedź: ' +
-                    correctAnswer;
-            }
-
+            renderQuestionResult(message);
             return;
         }
 
@@ -554,7 +586,7 @@
             type === 'game_finished' ||
             type === 'game_over'
         ) {
-            renderIdle();
+            // renderIdle();
             return;
         }
 

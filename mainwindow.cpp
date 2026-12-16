@@ -658,6 +658,13 @@ MainWindow::MainWindow(QWidget *parent)
         sendToClients(timer);
     });
 
+    // Czas wyświetlania wyników pytania
+    resultsTimer.setSingleShot(true);
+
+    connect(&resultsTimer, &QTimer::timeout, this, [this]() {
+        startCategoryVote();
+    });
+
     // Powrót z rankingu
     connect(&rankingWindow, &Ranking::backRequested, this, [this]() {
         rankingWindow.hide();
@@ -694,6 +701,7 @@ MainWindow::~MainWindow()
     voteDisplayTimer.stop();
     trickTimer.stop();
     trickDisplayTimer.stop();
+    resultsTimer.stop();
 
     discovery.stop();
     server.stopServer();
@@ -804,6 +812,7 @@ void MainWindow::leaveRoom()
     voteDisplayTimer.stop();
     trickTimer.stop();
     trickDisplayTimer.stop();
+    resultsTimer.stop();
 
     if (isHost) {
         server.setAcceptingConnections(true);
@@ -1159,12 +1168,7 @@ void MainWindow::finishCurrentQuestion()
 
     sendToClients(rankingMessage);
 
-    if (gameManager.roundNumber() >= questionCount) {
-        gameManager.endGame();
-        updateRanking(true);
-    } else {
-        startCategoryVote();
-    }
+    resultsTimer.start(5000);
 }
 
 // Wysyłanie pytania i efektów zagrywek

@@ -118,6 +118,7 @@ private:
     QTimer voteDisplayTimer;
     QTimer trickTimer;
     QTimer trickDisplayTimer;
+    QTimer resultsTimer;
     QElapsedTimer answerElapsed;
     QList<Trick> offeredTricks;
     QString pendingTrickId;
