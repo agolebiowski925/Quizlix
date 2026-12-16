@@ -278,6 +278,8 @@ MainWindow::MainWindow(QWidget *parent)
             rankingWindow.hide();
 
             gameWindow.showFullScreen();
+            gameWindow.showDistraction(3000);
+
         }
         // Aktualizacja czasu
         else if (type == "timer") {

@@ -416,6 +416,25 @@ void Game::showResults(const QString &result, int pointsGained, int totalPoints)
     pointsGainedLabel->setText(QString("+ %1 pkt").arg(pointsGained));
     totalPointsLabel->setText(QString("Twoje punkty: %1").arg(totalPoints));
 
+    if (result.contains("Niepoprawna", Qt::CaseInsensitive)) {
+        resultTitleLabel->setStyleSheet(
+            "color: #FF4D4D;"
+            "font-size: 22px;"
+            "font-weight: bold;"
+            "border: none;"
+            "background: transparent;"
+            );
+    }
+    else {
+        resultTitleLabel->setStyleSheet(
+            "color: #62D99B;"
+            "font-size: 22px;"
+            "font-weight: bold;"
+            "border: none;"
+            "background: transparent;"
+            );
+    }
+
     resultsOverlay->setGeometry(rect());
     resultsOverlay->raise();
     resultsOverlay->show();

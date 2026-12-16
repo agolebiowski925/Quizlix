@@ -975,3 +975,60 @@ body.target-mode #phaseLabel {
 }
 
 .result-timeout { color: #f0bd62; }
+
+/* Kolory kategorii – identyczne jak na ekranie hosta */
+
+.category-screen .category-option {
+    color: #FFFFFF;
+    border: none;
+    border-radius: 7px;
+    box-shadow: none;
+}
+
+.category-screen .category-option:nth-child(1),
+.category-screen .category-option:nth-child(1):hover,
+.category-screen .category-option:nth-child(1).selected {
+    background: #6C4AFE;
+}
+
+.category-screen .category-option:nth-child(2),
+.category-screen .category-option:nth-child(2):hover,
+.category-screen .category-option:nth-child(2).selected {
+    background: #109D8B;
+}
+
+.category-screen .category-option:nth-child(3),
+.category-screen .category-option:nth-child(3):hover,
+.category-screen .category-option:nth-child(3).selected {
+    background: #D87706;
+}
+
+.category-screen .category-option:nth-child(4),
+.category-screen .category-option:nth-child(4):hover,
+.category-screen .category-option:nth-child(4).selected {
+    background: #DA5368;
+}
+
+/* Usunięcie dekoracyjnych pasków z lewej strony */
+.category-screen .category-option::before {
+    display: none;
+}
+
+
+/* Przyciski odpowiedzi – niebieskie jak na przykładzie */
+
+.answer-list .option {
+    background: #3478F6;
+    color: #FFFFFF;
+    border: none;
+    font-weight: 700;
+}
+
+.answer-list .option:hover {
+    background: #2868DF;
+}
+
+.answer-list .option.selected {
+    background: #2868DF;
+    color: #FFFFFF;
+}
