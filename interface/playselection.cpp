@@ -1,11 +1,15 @@
 #include "playselection.h"
 #include "ui_playselection.h"
 
+
+#include "responsiveui.h"
 PlaySelection::PlaySelection(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::PlaySelection)
 {
     ui->setupUi(this);
+    ResponsiveUi::install(this);
+    ui->descriptionLabel->hide();
 
     connect(ui->play1Button, &QPushButton::clicked, this, [this]() {
         handleSelection(0);
@@ -22,7 +26,6 @@ PlaySelection::PlaySelection(QWidget *parent)
     connect(ui->confirmButton, &QPushButton::clicked, this, &PlaySelection::handleConfirm);
 
     resetSelection();
-
 }
 
 PlaySelection::~PlaySelection()
@@ -37,17 +40,7 @@ void PlaySelection::handleSelection(int playId) {
 
     selectedPlay = playId;
 
-    switch(playId) {
-    case 0:
-        ui->descriptionLabel->setText("Ukrywa część liter w odpowiedziach przeciwnika");
-        break;
-    case 1:
-        ui->descriptionLabel->setText("Wymaga kilkukrotnego kliknięcia przycisku");
-        break;
-    case 2:
-        ui->descriptionLabel->setText("Zasłania fragment odpowiedzi przeciwnika");
-        break;
-    }
+    ui->descriptionLabel->setText(optionDescriptions.value(playId, "Wybrana zagrywka"));
 
     ui->confirmButton->setEnabled(true);
 }
@@ -93,6 +86,17 @@ void PlaySelection::resetSelection() {
     ui->descriptionLabel->setText("Wybierz zagrywkę aby zobaczyć jej opis");
 
     ui->timerLabel->setText("10s");
+}
+
+void PlaySelection::setOptions(const QStringList& names, const QStringList& descriptions) {
+    QPushButton* buttons[] = { ui->play1Button, ui->play2Button, ui->play3Button };
+    optionDescriptions = descriptions;
+    for (int i = 0; i < 3; ++i) {
+        const bool available = i < names.size();
+        buttons[i]->setVisible(available);
+        buttons[i]->setEnabled(available);
+        if (available) buttons[i]->setText(names.at(i));
+    }
 }
 
 void PlaySelection::setTimeRemaining(int sec) {

@@ -125,6 +125,7 @@ public:
     int totalQuestions() const;
     int answerTimeSeconds() const;
     bool hasMoreRounds() const;
+    bool hasMoreRounds(const QString& category) const;
     bool allPlayersAnswered() const;
     int playerCount() const;
 

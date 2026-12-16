@@ -2,6 +2,7 @@
 #define PLAYSELECTION_H
 
 #include <QWidget>
+#include <QStringList>
 
 namespace Ui {
 class PlaySelection;
@@ -16,6 +17,7 @@ public:
     ~PlaySelection();
 
     void resetSelection();
+    void setOptions(const QStringList& names, const QStringList& descriptions);
     void setTimeRemaining(int sec);
     void lockSelection();
 
@@ -28,6 +30,7 @@ private:
     void handleSelection(int playId);
     void handleConfirm();
     int selectedPlay = -1;
+    QStringList optionDescriptions;
     bool selectionLocked = false;
 };
 

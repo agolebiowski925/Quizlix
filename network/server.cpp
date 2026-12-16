@@ -24,12 +24,15 @@ bool isHttpPrefix(const QByteArray& data)
 {
     static const QList<QByteArray> methods = {
         QByteArrayLiteral("GET "), QByteArrayLiteral("POST ")
-    };
-    for (const QByteArray& method : methods) {
-        if (data.startsWith(method) || method.startsWith(data))
-            return true;
+};
+
+for (const QByteArray& method : methods) {
+    if (data.startsWith(method) || method.startsWith(data)) {
+        return true;
     }
-    return false;
+}
+
+return false;
 }
 
 QString normalizedNickname(const QString& input)
@@ -40,22 +43,26 @@ QString normalizedNickname(const QString& input)
 
 Server::Server(QObject *parent)
     : QObject(parent),
-      tcpServer(new QTcpServer(this))
+    tcpServer(new QTcpServer(this))
 {
     connect(tcpServer, &QTcpServer::newConnection,
             this, &Server::handleNewConnection);
 
     phoneCleanupTimer = new QTimer(this);
     phoneCleanupTimer->setInterval(10000);
+
     connect(phoneCleanupTimer, &QTimer::timeout, this, [this]() {
         constexpr qint64 InactiveTimeoutMs = 180000;
         const qint64 now = QDateTime::currentMSecsSinceEpoch();
         const QList<int> activePlayers = phonePlayers.values();
+
         for (int playerId : activePlayers) {
-            if (now - phoneLastActivityMs.value(playerId, now) > InactiveTimeoutMs)
+            if (now - phoneLastActivityMs.value(playerId, now) > InactiveTimeoutMs) {
                 removePhonePeer(playerId);
+            }
         }
     });
+
     phoneCleanupTimer->start();
 }
 
@@ -66,16 +73,21 @@ Server::~Server()
 
 bool Server::startServer(quint16 port)
 {
-    if (tcpServer->isListening())
+    if (tcpServer->isListening()) {
         return tcpServer->serverPort() == port;
+    }
 
     acceptingConnections = true;
-    if (phoneCleanupTimer && !phoneCleanupTimer->isActive())
+
+    if (phoneCleanupTimer && !phoneCleanupTimer->isActive()) {
         phoneCleanupTimer->start();
+    }
+
     if (!tcpServer->listen(QHostAddress::AnyIPv4, port)) {
         emit connectionError(tcpServer->errorString());
         return false;
     }
+
     return true;
 }
 
@@ -86,15 +98,21 @@ void Server::setAcceptingConnections(bool accepting)
 
 void Server::stopServer()
 {
-    if (phoneCleanupTimer)
+    if (phoneCleanupTimer) {
         phoneCleanupTimer->stop();
-    if (tcpServer->isListening())
+    }
+
+    if (tcpServer->isListening()) {
         tcpServer->close();
+    }
 
     const QList<QTcpSocket*> sockets = buffers.keys();
+
     for (QTcpSocket* socket : sockets) {
-        if (!socket)
+        if (!socket) {
             continue;
+        }
+
         socketToPlayer.remove(socket);
         buffers.remove(socket);
         classifiedSockets.remove(socket);
@@ -111,8 +129,10 @@ void Server::stopServer()
     httpSockets.clear();
 
     const QList<int> activePhonePlayers = phonePlayers.values();
-    for (int playerId : activePhonePlayers)
+
+    for (int playerId : activePhonePlayers) {
         removePhonePeer(playerId);
+    }
 
     players.clear();
     joinedPlayers.clear();
@@ -136,11 +156,14 @@ QString Server::localIPv4Address() const
         int score = 0;
         QString address;
     };
+
     QList<Candidate> candidates;
 
     const auto interfaces = QNetworkInterface::allInterfaces();
+
     for (const QNetworkInterface& interface : interfaces) {
         const QNetworkInterface::InterfaceFlags flags = interface.flags();
+
         if (!(flags & QNetworkInterface::IsUp) ||
             !(flags & QNetworkInterface::IsRunning) ||
             (flags & QNetworkInterface::IsLoopBack)) {
@@ -149,6 +172,7 @@ QString Server::localIPv4Address() const
 
         const QString name = interface.humanReadableName().toLower() + QLatin1Char(' ') +
                              interface.name().toLower();
+
         const QStringList virtualTokens = {
             QStringLiteral("virtual"), QStringLiteral("vmware"), QStringLiteral("virtualbox"),
             QStringLiteral("vbox"), QStringLiteral("docker"), QStringLiteral("bridge"),
@@ -156,17 +180,22 @@ QString Server::localIPv4Address() const
             QStringLiteral("wsl"), QStringLiteral("tailscale"), QStringLiteral("zerotier"),
             QStringLiteral("vethernet"), QStringLiteral("host-only"), QStringLiteral("wireguard")
         };
+
         bool virtualInterface = false;
+
         for (const QString& token : virtualTokens) {
             if (name.contains(token)) {
                 virtualInterface = true;
                 break;
             }
         }
-        if (virtualInterface)
+
+        if (virtualInterface) {
             continue;
+        }
 
         int interfaceScore = 2;
+
         if (name.contains(QStringLiteral("wifi")) ||
             name.contains(QStringLiteral("wi-fi")) ||
             name.contains(QStringLiteral("wlan")) ||
@@ -179,39 +208,53 @@ QString Server::localIPv4Address() const
 
         for (const QNetworkAddressEntry& entry : interface.addressEntries()) {
             const QHostAddress address = entry.ip();
+
             if (address.protocol() != QAbstractSocket::IPv4Protocol ||
                 address.isLoopback() || address.isNull()) {
                 continue;
             }
+
             const quint32 ipv4 = address.toIPv4Address();
+
             const bool privateAddress =
                 (ipv4 >> 24) == 10 ||
                 (ipv4 >> 20) == 0xAC1 ||
                 (ipv4 >> 16) == 0xC0A8;
+
             const QString text = address.toString();
-            if (text.startsWith(QStringLiteral("169.254.")))
+
+            if (text.startsWith(QStringLiteral("169.254."))) {
                 continue;
+            }
+
             candidates.append({interfaceScore + (privateAddress ? 0 : 10), text});
         }
     }
 
-    if (candidates.isEmpty())
+    if (candidates.isEmpty()) {
         return {};
+    }
 
     std::stable_sort(candidates.begin(), candidates.end(),
                      [](const Candidate& a, const Candidate& b) {
                          return a.score < b.score;
                      });
+
     return candidates.first().address;
 }
 
 QString Server::phoneJoinUrl() const
 {
-    if (!tcpServer->isListening())
+    if (!tcpServer->isListening()) {
         return {};
+    }
+
     const QString address = localIPv4Address();
-    if (address.isEmpty())
+
+    if (address.isEmpty()) {
         return {};
+    }
+
     return QStringLiteral("http://%1:%2/").arg(address).arg(tcpServer->serverPort());
 }
 
@@ -231,8 +274,10 @@ void Server::handleNewConnection()
 {
     while (tcpServer->hasPendingConnections()) {
         QTcpSocket* socket = tcpServer->nextPendingConnection();
-        if (!socket)
+
+        if (!socket) {
             continue;
+        }
 
         if (buffers.size() >= 64) {
             socket->disconnectFromHost();
@@ -240,35 +285,48 @@ void Server::handleNewConnection()
             continue;
         }
 
-        socket->setReadBufferSize(static_cast<qint64>(MaxTcpBufferSize + PhoneGateway::MaxHeaderSize + 4));
+        socket->setReadBufferSize(static_cast<qint64>(
+            MaxTcpBufferSize + PhoneGateway::MaxHeaderSize + 4));
+
         socket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
         buffers.insert(socket, QByteArray());
 
         connect(socket, &QTcpSocket::readyRead, this,
-                [this, socket]() { handleReadyRead(socket); });
-        connect(socket, &QTcpSocket::disconnected, this,
-                [this, socket]() { handleDisconnect(socket); });
-        connect(socket, &QTcpSocket::errorOccurred, this,
-                [this, socket](QAbstractSocket::SocketError) {
-                    if (socket && socket->state() != QAbstractSocket::ConnectedState)
-                        emit connectionError(socket->errorString());
+                [this, socket]() {
+                    handleReadyRead(socket);
                 });
 
-        // Dane mogły nadejść razem z pakietem akceptacji połączenia.
-        if (socket->bytesAvailable() > 0)
+        connect(socket, &QTcpSocket::disconnected, this,
+                [this, socket]() {
+                    handleDisconnect(socket);
+                });
+
+        connect(socket, &QTcpSocket::errorOccurred, this,
+                [this, socket](QAbstractSocket::SocketError) {
+                    if (socket && socket->state() != QAbstractSocket::ConnectedState) {
+                        emit connectionError(socket->errorString());
+                    }
+                });
+
+        // dane mogły przyjść razem z połączeniem
+        if (socket->bytesAvailable() > 0) {
             handleReadyRead(socket);
+        }
     }
 }
 
 int Server::registerTcpPeer(QTcpSocket *socket)
 {
-    if (socketToPlayer.contains(socket))
+    if (socketToPlayer.contains(socket)) {
         return socketToPlayer.value(socket);
+    }
 
-    if (players.size() >= 64)
+    if (players.size() >= 64) {
         return -1;
+    }
 
     const int playerId = nextPlayerId++;
+
     Player player;
     player.id = playerId;
     player.name = QStringLiteral("Gracz");
@@ -278,74 +336,90 @@ int Server::registerTcpPeer(QTcpSocket *socket)
     playerToSocket.insert(playerId, socket);
     players.insert(playerId, player);
     receivedMessageIds.insert(playerId, QSet<QString>());
+
     return playerId;
 }
 
 bool Server::classifyAsHttp(QTcpSocket *socket)
 {
-    if (classifiedSockets.contains(socket))
+    if (classifiedSockets.contains(socket)) {
         return true;
+    }
 
     const QByteArray data = buffers.value(socket);
-    if (data.isEmpty())
+
+    if (data.isEmpty()) {
         return false;
+    }
 
     if (isHttpPrefix(data)) {
-        // Jeśli mamy jedynie niepełny token metody, czekamy na kolejne bajty.
         if (data == "G" || data == "GE" || data == "GET" ||
             data == "P" || data == "PO" || data == "POS" || data == "POST") {
             return false;
         }
+
         classifiedSockets.insert(socket);
         httpSockets.insert(socket);
         return true;
     }
 
     classifiedSockets.insert(socket);
+
     if (!acceptingConnections) {
         rejectTcpPeer(socket, QStringLiteral("ROOM_LOCKED"),
                       QStringLiteral("Pokój nie przyjmuje nowych połączeń."));
         return true;
     }
+
     if (registerTcpPeer(socket) < 0) {
         rejectTcpPeer(socket, QStringLiteral("ROOM_FULL"),
                       QStringLiteral("Pokój osiągnął limit graczy."));
     }
+
     return true;
 }
 
 void Server::handleReadyRead(QTcpSocket *socket)
 {
-    if (!socket || !buffers.contains(socket))
+    if (!socket || !buffers.contains(socket)) {
         return;
+    }
 
     buffers[socket].append(socket->readAll());
 
     if (!classifiedSockets.contains(socket)) {
         if (!classifyAsHttp(socket)) {
             if (buffers.value(socket).size() > PhoneGateway::MaxHeaderSize) {
-                sendHttpResponse(socket, 400, "text/plain; charset=utf-8", "Nieprawidłowe żądanie.");
+                sendHttpResponse(socket, 400, "text/plain; charset=utf-8",
+                                 "Nieprawidłowe żądanie.");
             }
+
             return;
         }
     }
 
-    if (httpSockets.contains(socket))
+    if (httpSockets.contains(socket)) {
         processHttpRequest(socket);
-    else
+    } else {
         processTcpBuffer(socket);
+    }
 }
 
 void Server::processTcpBuffer(QTcpSocket *socket)
 {
-    if (!socketToPlayer.contains(socket))
+    if (!socketToPlayer.contains(socket)) {
         return;
+    }
 
     QByteArray& buffer = buffers[socket];
+
     while (true) {
         const qsizetype newline = buffer.indexOf('\n');
-        if (newline < 0)
+
+        if (newline < 0) {
             break;
+        }
+
         if (newline > MaxTcpBufferSize) {
             rejectTcpPeer(socket, QStringLiteral("MESSAGE_TOO_LARGE"),
                           QStringLiteral("Wiadomość przekracza limit 64 KB."));
@@ -354,11 +428,14 @@ void Server::processTcpBuffer(QTcpSocket *socket)
 
         const QByteArray frame = buffer.left(newline).trimmed();
         buffer.remove(0, newline + 1);
-        if (frame.isEmpty())
+
+        if (frame.isEmpty()) {
             continue;
+        }
 
         const int playerId = socketToPlayer.value(socket, -1);
         const bool joined = joinedPlayers.contains(playerId);
+
         QJsonObject object = NetworkMessage::deserialize(frame);
         QString validationError;
 
@@ -368,7 +445,7 @@ void Server::processTcpBuffer(QTcpSocket *socket)
             return;
         }
 
-        // Pola identyfikujące i punktujące pochodzą od hosta, nie od klienta.
+        // te pola są ustawiane przez hosta
         object.remove(QStringLiteral("playerId"));
         object.remove(QStringLiteral("roomId"));
         object.remove(QStringLiteral("points"));
@@ -384,22 +461,41 @@ void Server::processTcpBuffer(QTcpSocket *socket)
         }
 
         const QString messageId = object.value(QStringLiteral("messageId")).toString();
+
         if (!messageId.isEmpty()) {
             QSet<QString>& seen = receivedMessageIds[playerId];
-            if (seen.contains(messageId))
+
+            if (seen.contains(messageId)) {
                 continue;
+            }
+
             seen.insert(messageId);
-            if (seen.size() > 256)
+
+            if (seen.size() > 256) {
                 seen.remove(*seen.constBegin());
+            }
         }
 
         const QString type = object.value(QStringLiteral("type")).toString();
+
         if (type == QStringLiteral("join")) {
-            const QString nickname = normalizedNickname(object.value(QStringLiteral("playerName")).toString());
+            const QString nickname = normalizedNickname(
+                object.value(QStringLiteral("playerName")).toString());
+
             if (nickname.isEmpty()) {
                 rejectTcpPeer(socket, QStringLiteral("INVALID_NICK"),
                               QStringLiteral("Nick nie może być pusty."));
                 return;
+            }
+
+            for (auto it = players.cbegin(); it != players.cend(); ++it) {
+                if (it.key() != playerId &&
+                    !it.value().name.isEmpty() &&
+                    it.value().name.trimmed().compare(nickname, Qt::CaseInsensitive) == 0) {
+                    rejectTcpPeer(socket, QStringLiteral("DUPLICATE_NICK"),
+                                  QStringLiteral("Ten nick jest już zajęty. Wybierz inną nazwę."));
+                    return;
+                }
             }
 
             players[playerId].name = nickname;
@@ -424,15 +520,19 @@ void Server::processTcpBuffer(QTcpSocket *socket)
 
 void Server::processHttpRequest(QTcpSocket *socket)
 {
-    if (!socket || !buffers.contains(socket))
+    if (!socket || !buffers.contains(socket)) {
         return;
+    }
 
     PhoneGateway::HttpRequest request;
     QString error;
-    const PhoneGateway::ParseResult result = PhoneGateway::takeRequest(buffers[socket], request, error);
 
-    if (result == PhoneGateway::ParseResult::Incomplete)
+    const PhoneGateway::ParseResult result =
+        PhoneGateway::takeRequest(buffers[socket], request, error);
+
+    if (result == PhoneGateway::ParseResult::Incomplete) {
         return;
+    }
 
     if (result == PhoneGateway::ParseResult::Invalid) {
         sendHttpResponse(socket, 400, "text/plain; charset=utf-8", error.toUtf8());
@@ -452,12 +552,14 @@ void Server::handleHttpRequest(QTcpSocket *socket, const PhoneGateway::HttpReque
          path == QStringLiteral("/app.js") || path == QStringLiteral("/style.css"))) {
         QByteArray contentType;
         const QByteArray resource = PhoneGateway::staticResource(path, &contentType);
+
         if (resource.isEmpty()) {
             sendHttpResponse(socket, 500, "text/plain; charset=utf-8",
                              "Nie udało się załadować lokalnego interfejsu telefonu.");
         } else {
             sendHttpResponse(socket, 200, contentType, resource);
         }
+
         return;
     }
 
@@ -467,38 +569,52 @@ void Server::handleHttpRequest(QTcpSocket *socket, const PhoneGateway::HttpReque
         info.insert(QStringLiteral("roomName"), QStringLiteral("Pokój Quizlix"));
         info.insert(QStringLiteral("phoneUrl"), phoneJoinUrl());
         info.insert(QStringLiteral("protocolVersion"), NetworkMessage::ProtocolVersion);
+
         sendHttpJson(socket, 200, info);
         return;
     }
 
     if (request.method == "POST" && path == QStringLiteral("/api/join")) {
         if (!acceptingConnections) {
-            sendHttpJson(socket, 409, {{QStringLiteral("ok"), false},
-                                      {QStringLiteral("error"), QStringLiteral("Pokój nie przyjmuje nowych graczy.")}});
+            sendHttpJson(socket, 409, {
+                                          {QStringLiteral("ok"), false},
+                                          {QStringLiteral("error"), QStringLiteral("Pokój nie przyjmuje nowych graczy.")}
+                                      });
             return;
         }
 
         QJsonObject body;
         QString error;
+
         if (!PhoneGateway::parseJsonObject(request.body, body, error)) {
-            sendHttpJson(socket, 400, {{QStringLiteral("ok"), false},
-                                      {QStringLiteral("error"), error}});
+            sendHttpJson(socket, 400, {
+                                          {QStringLiteral("ok"), false},
+                                          {QStringLiteral("error"), error}
+                                      });
             return;
         }
 
-        const QString rawNickname = body.value(QStringLiteral("playerName")).toString().trimmed();
+        const QString rawNickname =
+            body.value(QStringLiteral("playerName")).toString().trimmed();
+
         if (rawNickname.isEmpty() || rawNickname.size() > 20) {
-            sendHttpJson(socket, 400, {{QStringLiteral("ok"), false},
-                                      {QStringLiteral("error"), QStringLiteral("Podaj nick o długości od 1 do 20 znaków.")}});
+            sendHttpJson(socket, 400, {
+                                          {QStringLiteral("ok"), false},
+                                          {QStringLiteral("error"),
+                                           QStringLiteral("Podaj nick o długości od 1 do 20 znaków.")}
+                                      });
             return;
         }
 
         const QString nickname = normalizedNickname(rawNickname);
         QString token;
         const int playerId = registerPhonePeer(nickname, token, error);
+
         if (playerId < 0) {
-            sendHttpJson(socket, 409, {{QStringLiteral("ok"), false},
-                                      {QStringLiteral("error"), error}});
+            sendHttpJson(socket, 409, {
+                                          {QStringLiteral("ok"), false},
+                                          {QStringLiteral("error"), error}
+                                      });
             return;
         }
 
@@ -507,6 +623,7 @@ void Server::handleHttpRequest(QTcpSocket *socket, const PhoneGateway::HttpReque
         result.insert(QStringLiteral("playerId"), playerId);
         result.insert(QStringLiteral("playerName"), nickname);
         result.insert(QStringLiteral("token"), token);
+
         sendHttpJson(socket, 201, result);
         return;
     }
@@ -516,26 +633,35 @@ void Server::handleHttpRequest(QTcpSocket *socket, const PhoneGateway::HttpReque
 
     if (request.method == "GET" && path == QStringLiteral("/api/events")) {
         if (playerId < 0 || !phonePlayers.contains(playerId)) {
-            sendHttpJson(socket, 401, {{QStringLiteral("ok"), false},
-                                      {QStringLiteral("error"), QStringLiteral("Sesja telefonu wygasła.")}});
+            sendHttpJson(socket, 401, {
+                                          {QStringLiteral("ok"), false},
+                                          {QStringLiteral("error"), QStringLiteral("Sesja telefonu wygasła.")}
+                                      });
             return;
         }
 
         bool afterOk = false;
-        const qulonglong afterValue = query.queryItemValue(QStringLiteral("after")).toULongLong(&afterOk);
+        const qulonglong afterValue =
+            query.queryItemValue(QStringLiteral("after")).toULongLong(&afterOk);
+
         const quint64 after = afterOk ? static_cast<quint64>(afterValue) : 0;
 
         QJsonArray events;
         phoneLastActivityMs[playerId] = QDateTime::currentMSecsSinceEpoch();
+
         const QList<PhoneEvent> queued = phoneOutbox.value(playerId);
         quint64 latest = after;
+
         for (const PhoneEvent& event : queued) {
-            if (event.sequence <= after)
+            if (event.sequence <= after) {
                 continue;
+            }
+
             QJsonObject item;
             item.insert(QStringLiteral("sequence"), static_cast<qint64>(event.sequence));
             item.insert(QStringLiteral("message"), event.message);
             events.append(item);
+
             latest = qMax(latest, event.sequence);
         }
 
@@ -543,26 +669,32 @@ void Server::handleHttpRequest(QTcpSocket *socket, const PhoneGateway::HttpReque
         response.insert(QStringLiteral("ok"), true);
         response.insert(QStringLiteral("events"), events);
         response.insert(QStringLiteral("latestSequence"), static_cast<qint64>(latest));
+
         sendHttpJson(socket, 200, response);
         return;
     }
 
     if (request.method == "POST" && path == QStringLiteral("/api/command")) {
         if (playerId < 0 || !phonePlayers.contains(playerId)) {
-            sendHttpJson(socket, 401, {{QStringLiteral("ok"), false},
-                                      {QStringLiteral("error"), QStringLiteral("Sesja telefonu wygasła.")}});
+            sendHttpJson(socket, 401, {
+                                          {QStringLiteral("ok"), false},
+                                          {QStringLiteral("error"), QStringLiteral("Sesja telefonu wygasła.")}
+                                      });
             return;
         }
 
         QJsonObject command;
         QString error;
+
         if (!PhoneGateway::parseJsonObject(request.body, command, error)) {
-            sendHttpJson(socket, 400, {{QStringLiteral("ok"), false},
-                                      {QStringLiteral("error"), error}});
+            sendHttpJson(socket, 400, {
+                                          {QStringLiteral("ok"), false},
+                                          {QStringLiteral("error"), error}
+                                      });
             return;
         }
 
-        // ID gracza pochodzi wyłącznie z tokenu przypisanego przez hosta.
+        // ID i punkty gracza ustawia host
         command.remove(QStringLiteral("playerId"));
         command.remove(QStringLiteral("roomId"));
         command.remove(QStringLiteral("points"));
@@ -573,39 +705,56 @@ void Server::handleHttpRequest(QTcpSocket *socket, const PhoneGateway::HttpReque
         command.remove(QStringLiteral("lastAnswerCorrect"));
 
         if (!NetworkMessage::validateClientMessage(command, true, &error)) {
-            sendHttpJson(socket, 400, {{QStringLiteral("ok"), false},
-                                      {QStringLiteral("error"), error}});
+            sendHttpJson(socket, 400, {
+                                          {QStringLiteral("ok"), false},
+                                          {QStringLiteral("error"), error}
+                                      });
             return;
         }
 
         phoneLastActivityMs[playerId] = QDateTime::currentMSecsSinceEpoch();
+
         const QString messageId = command.value(QStringLiteral("messageId")).toString();
+
         if (!messageId.isEmpty()) {
             QSet<QString>& seen = receivedMessageIds[playerId];
+
             if (seen.contains(messageId)) {
-                sendHttpJson(socket, 200, {{QStringLiteral("ok"), true},
-                                          {QStringLiteral("duplicate"), true}});
+                sendHttpJson(socket, 200, {
+                                              {QStringLiteral("ok"), true},
+                                              {QStringLiteral("duplicate"), true}
+                                          });
                 return;
             }
+
             seen.insert(messageId);
-            if (seen.size() > 256)
+
+            if (seen.size() > 256) {
                 seen.remove(*seen.constBegin());
+            }
         }
 
         const QString type = command.value(QStringLiteral("type")).toString();
+
         command.insert(QStringLiteral("v"), NetworkMessage::ProtocolVersion);
         command.insert(QStringLiteral("playerId"), playerId);
+
         emit messageReceived(playerId, NetworkMessage::serialize(command));
 
-        if (type == QStringLiteral("leave"))
+        if (type == QStringLiteral("leave")) {
             removePhonePeer(playerId);
+        }
 
-        sendHttpJson(socket, 200, {{QStringLiteral("ok"), true}});
+        sendHttpJson(socket, 200, {
+                                      {QStringLiteral("ok"), true}
+                                  });
         return;
     }
 
-    sendHttpJson(socket, 404, {{QStringLiteral("ok"), false},
-                              {QStringLiteral("error"), QStringLiteral("Nie znaleziono endpointu.")}});
+    sendHttpJson(socket, 404, {
+                                  {QStringLiteral("ok"), false},
+                                  {QStringLiteral("error"), QStringLiteral("Nie znaleziono endpointu.")}
+                              });
 }
 
 int Server::registerPhonePeer(const QString& playerName, QString& token, QString& error)
@@ -614,9 +763,18 @@ int Server::registerPhonePeer(const QString& playerName, QString& token, QString
         error = QStringLiteral("Pokój nie przyjmuje nowych graczy.");
         return -1;
     }
+
     if (players.size() >= 64) {
         error = QStringLiteral("Pokój osiągnął limit 64 graczy.");
         return -1;
+    }
+
+    for (auto it = players.cbegin(); it != players.cend(); ++it) {
+        if (!it.value().name.isEmpty() &&
+            it.value().name.trimmed().compare(playerName, Qt::CaseInsensitive) == 0) {
+            error = QStringLiteral("Ten nick jest już zajęty. Wybierz inną nazwę.");
+            return -1;
+        }
     }
 
     const int playerId = nextPlayerId++;
@@ -638,15 +796,18 @@ int Server::registerPhonePeer(const QString& playerName, QString& token, QString
     phoneLastActivityMs.insert(playerId, QDateTime::currentMSecsSinceEpoch());
 
     emit playerConnected(player);
+
     return playerId;
 }
 
 void Server::removePhonePeer(int playerId)
 {
-    if (!phonePlayers.contains(playerId))
+    if (!phonePlayers.contains(playerId)) {
         return;
+    }
 
     const QString token = phoneTokenByPlayer.take(playerId);
+
     phonePlayerByToken.remove(token);
     phonePlayers.remove(playerId);
     phoneOutbox.remove(playerId);
@@ -655,27 +816,35 @@ void Server::removePhonePeer(int playerId)
     players.remove(playerId);
     joinedPlayers.remove(playerId);
     receivedMessageIds.remove(playerId);
+
     emit playerDisconnected(playerId);
 }
 
 void Server::enqueuePhoneMessage(int playerId, const QByteArray& message)
 {
-    if (!phonePlayers.contains(playerId))
+    if (!phonePlayers.contains(playerId)) {
         return;
+    }
 
     const QJsonObject object = NetworkMessage::deserialize(message);
-    if (object.isEmpty())
+
+    if (object.isEmpty()) {
         return;
+    }
 
     QList<PhoneEvent>& events = phoneOutbox[playerId];
+
     PhoneEvent event;
     event.sequence = ++phoneLastSequence[playerId];
     event.message = object;
+
     events.append(event);
 
     constexpr int MaxQueuedEvents = 256;
-    while (events.size() > MaxQueuedEvents)
+
+    while (events.size() > MaxQueuedEvents) {
         events.removeFirst();
+    }
 }
 
 void Server::sendHttpJson(QTcpSocket *socket, int statusCode, const QJsonObject& object)
@@ -689,41 +858,54 @@ void Server::sendHttpResponse(QTcpSocket *socket,
                               const QByteArray& contentType,
                               const QByteArray& body)
 {
-    if (!socket)
+    if (!socket) {
         return;
+    }
+
     const QByteArray response = PhoneGateway::makeResponse(statusCode, contentType, body);
+
     socket->write(response);
     socket->disconnectFromHost();
 }
 
 void Server::rejectTcpPeer(QTcpSocket *socket, const QString& code, const QString& message)
 {
-    if (!socket)
+    if (!socket) {
         return;
-    const QByteArray response = NetworkMessage::serialize(NetworkMessage::createError(code, message));
+    }
+
+    const QByteArray response =
+        NetworkMessage::serialize(NetworkMessage::createError(code, message));
+
     socket->write(response);
     socket->disconnectFromHost();
 }
 
 void Server::handleDisconnect(QTcpSocket *socket)
 {
-    if (!socket)
+    if (!socket) {
         return;
+    }
 
     const bool hadPlayer = socketToPlayer.contains(socket);
     const int playerId = socketToPlayer.take(socket);
+
     if (hadPlayer) {
         playerToSocket.remove(playerId);
         players.remove(playerId);
         receivedMessageIds.remove(playerId);
+
         const bool wasJoined = joinedPlayers.remove(playerId) > 0;
-        if (wasJoined)
+
+        if (wasJoined) {
             emit playerDisconnected(playerId);
+        }
     }
 
     buffers.remove(socket);
     classifiedSockets.remove(socket);
     httpSockets.remove(socket);
+
     socket->deleteLater();
 }
 
@@ -731,6 +913,7 @@ void Server::sendToAll(const QByteArray& message)
 {
     const QJsonObject object = NetworkMessage::deserialize(message);
     QString validationError;
+
     if (object.isEmpty() || !NetworkMessage::validate(object, &validationError)) {
         emit connectionError(QStringLiteral("Odrzucono nieprawidłowy komunikat hosta: %1")
                                  .arg(validationError));
@@ -739,20 +922,25 @@ void Server::sendToAll(const QByteArray& message)
 
     const QByteArray frame = NetworkMessage::serialize(object);
     const QList<QTcpSocket*> sockets = socketToPlayer.keys();
+
     for (QTcpSocket* socket : sockets) {
-        if (socket && socket->state() == QAbstractSocket::ConnectedState)
+        if (socket && socket->state() == QAbstractSocket::ConnectedState) {
             socket->write(frame);
+        }
     }
 
     const QList<int> mobileIds = phonePlayers.values();
-    for (int playerId : mobileIds)
+
+    for (int playerId : mobileIds) {
         enqueuePhoneMessage(playerId, frame);
+    }
 }
 
 void Server::sendToPlayer(int playerId, const QByteArray& message)
 {
     const QJsonObject object = NetworkMessage::deserialize(message);
     QString validationError;
+
     if (object.isEmpty() || !NetworkMessage::validate(object, &validationError)) {
         emit connectionError(QStringLiteral("Odrzucono nieprawidłowy komunikat hosta: %1")
                                  .arg(validationError));
@@ -760,14 +948,17 @@ void Server::sendToPlayer(int playerId, const QByteArray& message)
     }
 
     const QByteArray frame = NetworkMessage::serialize(object);
+
     if (phonePlayers.contains(playerId)) {
         enqueuePhoneMessage(playerId, frame);
         return;
     }
 
     QTcpSocket* socket = playerToSocket.value(playerId, nullptr);
-    if (!socket || socket->state() != QAbstractSocket::ConnectedState)
+
+    if (!socket || socket->state() != QAbstractSocket::ConnectedState) {
         return;
+    }
 
     socket->write(frame);
 }

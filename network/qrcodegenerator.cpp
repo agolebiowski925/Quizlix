@@ -1,56 +1,26 @@
-// ============================================================================
-// PLIK: QRCODEGENERATOR.CPP
-// IMPLEMENTACJA GENERATORA KODÓW QR
-// ============================================================================
-
 #include "qrcodegenerator.h"
-
-// ============================================================================
-// BIBLIOTEKI QT
-// ============================================================================
 
 #include <QBuffer>
 #include <QImage>
 #include <QPainter>
-
-// ============================================================================
-// BIBLIOTEKI STANDARDOWE C++
-// ============================================================================
 
 #include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <vector>
 
-// ============================================================================
-// PRZESTRZEŃ ANONIMOWA – FUNKCJE POMOCNICZE GENERATORA QR
-// ============================================================================
-
 namespace
 {
-// ------------------------------------------------------------------------
-// 1. STAŁE I STRUKTURY KODU QR
-// ------------------------------------------------------------------------
-
-// Wersja 3 kodu QR o rozmiarze 29 x 29 modułów.
 constexpr int Version = 3;
-constexpr int Size = 17 + 4 * Version; // 29
+constexpr int Size = 17 + 4 * Version;
 
-// Liczba bajtów danych i korekcji błędów dla poziomu L.
 constexpr int DataCodewords = 55;
 constexpr int EccCodewords = 15;
 constexpr int TotalCodewords = DataCodewords + EccCodewords;
 
-// Macierz przechowująca moduły kodu QR.
 using Matrix = std::array<std::array<int, Size>, Size>;
 
-// ------------------------------------------------------------------------
-// 2. MNOŻENIE W CIELE GF(256)
-// ------------------------------------------------------------------------
-
-// Wykonuje mnożenie dwóch wartości w ciele Galois GF(256).
-// Operacja jest wykorzystywana przy obliczaniu korekcji błędów
-// Reed-Solomona.
+// mnożenie w GF(256)
 int gfMultiply(int x, int y)
 {
     int z = 0;
@@ -63,12 +33,7 @@ int gfMultiply(int x, int y)
     return z;
 }
 
-// ------------------------------------------------------------------------
-// 3. GENEROWANIE WIELOMIANU DZIELNIKA REED-SOLOMONA
-// ------------------------------------------------------------------------
-
-// Tworzy wielomian wykorzystywany do wyliczania
-// bajtów korekcji błędów.
+// tworzenie wielomianu Reed-Solomona
 std::vector<int> reedSolomonDivisor(int degree)
 {
     std::vector<int> result(static_cast<std::size_t>(degree));
@@ -81,9 +46,10 @@ std::vector<int> reedSolomonDivisor(int degree)
             result[static_cast<std::size_t>(j)] =
                 gfMultiply(result[static_cast<std::size_t>(j)], root);
 
-            if (j + 1 < degree)
+            if (j + 1 < degree) {
                 result[static_cast<std::size_t>(j)] ^=
                     result[static_cast<std::size_t>(j + 1)];
+            }
         }
 
         root = gfMultiply(root, 2);
@@ -92,13 +58,7 @@ std::vector<int> reedSolomonDivisor(int degree)
     return result;
 }
 
-// ------------------------------------------------------------------------
-// 4. OBLICZANIE KOREKCJI BŁĘDÓW REED-SOLOMONA
-// ------------------------------------------------------------------------
-
-// Wylicza bajty korekcji błędów na podstawie przekazanych danych.
-// Pozwala na odczytanie kodu QR nawet wtedy, gdy jego fragment
-// zostanie częściowo uszkodzony.
+// obliczanie korekcji błędów
 std::vector<int> reedSolomonRemainder(const std::vector<int>& data, int degree)
 {
     const std::vector<int> divisor = reedSolomonDivisor(degree);
@@ -107,10 +67,11 @@ std::vector<int> reedSolomonRemainder(const std::vector<int>& data, int degree)
     for (int value : data) {
         const int factor = value ^ result.front();
 
-        for (int i = 0; i < degree - 1; ++i)
+        for (int i = 0; i < degree - 1; ++i) {
             result[static_cast<std::size_t>(i)] =
                 result[static_cast<std::size_t>(i + 1)] ^
                 gfMultiply(divisor[static_cast<std::size_t>(i)], factor);
+        }
 
         result.back() = gfMultiply(divisor.back(), factor);
     }
@@ -118,86 +79,71 @@ std::vector<int> reedSolomonRemainder(const std::vector<int>& data, int degree)
     return result;
 }
 
-// ------------------------------------------------------------------------
-// 5. ZAPISYWANIE BITÓW DO STRUMIENIA DANYCH
-// ------------------------------------------------------------------------
-
-// Dopisuje określoną liczbę bitów do strumienia danych.
-// Bity są zapisywane od najbardziej znaczącego do najmniej znaczącego.
+// dodawanie bitów do strumienia
 void appendBits(std::vector<int>& bits, unsigned int value, int count)
 {
-    for (int i = count - 1; i >= 0; --i)
+    for (int i = count - 1; i >= 0; --i) {
         bits.push_back(static_cast<int>((value >> i) & 1U));
+    }
 }
 
-// ------------------------------------------------------------------------
-// 6. PRZYGOTOWANIE BAJTÓW DANYCH KODU QR
-// ------------------------------------------------------------------------
-
-// Koduje tekst w trybie bajtowym, uzupełnia dane do wymaganej pojemności
-// i dołącza bajty korekcji błędów Reed-Solomona.
+// przygotowanie danych kodu QR
 std::vector<int> makeCodewords(const QByteArray& text)
 {
     std::vector<int> bits;
     bits.reserve(DataCodewords * 8);
 
-    // Ustawienie trybu Byte Mode.
     appendBits(bits, 0x4, 4);
-
-    // Zapisanie długości kodowanego tekstu.
     appendBits(bits, static_cast<unsigned int>(text.size()), 8);
 
-    // Zapisanie kolejnych bajtów tekstu.
-    for (unsigned char ch : text)
+    for (unsigned char ch : text) {
         appendBits(bits, ch, 8);
+    }
 
-    // Uzupełnienie strumienia do maksymalnej pojemności danych.
     const int capacity = DataCodewords * 8;
 
     appendBits(bits, 0, std::min(4, capacity - static_cast<int>(bits.size())));
 
-    while (bits.size() % 8 != 0)
+    while (bits.size() % 8 != 0) {
         bits.push_back(0);
+    }
 
-    // Konwersja strumienia bitów na bajty.
     std::vector<int> data;
     data.reserve(DataCodewords);
 
+    // zamiana bitów na bajty
     for (std::size_t i = 0; i < bits.size(); i += 8) {
         int value = 0;
 
-        for (int j = 0; j < 8; ++j)
+        for (int j = 0; j < 8; ++j) {
             value = (value << 1) | bits[i + static_cast<std::size_t>(j)];
+        }
 
         data.push_back(value);
     }
 
-    // Dopełnienie danych naprzemiennymi bajtami zgodnie ze standardem QR.
+    // uzupełnianie danych
     int pad = 0;
 
     while (data.size() < DataCodewords) {
         data.push_back((pad++ % 2 == 0) ? 0xEC : 0x11);
     }
 
-    // Obliczenie i dołączenie bajtów korekcji błędów.
+    // dodawanie korekcji błędów
     const std::vector<int> ecc = reedSolomonRemainder(data, EccCodewords);
     data.insert(data.end(), ecc.begin(), ecc.end());
 
     return data;
 }
 
-// ------------------------------------------------------------------------
-// 7. ZAPISYWANIE ELEMENTÓW FUNKCJONALNYCH MACIERZY
-// ------------------------------------------------------------------------
-
-// Ustawia wartość wybranego modułu i oznacza go jako element funkcjonalny.
-// Elementy funkcjonalne nie są nadpisywane podczas rozmieszczania danych.
+// ustawianie elementów macierzy
 void setFunction(Matrix& matrix,
                  std::array<std::array<bool, Size>, Size>& function,
                  int x, int y, bool dark)
 {
-    if (x < 0 || y < 0 || x >= Size || y >= Size)
+    if (x < 0 || y < 0 || x >= Size || y >= Size) {
         return;
+    }
 
     matrix[static_cast<std::size_t>(y)][static_cast<std::size_t>(x)] =
         dark ? 1 : 0;
@@ -205,12 +151,7 @@ void setFunction(Matrix& matrix,
     function[static_cast<std::size_t>(y)][static_cast<std::size_t>(x)] = true;
 }
 
-// ------------------------------------------------------------------------
-// 8. RYSOWANIE ZNACZNIKÓW POZYCJONUJĄCYCH
-// ------------------------------------------------------------------------
-
-// Rysuje znacznik pozycji w jednym z trzech narożników kodu QR.
-// Umożliwia skanerowi określenie położenia i orientacji kodu.
+// rysowanie znaczników pozycji
 void drawFinder(Matrix& matrix,
                 std::array<std::array<bool, Size>, Size>& function,
                 int centerX, int centerY)
@@ -225,12 +166,7 @@ void drawFinder(Matrix& matrix,
     }
 }
 
-// ------------------------------------------------------------------------
-// 9. RYSOWANIE ZNACZNIKA WYRÓWNUJĄCEGO
-// ------------------------------------------------------------------------
-
-// Rysuje znacznik wyrównujący, który pomaga skanerowi
-// poprawnie odczytać kod QR przy niewielkich zniekształceniach obrazu.
+// rysowanie znacznika wyrównującego
 void drawAlignment(Matrix& matrix,
                    std::array<std::array<bool, Size>, Size>& function,
                    int centerX, int centerY)
@@ -244,34 +180,24 @@ void drawAlignment(Matrix& matrix,
     }
 }
 
-// ------------------------------------------------------------------------
-// 10. OBLICZANIE INFORMACJI O FORMACIE KODU QR
-// ------------------------------------------------------------------------
-
-// Oblicza bity formatu określające poziom korekcji błędów
-// oraz zastosowaną maskę.
+// obliczanie informacji o formacie
 int formatBits()
 {
-    // Error correction L = 01, mask pattern 0 = 000.
     const int data = (1 << 3) | 0;
     int remainder = data << 10;
 
     constexpr int generator = 0x537;
 
     for (int i = 14; i >= 10; --i) {
-        if ((remainder >> i) & 1)
+        if ((remainder >> i) & 1) {
             remainder ^= generator << (i - 10);
+        }
     }
 
     return ((data << 10) | remainder) ^ 0x5412;
 }
 
-// ------------------------------------------------------------------------
-// 11. RYSOWANIE INFORMACJI O FORMACIE
-// ------------------------------------------------------------------------
-
-// Umieszcza informacje o formacie w odpowiednich miejscach macierzy.
-// Oznacza również obowiązkowy ciemny moduł kodu QR.
+// rysowanie informacji o formacie
 void drawFormat(Matrix& matrix,
                 std::array<std::array<bool, Size>, Size>& function)
 {
@@ -281,93 +207,92 @@ void drawFormat(Matrix& matrix,
         return ((bits >> index) & 1) != 0;
     };
 
-    // Pierwsza kopia informacji o formacie.
-    for (int i = 0; i <= 5; ++i)
+    for (int i = 0; i <= 5; ++i) {
         setFunction(matrix, function, 8, i, bit(i));
+    }
 
     setFunction(matrix, function, 8, 7, bit(6));
     setFunction(matrix, function, 8, 8, bit(7));
     setFunction(matrix, function, 7, 8, bit(8));
 
-    for (int i = 9; i < 15; ++i)
+    for (int i = 9; i < 15; ++i) {
         setFunction(matrix, function, 14 - i, 8, bit(i));
+    }
 
-    // Druga kopia informacji o formacie.
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < 8; ++i) {
         setFunction(matrix, function, Size - 1 - i, 8, bit(i));
+    }
 
-    for (int i = 8; i < 15; ++i)
+    for (int i = 8; i < 15; ++i) {
         setFunction(matrix, function, 8, Size - 15 + i, bit(i));
+    }
 
-    // Obowiązkowy ciemny moduł.
     setFunction(matrix, function, 8, Size - 8, true);
 }
 
-// ------------------------------------------------------------------------
-// 12. KODOWANIE TEKSTU DO MACIERZY QR
-// ------------------------------------------------------------------------
-
-// Główna funkcja odpowiedzialna za przygotowanie kompletnej macierzy QR.
-// Wykonuje kodowanie tekstu, rozmieszczanie elementów funkcjonalnych,
-// zapis danych oraz zastosowanie maski.
+// tworzenie macierzy kodu QR
 bool encode(const QString& text,
             Matrix& matrix,
             std::array<std::array<bool, Size>, Size>& function)
 {
-    // Konwersja tekstu do UTF-8 i sprawdzenie obsługiwanej długości.
     const QByteArray utf8 = text.toUtf8();
 
-    if (utf8.isEmpty() || utf8.size() > 53)
+    if (utf8.isEmpty() || utf8.size() > 53) {
         return false;
+    }
 
-    // Wyzerowanie macierzy i oznaczeń elementów funkcjonalnych.
-    for (auto& row : matrix)
+    // czyszczenie macierzy
+    for (auto& row : matrix) {
         row.fill(0);
+    }
 
-    for (auto& row : function)
+    for (auto& row : function) {
         row.fill(false);
+    }
 
-    // Rozmieszczenie trzech znaczników pozycji.
+    // znaczniki pozycji
     drawFinder(matrix, function, 3, 3);
     drawFinder(matrix, function, Size - 4, 3);
     drawFinder(matrix, function, 3, Size - 4);
 
-    // Rysowanie wzorów synchronizacyjnych w poziomie i pionie.
+    // wzory synchronizacyjne
     for (int i = 8; i < Size - 8; ++i) {
         const bool dark = (i % 2 == 0);
 
-        if (!function[6][static_cast<std::size_t>(i)])
+        if (!function[6][static_cast<std::size_t>(i)]) {
             setFunction(matrix, function, i, 6, dark);
+        }
 
-        if (!function[static_cast<std::size_t>(i)][6])
+        if (!function[static_cast<std::size_t>(i)][6]) {
             setFunction(matrix, function, 6, i, dark);
+        }
     }
 
-    // Rysowanie znacznika wyrównującego i informacji o formacie.
     drawAlignment(matrix, function, 22, 22);
-    drawFormat(matrix, function); // Rezerwuje pola informacji o formacie.
+    drawFormat(matrix, function);
 
-    // Przygotowanie bajtów danych wraz z korekcją błędów.
+    // przygotowanie danych
     const std::vector<int> codewords = makeCodewords(utf8);
 
-    if (codewords.size() != TotalCodewords)
+    if (codewords.size() != TotalCodewords) {
         return false;
+    }
 
-    // Konwersja wszystkich bajtów na strumień bitów.
     std::vector<int> dataBits;
     dataBits.reserve(TotalCodewords * 8);
 
-    for (int byte : codewords)
+    for (int byte : codewords) {
         appendBits(dataBits, static_cast<unsigned int>(byte), 8);
+    }
 
-    // Rozmieszczanie danych w macierzy w układzie zygzakowatym.
+    // rozmieszczanie danych w macierzy
     std::size_t bitIndex = 0;
     bool upward = true;
 
     for (int right = Size - 1; right >= 1; right -= 2) {
-        // Pominięcie kolumny przeznaczonej na wzór synchronizacyjny.
-        if (right == 6)
+        if (right == 6) {
             right = 5;
+        }
 
         for (int vert = 0; vert < Size; ++vert) {
             const int y = upward ? Size - 1 - vert : vert;
@@ -375,15 +300,13 @@ bool encode(const QString& text,
             for (int j = 0; j < 2; ++j) {
                 const int x = right - j;
 
-                // Pominięcie wcześniej zarezerwowanych elementów.
-                if (function[static_cast<std::size_t>(y)][static_cast<std::size_t>(x)])
+                if (function[static_cast<std::size_t>(y)][static_cast<std::size_t>(x)]) {
                     continue;
+                }
 
-                // Pobranie kolejnego bitu danych.
                 const int rawBit = bitIndex < dataBits.size() ? dataBits[bitIndex] : 0;
                 ++bitIndex;
 
-                // Zastosowanie maski numer 0.
                 const bool mask = ((x + y) % 2 == 0);
 
                 matrix[static_cast<std::size_t>(y)][static_cast<std::size_t>(x)] =
@@ -394,37 +317,29 @@ bool encode(const QString& text,
         upward = !upward;
     }
 
-    // Ponowne narysowanie informacji o formacie po wypełnieniu danych.
     drawFormat(matrix, function);
 
     return true;
 }
 
-// ------------------------------------------------------------------------
-// 13. GENEROWANIE GRAFIKI KODU QR W FORMACIE SVG
-// ------------------------------------------------------------------------
-
-// Zamienia przygotowaną macierz modułów na grafikę wektorową SVG.
-// Uwzględnia skalę obrazu oraz pusty margines wokół kodu.
+// generowanie obrazu SVG
 QByteArray renderSvg(const QString& text, int scale, int quietZone)
 {
-    // Sprawdzenie poprawności parametrów graficznych.
-    if (scale < 1 || quietZone < 0 || quietZone > 16)
+    if (scale < 1 || quietZone < 0 || quietZone > 16) {
         return {};
+    }
 
     Matrix matrix{};
     std::array<std::array<bool, Size>, Size> function{};
 
-    // Przygotowanie macierzy kodu QR.
-    if (!encode(text, matrix, function))
+    if (!encode(text, matrix, function)) {
         return {};
+    }
 
-    // Obliczenie wymiarów wynikowej grafiki.
     const int dimension = Size + 2 * quietZone;
 
     QByteArray svg;
 
-    // Utworzenie głównego elementu SVG i ustawienie jego rozmiaru.
     svg += "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"";
     svg += QByteArray::number(dimension * scale);
     svg += "\" height=\"";
@@ -435,11 +350,9 @@ QByteArray renderSvg(const QString& text, int scale, int quietZone)
     svg += QByteArray::number(dimension);
     svg += "\" shape-rendering=\"crispEdges\">";
 
-    // Ustawienie białego tła i koloru czarnych modułów.
     svg += "<rect width=\"100%\" height=\"100%\" fill=\"white\"/>";
     svg += "<path fill=\"black\" d=\"";
 
-    // Zapisanie wszystkich ciemnych modułów jako elementów ścieżki SVG.
     for (int y = 0; y < Size; ++y) {
         for (int x = 0; x < Size; ++x) {
             if (matrix[static_cast<std::size_t>(y)][static_cast<std::size_t>(x)]) {
@@ -452,45 +365,36 @@ QByteArray renderSvg(const QString& text, int scale, int quietZone)
         }
     }
 
-    // Zamknięcie dokumentu SVG.
     svg += "\"/></svg>";
 
     return svg;
 }
 }
 
-// ============================================================================
-// 14. PUBLICZNA METODA GENEROWANIA KODU QR W FORMACIE PNG
-// ============================================================================
-
-// Tworzy kod QR jako obraz PNG na podstawie przekazanego tekstu.
-// Wykorzystuje klasę QImage oraz QPainter do rysowania modułów.
+// generowanie kodu QR w formacie PNG
 QByteArray QrCodeGenerator::toPng(const QString& text, int scale, int quietZone)
 {
-    // Sprawdzenie poprawności parametrów.
-    if (scale < 1 || quietZone < 0 || quietZone > 16)
+    if (scale < 1 || quietZone < 0 || quietZone > 16) {
         return {};
+    }
 
     Matrix matrix{};
     std::array<std::array<bool, Size>, Size> function{};
 
-    // Przygotowanie macierzy kodu QR.
-    if (!encode(text, matrix, function))
+    if (!encode(text, matrix, function)) {
         return {};
+    }
 
-    // Obliczenie wymiarów obrazu z uwzględnieniem marginesu i skali.
     const int dimension = (Size + 2 * quietZone) * scale;
 
-    // Utworzenie obrazu z przezroczystością i wypełnienie go białym kolorem.
     QImage image(dimension, dimension, QImage::Format_ARGB32);
     image.fill(Qt::white);
 
-    // Inicjalizacja narzędzia rysującego moduły kodu QR.
     QPainter painter(&image);
     painter.setPen(Qt::NoPen);
     painter.setBrush(Qt::black);
 
-    // Rysowanie wszystkich ciemnych modułów kodu QR.
+    // rysowanie modułów kodu QR
     for (int y = 0; y < Size; ++y) {
         for (int x = 0; x < Size; ++x) {
             if (matrix[static_cast<std::size_t>(y)][static_cast<std::size_t>(x)]) {
@@ -502,25 +406,20 @@ QByteArray QrCodeGenerator::toPng(const QString& text, int scale, int quietZone)
         }
     }
 
-    // Zakończenie operacji rysowania.
     painter.end();
 
-    // Zapisanie obrazu do bufora w formacie PNG.
+    // zapisywanie obrazu PNG
     QByteArray png;
     QBuffer buffer(&png);
 
-    if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG"))
+    if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG")) {
         return {};
+    }
 
     return png;
 }
 
-// ============================================================================
-// 15. PUBLICZNA METODA GENEROWANIA KODU QR W FORMACIE SVG
-// ============================================================================
-
-// Tworzy kod QR jako grafikę wektorową SVG.
-// Wykorzystuje pomocniczą funkcję renderSvg().
+// generowanie kodu QR w formacie SVG
 QByteArray QrCodeGenerator::toSvg(const QString& text, int scale, int quietZone)
 {
     return renderSvg(text, scale, quietZone);

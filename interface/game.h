@@ -30,14 +30,17 @@ public:
     // --- Zarządzanie treścią pytania i stanem przycisków ---
     void resetAnswers();
     void setQuestion(const Question &question, int questionNumber, int totalQuestions);
+    void setQuestionTextVisible(bool visible);
     void clearQuestion();
     void setFeedback(const QString &message);
     void setTimeRemaining(int sec);
     void lockAnswers();
     void applyHiddenLetters(int lettersCount);
+    void applyEveryNthLetter(int step);
     void resetPlayEffects();
     void applyMultipleClicks(int clicksRequired);
     void applyCoveredAnswers(int charactersCount);
+    void setAnswerTextsVisible(bool visible);
 
     // --- Sterowanie nakładką podsumowania po rundzie ---
     void showResults(const QString &result, int pointsGained, int totalPoints);
@@ -70,6 +73,7 @@ private:
     QStringList activePlayNames;
     void updateAnswerTexts();
     void updatePlayFeedback();
+    bool answerTextsVisible = true;
 
     void handleAnswer(int answerIndex);
     void setupResultsOverlay();

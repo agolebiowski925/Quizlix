@@ -1,17 +1,9 @@
-// ============================================================================
-// NAGŁÓWKI I BIBLIOTEKI QT (OBSŁUGA UDP, JSON I TIMERÓW)
-// ============================================================================
-
 #include "serverdiscovery.h"
 
 #include <QJsonObject>
 #include <QJsonDocument>
 #include <QJsonParseError>
 #include <QDebug>
-
-// ============================================================================
-// KONSTRUKTOR I KONFIGURACJA GNIAZDA UDP
-// ============================================================================
 
 ServerDiscovery::ServerDiscovery(QObject *parent)
     : QObject(parent)
@@ -30,20 +22,19 @@ ServerDiscovery::ServerDiscovery(QObject *parent)
             this, &ServerDiscovery::broadcastRoom);
 }
 
-// Przypisuje gniazdo UDP do portu rozgłoszeniowego z możliwością współdzielenia adresu
 bool ServerDiscovery::bindSocket()
 {
-    if (udpSocket->state() != QAbstractSocket::UnconnectedState)
+    if (udpSocket->state() != QAbstractSocket::UnconnectedState) {
         udpSocket->close();
+    }
 
-    bool result = udpSocket->bind(
+    const bool result = udpSocket->bind(
         QHostAddress::AnyIPv4,
         DiscoveryPort,
         QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint
         );
 
-    if (!result)
-    {
+    if (!result) {
         emit discoveryError(udpSocket->errorString());
         return false;
     }
@@ -51,11 +42,6 @@ bool ServerDiscovery::bindSocket()
     return true;
 }
 
-// ============================================================================
-// STEROWANIE TRYBEM PRACY (ROZGŁASZANIE HOSTA / WYSZUKIWANIE POKOI)
-// ============================================================================
-
-// Uruchamia cykliczne rozgłaszanie informacji o pokoju w sieci lokalnej (LAN)
 bool ServerDiscovery::startHosting(const QString& name, quint16 port)
 {
     stop();
@@ -65,15 +51,14 @@ bool ServerDiscovery::startHosting(const QString& name, quint16 port)
     tcpPort = port;
     roomId = QUuid::createUuid().toString(QUuid::WithoutBraces);
 
-    if (!bindSocket())
-    {
+    if (!bindSocket()) {
         hosting = false;
         return false;
     }
 
     broadcastTimer->start(1000);
 
-    // Wyślij pierwszą informację od razu
+    // wysłanie pierwszej informacji o pokoju
     broadcastRoom();
 
     qDebug() << "Rozpoczeto rozglaszanie pokoju:" << roomName;
@@ -81,15 +66,13 @@ bool ServerDiscovery::startHosting(const QString& name, quint16 port)
     return true;
 }
 
-// Uruchamia nasłuchiwanie pakietów rozgłoszeniowych od dostępnych serwerów
 bool ServerDiscovery::startSearching()
 {
     stop();
 
     hosting = false;
 
-    if (!bindSocket())
-    {
+    if (!bindSocket()) {
         return false;
     }
 
@@ -98,28 +81,20 @@ bool ServerDiscovery::startSearching()
     return true;
 }
 
-// Zatrzymuje timer rozgłaszania i zamyka gniazdo UDP
 void ServerDiscovery::stop()
 {
     broadcastTimer->stop();
 
-    if (udpSocket->state() != QAbstractSocket::UnconnectedState)
-    {
+    if (udpSocket->state() != QAbstractSocket::UnconnectedState) {
         udpSocket->close();
     }
 
     hosting = false;
 }
 
-// ============================================================================
-// WYSYŁANIE I ODBIERANIE DATAGRAMÓW UDP (PROTOKÓŁ DISCOVERY)
-// ============================================================================
-
-// Wysyła pakiet broadcast z nazwą pokoju oraz portem TCP serwera
 void ServerDiscovery::broadcastRoom()
 {
-    if (!hosting)
-    {
+    if (!hosting) {
         return;
     }
 
@@ -134,70 +109,69 @@ void ServerDiscovery::broadcastRoom()
     QJsonDocument document(object);
     QByteArray datagram = document.toJson(QJsonDocument::Compact);
 
-    qint64 result = udpSocket->writeDatagram(
+    const qint64 result = udpSocket->writeDatagram(
         datagram,
         QHostAddress::Broadcast,
         DiscoveryPort
         );
 
-    if (result == -1)
-    {
+    if (result == -1) {
         emit discoveryError(udpSocket->errorString());
     }
 }
 
-// Odbiera nadchodzące datagramy UDP i zgłasza wykryte serwery gry
 void ServerDiscovery::readPendingDatagrams()
 {
-    while (udpSocket->hasPendingDatagrams())
-    {
+    while (udpSocket->hasPendingDatagrams()) {
         QByteArray datagram;
         const qint64 datagramSize = udpSocket->pendingDatagramSize();
+
         if (datagramSize <= 0 || datagramSize > 4096) {
             char discard = 0;
             udpSocket->readDatagram(&discard, 1);
             continue;
         }
+
         datagram.resize(static_cast<int>(datagramSize));
 
         QHostAddress sender;
         udpSocket->readDatagram(datagram.data(), datagram.size(), &sender);
 
-        // Host nie musi wykrywać własnego pokoju
-        if (hosting)
-        {
+        // host nie musi wykrywać własnego pokoju
+        if (hosting) {
             continue;
         }
 
         QJsonParseError parseError;
         QJsonDocument document = QJsonDocument::fromJson(datagram, &parseError);
 
-        if (parseError.error != QJsonParseError::NoError || !document.isObject())
-        {
+        if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
             continue;
         }
 
         QJsonObject object = document.object();
 
-        if (object["type"].toString() != "quizlix_discovery")
-        {
+        if (object["type"].toString() != "quizlix_discovery") {
             continue;
         }
 
         const int protocolVersion = object.value("protocolVersion").toInt(1);
-        if (protocolVersion != 1)
-            continue;
 
-        int port = object["tcpPort"].toInt();
-
-        if (port <= 0 || port > 65535)
-        {
+        if (protocolVersion != 1) {
             continue;
         }
 
-        QString name = object["roomName"].toString().trimmed();
-        if (name.isEmpty() || sender.isNull())
+        const int port = object["tcpPort"].toInt();
+
+        if (port <= 0 || port > 65535) {
             continue;
+        }
+
+        const QString name = object["roomName"].toString().trimmed();
+
+        if (name.isEmpty() || sender.isNull()) {
+            continue;
+        }
 
         emit serverFound(sender, static_cast<quint16>(port), name);
     }

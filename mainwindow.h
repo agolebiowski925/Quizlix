@@ -1,35 +1,32 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-// ============================================================================
-// BIBLIOTEKI QT I WŁASNE NAGŁÓWKI
-// ============================================================================
-
 #include <QMainWindow>
 #include <QList>
 #include <QMap>
 #include <QHash>
 #include <QSet>
 #include <QTimer>
+#include <QElapsedTimer>
 #include <QJsonObject>
 
-// Okna interfejsu użytkownika
+// Okna aplikacji
 #include "interface/createroom.h"
 #include "interface/joinroom.h"
 #include "interface/lobby.h"
 #include "interface/game.h"
 #include "interface/ranking.h"
-#include "categoryvote.h"
-#include "playselection.h"
-#include "opponentselection.h"
-#include "roundresults.h"
+#include "interface/categoryvote.h"
+#include "interface/playselection.h"
+#include "interface/opponentselection.h"
+#include "interface/roundresults.h"
 
-// Moduły sieciowe (serwer, klient, wykrywanie w sieci lokalnej)
+// Sieć
 #include "network/server.h"
 #include "network/client.h"
 #include "network/serverdiscovery.h"
 
-// Logika rozgrywki i struktury danych
+// Logika gry
 #include "shared/Player.h"
 #include "shared/Answer.h"
 #include "gameplay/GameManager.h"
@@ -41,10 +38,6 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
-// ============================================================================
-// KLASA GŁÓWNEGO OKNA APLIKACJI (ZARZĄDZA NAWIGACJĄ, SIECIĄ I STANEM GRY)
-// ============================================================================
-
 class MainWindow : public QMainWindow {
     Q_OBJECT
 
@@ -53,7 +46,7 @@ public:
     ~MainWindow() override;
 
 private slots:
-    // --- Obsługa przycisków menu głównego i łączenia z pokojem ---
+    // Menu i dołączanie do pokoju
     void onExitButtonClicked();
     void onCreateRoomButtonClicked();
     void onJoinRoomButtonClicked();
@@ -61,27 +54,25 @@ private slots:
     void onServerFound(QHostAddress address, quint16 port, QString roomName);
 
 private:
-    // --- Zarządzanie pokojem i komunikacją sieciową ---
+    // Pokój i komunikacja
     void updateLobby();
     void sendPlayersToClients();
     void sendToClients(const QJsonObject& object);
     void leaveRoom();
 
-    // --- Przebieg rozgrywki (wykonywane po stronie hosta) ---
+    // Przebieg gry
     void startGame();
     void startCategoryVote();
     void updateCategoryVoteDisplay();
     void resolveCategoryVote();
+    void startTrickSelection();
+    void finishTrickSelection();
     void startNextQuestion(const QString& category);
     void finishCurrentQuestion();
     void sendQuestionToPlayers(const Question& question);
     void updateRanking(bool finalRanking = false);
 
-    // ========================================================================
-    // POLA KLASY (ZMIENNE STANU I OBIEKTY)
-    // ========================================================================
-
-    // --- Interfejs użytkownika (widoki) ---
+    // Okna
     Ui::MainWindow *ui;
     CreateRoom createRoomWindow;
     JoinRoom joinRoomWindow;
@@ -94,12 +85,12 @@ private:
     OpponentSelection opponentSelectionWindow;
     RoundResults roundResultsWindow;
 
-    // --- Komunikacja sieciowa ---
+    // Obiekty sieciowe
     Server server;
     Client client;
     ServerDiscovery discovery;
 
-    // --- Dane graczy i status w pokoju ---
+    // Gracze i pokój
     QList<Player> players;
     QString playerName;
     int myPlayerId = 0;
@@ -110,7 +101,7 @@ private:
     bool hasSubmittedAnswer = false;
     bool waitingForServer = false;
 
-    // --- Logika gry, baza pytań i głosowanie ---
+    // Dane gry
     GameManager gameManager;
     QList<Question> allQuestions;
     QStringList categories;
@@ -120,11 +111,16 @@ private:
     QString currentCategory;
     int currentQuestionId = 0;
 
-    // --- Timery odliczające czas rundy i głosowania ---
+    // Timery
     int secondsRemaining = 20;
     QTimer questionTimer;
     QTimer voteTimer;
     QTimer voteDisplayTimer;
+    QTimer trickTimer;
+    QTimer trickDisplayTimer;
+    QElapsedTimer answerElapsed;
+    QList<Trick> offeredTricks;
+    QString pendingTrickId;
 };
 
 #endif // MAINWINDOW_H

@@ -2,7 +2,7 @@
 
 ## Zakres zmian Adama
 
-Ten pakiet rozwija wyłącznie warstwę NETWORK oraz pliki zasobów potrzebne do jej działania. Nie zmieniono `mainwindow.*`, `interface/*`, `gameplay/*` ani `shared/*`, ponieważ należą do integracji wspólnej, Kacpra lub Maksa.
+Projekt łączy warstwę NETWORK, logikę gameplay i interfejs desktopowy oraz mobilny. `MainWindow` pełni rolę hostowego koordynatora faz gry, a `GameManager` pozostaje autorytatywnym źródłem reguł i punktacji.
 
 ## Automatyczne dołączanie
 
@@ -37,7 +37,7 @@ Komunikacja przeglądarki wykorzystuje krótkie żądania HTTP i polling co oko�
 
 Hostowy adres dla telefonu jest wyznaczany automatycznie przez `Server::phoneJoinUrl()`. Kod QR jest dostępny jako PNG przez `Server::phoneQrPng()` lub jako SVG przez `Server::phoneQrSvg()`. Generator QR działa lokalnie i nie wymaga biblioteki ani usługi zewnętrznej.
 
-## Publiczne API dla Kacpra (interface)
+## Publiczne API warstwy telefonu
 
 Po uruchomieniu `server.startServer(12345)` można pobrać:
 
@@ -54,11 +54,11 @@ qr.loadFromData(server.phoneQrPng(), "PNG");
 qrLabel->setPixmap(qr);
 ```
 
-`QLabel` i jego konfiguracja pozostają po stronie interface. NETWORK udostępnia dane, ale nie zmienia widoku lobby.
+Widok lobby wyświetla adres oraz obraz QR zwrócony przez NETWORK.
 
 ## Kontrakt dla Maksa (gameplay)
 
-Host jest jedynym autorytatywnym źródłem stanu. Serwer przyjmuje polecenia klienta, sprawdza ich strukturę i przekazuje je do `messageReceived(playerId, QByteArray)`. Nie przyznaje punktów i nie ocenia poprawności odpowiedzi.
+Host jest jedynym autorytatywnym źródłem stanu. Serwer przyjmuje polecenia klienta, sprawdza ich strukturę i przekazuje je do `messageReceived(playerId, QByteArray)`. Nie przyznaje punktów i nie ocenia poprawności odpowiedzi — robi to `GameManager` po stronie hosta.
 
 Polecenia klienta obsługiwane przez walidator:
 
@@ -73,7 +73,7 @@ Polecenia klienta obsługiwane przez walidator:
 
 Serwer przekazuje `playerId` jako osobny argument sygnału. Klient nie może wybrać ID gracza polem JSON.
 
-Aktualna logika `MainWindow` obsługuje `category_vote` i `answer`. Polecenia `counter_used` i `tactic_selected` są już walidowane i przekazywane, ale wymagają obsługi gameplay po stronie Maksa. NETWORK nie udaje, że te reguły gry są już zaimplementowane.
+Logika `MainWindow` przekazuje polecenia do `GameManager`: `category_vote` uruchamia głosowanie, `counter_used` jest sprawdzane według limitu jednej kontry na grę, `tactic_selected` waliduje zagrywkę i cel, a `answer` jest oceniane z czasem zmierzonym po stronie hosta. Komunikaty faz są wysyłane zarówno do klientów Qt, jak i do sesji telefonicznych.
 
 ## Wspólny format JSON
 
@@ -94,7 +94,7 @@ Pola kontekstowe `roomId`, `roundId`, `questionId` i `playerId` powinny być uzu
 
 ## Komunikaty hosta
 
-Obecny klient desktopowy nadal korzysta z istniejących komunikatów:
+Klient desktopowy korzysta z komunikatów:
 
 - `welcome`
 - `players`
@@ -106,7 +106,7 @@ Obecny klient desktopowy nadal korzysta z istniejących komunikatów:
 - `game_over`
 - `room_closed`
 
-Warstwa mobilna rozpoznaje powyższe oraz docelowe komunikaty:
+Warstwa mobilna rozpoznaje powyższe oraz dodatkowe komunikaty:
 
 - `game_started`
 - `category_vote_started`
@@ -118,7 +118,7 @@ Warstwa mobilna rozpoznaje powyższe oraz docelowe komunikaty:
 - `game_finished`
 - `error`
 
-Dla nowych faz gameplay powinien wysyłać odpowiedni komunikat do `Server::sendToAll()` lub `Server::sendToPlayer()`. Wiadomości są dostarczane klientom Qt i telefonom.
+Host wysyła komunikaty faz przez `Server::sendToAll()` lub `Server::sendToPlayer()`. Wiadomości trafiają do klientów Qt i telefonów.
 
 ## Sygnały NETWORK
 
@@ -147,9 +147,9 @@ Dla nowych faz gameplay powinien wysyłać odpowiedni komunikat do `Server::send
 - `playerId` z JSON klienta jest ignorowany/usuwany; identyfikator pochodzi z połączenia lub tokenu.
 - Błędna ramka TCP rozłącza tylko wadliwy socket; nie czyści buforów pozostałych graczy.
 
-## Etap integracji wymagający pozostałych modułów
+## Integracja z interface i gameplay
 
-Nie zmieniono ekranów `Lobby`, `Game`, `JoinRoom` ani klas gameplay. Aby w pełni pokazać QR w lobby, Kacper powinien pobrać `phoneJoinUrl()` i `phoneQrPng()` oraz umieścić je w swoim widoku. Aby włączyć kontry i zagrywki do realnej rozgrywki, Maks powinien obsłużyć `counter_used` i `tactic_selected` w logice hosta oraz emitować komunikaty wynikowe.
+Lobby hosta korzysta z `phoneJoinUrl()` i `phoneQrPng()` i wyświetla je graczom. Ekrany wyboru zagrywki i celu są używane przez klientów desktopowych, a strona mobilna udostępnia odpowiadające im kontrolki. `MainWindow` koordynuje głosowanie, kontrę, wybór zagrywek, pytania, timer i ranking. `GameManager` sprawdza poprawność wyborów i nalicza punkty; efekty zagrywek są przekazywane indywidualnie graczowi będącemu celem.
 
 ## Testowanie
 
@@ -157,9 +157,9 @@ Po zbudowaniu:
 
 1. Uruchom hosta i sprawdź, czy UDP discovery nadal wykrywa pokój.
 2. Uruchom drugi klient Qt – powinien automatycznie połączyć się bez IP/portu.
-3. Na telefonie w tej samej sieci otwórz URL pobrany z `Server::phoneJoinUrl()` (docelowo przez QR w lobby).
+3. Na telefonie w tej samej sieci zeskanuj kod QR wyświetlany w lobby hosta.
 4. Dołącz przez nick, sprawdź czy telefon pojawia się na liście graczy.
-5. Rozpocznij obecną grę i sprawdź odbieranie kategorii, pytań, timera oraz rankingu.
+5. Rozpocznij grę i sprawdź głosowanie, kontrę, wybór zagrywki i celu, pytania, timer oraz ranking.
 6. Wyślij odpowiedź z telefonu i sprawdź, czy host otrzymał ją jako `messageReceived` z właściwym `playerId`.
 7. Opuść pokój na telefonie i sprawdź aktualizację listy graczy.
 

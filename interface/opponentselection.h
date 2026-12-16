@@ -19,6 +19,7 @@ public:
 
     void setOpponents(const QMap<int, QString>& players, int ownId);
     void setSelectedPlay(int playId);
+    void setSelectedPlay(const QString& playName);
     void setTimeRemaining(int sec);
     void resetSelection();
     void lockSelection();

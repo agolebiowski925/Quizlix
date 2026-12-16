@@ -5,6 +5,8 @@
 #include "game.h"
 #include "ui_game.h"
 
+
+#include "responsiveui.h"
 #include <QPushButton>
 #include <QString>
 #include <QVBoxLayout>
@@ -19,6 +21,7 @@ Game::Game(QWidget *parent)
     , ui(new Ui::Game)
 {
     ui->setupUi(this);
+    ResponsiveUi::install(this);
 
     // ------------------------------------------------------------------------
     // PODPIĘCIE PRZYCISKÓW ODPOWIEDZI (A, B, C, D)
@@ -197,6 +200,17 @@ void Game::setQuestion(const Question &question, int questionNumber, int totalQu
 }
 
 // Czyści treść pytania i odpowiedzi z widoku
+void Game::setQuestionTextVisible(bool visible)
+{
+    ui->questionLabel->setVisible(visible);
+}
+
+void Game::setAnswerTextsVisible(bool visible)
+{
+    answerTextsVisible = visible;
+    updateAnswerTexts();
+}
+
 void Game::clearQuestion()
 {
     hideResults();
@@ -361,6 +375,26 @@ void Game::applyHiddenLetters(int lettersCount) {
     }
 }
 
+void Game::applyEveryNthLetter(int step) {
+    if (step < 2 || modifiedAnswers.size() != 4) return;
+    for (int answerIndex = 0; answerIndex < modifiedAnswers.size(); ++answerIndex) {
+        QString value = modifiedAnswers.at(answerIndex);
+        int letterNumber = 0;
+        for (int i = 0; i < value.size(); ++i) {
+            if (value.at(i).isLetter()) {
+                ++letterNumber;
+                if (letterNumber % step == 0) value[i] = QChar('_');
+            }
+        }
+        modifiedAnswers[answerIndex] = value;
+    }
+    if (!activePlayNames.contains("Usunięcie co czwartej litery")) {
+        activePlayNames.append("Usunięcie co czwartej litery");
+    }
+    updateAnswerTexts();
+    updatePlayFeedback();
+}
+
 void Game::resetPlayEffects() {
     requiredClicks = 1;
     currentClicks = 0;
@@ -426,7 +460,8 @@ void Game::applyCoveredAnswers(int charactersCount) {
     updatePlayFeedback();
 }
 
-void Game::updateAnswerTexts() {
+void Game::updateAnswerTexts()
+{
     QPushButton* buttons[] = {
         ui->answerAButton,
         ui->answerBButton,
@@ -434,8 +469,12 @@ void Game::updateAnswerTexts() {
         ui->answerDButton
     };
 
-    for(int i = 0; i < 4; i++) {
-        buttons[i]->setText(modifiedAnswers.value(i));
+    for (int i = 0; i < 4; i++) {
+        if (answerTextsVisible) {
+            buttons[i]->setText(modifiedAnswers.value(i));
+        } else {
+            buttons[i]->setText("");
+        }
     }
 }
 

@@ -1,5 +1,7 @@
 #include "opponentselection.h"
 #include "ui_opponentselection.h"
+
+#include "responsiveui.h"
 #include <QListWidgetItem>
 
 OpponentSelection::OpponentSelection(QWidget *parent)
@@ -7,6 +9,7 @@ OpponentSelection::OpponentSelection(QWidget *parent)
     , ui(new Ui::OpponentSelection)
 {
     ui->setupUi(this);
+    ResponsiveUi::install(this);
 
     connect(ui->opponentsList, &QListWidget::itemSelectionChanged, this, &OpponentSelection::handleSelection);
 
@@ -60,6 +63,10 @@ void OpponentSelection::setSelectedPlay(int playId) {
         break;
     }
 
+    ui->selectedPlayLabel->setText("Wybrana zagrywka: " + playName);
+}
+
+void OpponentSelection::setSelectedPlay(const QString& playName) {
     ui->selectedPlayLabel->setText("Wybrana zagrywka: " + playName);
 }
 

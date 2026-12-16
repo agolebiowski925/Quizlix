@@ -1,6 +1,8 @@
 #include "roundresults.h"
 #include "ui_roundresults.h"
 
+
+#include "responsiveui.h"
 #include <QHeaderView>
 #include <QTableWidgetItem>
 #include <QColor>
@@ -12,6 +14,7 @@ RoundResults::RoundResults(QWidget *parent)
     , ui(new Ui::RoundResults)
 {
     ui->setupUi(this);
+    ResponsiveUi::install(this);
 
     setupTable();
     resetResults();

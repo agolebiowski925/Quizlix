@@ -1,41 +1,18 @@
 #pragma once
 
-// ============================================================================
-// BIBLIOTEKI QT
-// ============================================================================
-
 #include <QByteArray>
 #include <QString>
 
-// ============================================================================
-// KLASA QRCODEGENERATOR – GENEROWANIE KODÓW QR
-// ============================================================================
-
-// Niewielki generator kodów QR w wersji 3-L,
-// przeznaczony do kodowania lokalnych adresów hosta Quizlix.
-// Obsługuje maksymalnie 53 bajty UTF-8, co wystarcza dla adresu IPv4 i portu.
+// Klasa służy do generowania kodów QR.
+// Obsługuje wersję 3-L i tekst UTF-8 o długości do 53 bajtów.
 class QrCodeGenerator
 {
 public:
-    // ------------------------------------------------------------------------
-    // 1. GENEROWANIE KODU QR W FORMACIE PNG
-    // ------------------------------------------------------------------------
-
-    // Generuje kod QR i zwraca go jako dane obrazu PNG.
-    // Parametry:
-    // - text      – tekst lub adres URL do zakodowania,
-    // - scale     – skala pojedynczego modułu kodu QR,
-    // - quietZone – szerokość pustego marginesu wokół kodu QR.
+    // Generuje kod QR w formacie PNG.
+    // scale określa rozmiar kodu, a quietZone szerokość marginesu.
     static QByteArray toPng(const QString& text, int scale = 8, int quietZone = 4);
 
-    // ------------------------------------------------------------------------
-    // 2. GENEROWANIE KODU QR W FORMACIE SVG
-    // ------------------------------------------------------------------------
-
-    // Generuje kod QR i zwraca go jako dane grafiki wektorowej SVG.
-    // Parametry:
-    // - text      – tekst lub adres URL do zakodowania,
-    // - scale     – skala pojedynczego modułu kodu QR,
-    // - quietZone – szerokość pustego marginesu wokół kodu QR.
+    // Generuje kod QR w formacie SVG.
+    // scale określa rozmiar kodu, a quietZone szerokość marginesu.
     static QByteArray toSvg(const QString& text, int scale = 8, int quietZone = 4);
 };

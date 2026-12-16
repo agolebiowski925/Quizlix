@@ -1,5 +1,7 @@
 #include "categoryvote.h"
 #include "ui_categoryvote.h"
+
+#include "responsiveui.h"
 #include <QStyle>
 
 CategoryVote::CategoryVote(QWidget *parent)
@@ -7,6 +9,7 @@ CategoryVote::CategoryVote(QWidget *parent)
     , ui(new Ui::CategoryVote)
 {
     ui->setupUi(this);
+    ResponsiveUi::install(this);
     connect(ui->category1Button, &QPushButton::clicked, this, [this]() {
         handleVote(0);
     });
@@ -24,6 +27,7 @@ CategoryVote::CategoryVote(QWidget *parent)
     });
 
     connect(ui->counterButton, &QPushButton::clicked, this, &CategoryVote::handleCounter);
+
 }
 
 CategoryVote::~CategoryVote()

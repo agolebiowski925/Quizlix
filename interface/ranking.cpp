@@ -5,6 +5,8 @@
 #include "ranking.h"
 #include "ui_ranking.h"
 
+
+#include "responsiveui.h"
 #include <QHeaderView>
 #include <QTableWidgetItem>
 #include <QColor>
@@ -15,6 +17,7 @@ Ranking::Ranking(QWidget *parent)
     , ui(new Ui::Ranking)
 {
     ui->setupUi(this);
+    ResponsiveUi::install(this);
 
     // Podpięcie przycisku powrotu do menu głównego
     connect(ui->pushButton, &QPushButton::clicked,

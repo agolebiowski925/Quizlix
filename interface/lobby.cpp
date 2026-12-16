@@ -5,6 +5,8 @@
 #include "lobby.h"
 #include "ui_lobby.h"
 
+
+#include "responsiveui.h"
 #include <QPushButton>
 #include <QPixmap>
 
@@ -13,6 +15,7 @@ Lobby::Lobby(QWidget *parent)
     , ui(new Ui::Lobby)
 {
     ui->setupUi(this);
+    ResponsiveUi::install(this);
 
     // Podpięcie przycisków rozpoczęcia gry oraz opuszczenia pokoju
     connect(ui->startGameButton, &QPushButton::clicked,

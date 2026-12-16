@@ -1,875 +1,1325 @@
 {
     "categories": [
         {
-            "id": "informatyka",
-            "name": "Informatyka"
+            "id": "kosmos",
+            "name": "Kosmos i tajemnice wszechświata"
         },
         {
-            "id": "matematyka",
-            "name": "Matematyka"
+            "id": "zwierzeta",
+            "name": "Zwierzęta i natura"
         },
         {
-            "id": "geografia",
-            "name": "Geografia"
+            "id": "technologie",
+            "name": "Technologie i wynalazki"
         },
         {
-            "id": "historia",
-            "name": "Historia"
+            "id": "popkultura",
+            "name": "Film, muzyka i popkultura"
         },
         {
-            "id": "nauka",
-            "name": "Nauka"
+            "id": "zaskakujace",
+            "name": "Zaskakujący świat"
         }
     ],
     "questions": [
         {
             "id": 1,
-            "category": "informatyka",
-            "text": "Który kontener w Qt przechowuje listę ciągów znaków?",
-            "answers": ["QMap", "QStringList", "QSet", "QByteArray"],
+            "category": "kosmos",
+            "text": "Która planeta Układu Słonecznego obraca się na boku?",
+            "answers": [
+                "Uran",
+                "Mars",
+                "Wenus",
+                "Merkury"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 2,
+            "category": "kosmos",
+            "text": "Jak nazywa się galaktyka, w której znajduje się Układ Słoneczny?",
+            "answers": [
+                "Andromeda",
+                "Droga Mleczna",
+                "Sombrero",
+                "Trójkąt"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
-            "id": 2,
-            "category": "informatyka",
-            "text": "Co oznacza skrót HTML?",
-            "answers": [
-                "HyperText Markup Language",
-                "HighText Machine Language",
-                "Hyper Transfer Main Link",
-                "Home Tool Markup Language"
-            ],
-            "correctAnswer": 0,
-            "difficulty": "Easy"
-        },
-        {
             "id": 3,
-            "category": "matematyka",
-            "text": "Ile wynosi 12 × 8?",
-            "answers": ["86", "94", "96", "108"],
+            "category": "kosmos",
+            "text": "Która planeta ma najbardziej rozpoznawalne pierścienie?",
+            "answers": [
+                "Jowisz",
+                "Neptun",
+                "Saturn",
+                "Uran"
+            ],
             "correctAnswer": 2,
             "difficulty": "Easy"
         },
         {
             "id": 4,
-            "category": "matematyka",
-            "text": "Ile wynosi pierwiastek kwadratowy z 144?",
-            "answers": ["10", "11", "12", "14"],
+            "category": "kosmos",
+            "text": "Co jest gwiazdą najbliższą Ziemi?",
+            "answers": [
+                "Syriusz",
+                "Proxima Centauri",
+                "Słońce",
+                "Wega"
+            ],
             "correctAnswer": 2,
             "difficulty": "Easy"
         },
         {
             "id": 5,
-            "category": "geografia",
-            "text": "Jaka jest stolica Polski?",
-            "answers": ["Kraków", "Gdańsk", "Warszawa", "Wrocław"],
-            "correctAnswer": 2,
+            "category": "kosmos",
+            "text": "Jak nazywa się zjawisko, gdy Księżyc całkowicie zasłania Słońce?",
+            "answers": [
+                "Zaćmienie Księżyca",
+                "Zaćmienie Słońca",
+                "Przesilenie",
+                "Tranzyt Wenus"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 6,
-            "category": "geografia",
-            "text": "Który ocean jest największy?",
-            "answers": ["Atlantycki", "Spokojny", "Indyjski", "Arktyczny"],
-            "correctAnswer": 1,
-            "difficulty": "Easy"
+            "category": "kosmos",
+            "text": "Który obiekt jest pozostałością po wybuchu masywnej gwiazdy?",
+            "answers": [
+                "Kometa",
+                "Mgławica planetarna",
+                "Supernowa",
+                "Planetoida"
+            ],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
         },
         {
             "id": 7,
-            "category": "historia",
-            "text": "W którym roku odbył się chrzest Polski?",
-            "answers": ["966", "1000", "1025", "1410"],
-            "correctAnswer": 0,
+            "category": "kosmos",
+            "text": "Ile trwa mniej więcej jeden obrót Ziemi wokół własnej osi?",
+            "answers": [
+                "12 godzin",
+                "24 godziny",
+                "30 dni",
+                "365 dni"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 8,
-            "category": "historia",
-            "text": "W którym roku rozpoczęła się II wojna światowa?",
-            "answers": ["1914", "1939", "1941", "1945"],
-            "correctAnswer": 1,
-            "difficulty": "Easy"
+            "category": "kosmos",
+            "text": "Jak nazywa się naturalny satelita Marsa?",
+            "answers": [
+                "Europa",
+                "Tytan",
+                "Fobos",
+                "Tryton"
+            ],
+            "correctAnswer": 2,
+            "difficulty": "Medium"
         },
         {
             "id": 9,
-            "category": "nauka",
-            "text": "Która planeta jest najbliżej Słońca?",
-            "answers": ["Wenus", "Mars", "Merkury", "Jowisz"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
+            "category": "kosmos",
+            "text": "Co oznacza rok świetlny?",
+            "answers": [
+                "Czas podróży światła przez rok",
+                "Odległość, którą światło pokonuje w rok",
+                "Jasność gwiazdy",
+                "Wiek gwiazdy"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
         },
         {
             "id": 10,
-            "category": "nauka",
-            "text": "Jaki symbol chemiczny ma tlen?",
-            "answers": ["O", "T", "Ox", "Tl"],
-            "correctAnswer": 0,
+            "category": "kosmos",
+            "text": "Która planeta jest znana z Wielkiej Czerwonej Plamy?",
+            "answers": [
+                "Mars",
+                "Jowisz",
+                "Saturn",
+                "Wenus"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 11,
-            "category": "informatyka",
-            "text": "Jaka jest złożoność czasowa wyszukiwania binarnego w posortowanej tablicy?",
-            "answers": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+            "category": "kosmos",
+            "text": "Jak nazywa się granica, zza której nic – nawet światło – nie może uciec z czarnej dziury?",
+            "answers": [
+                "Horyzont zdarzeń",
+                "Pas Kuipera",
+                "Punkt Lagrange’a",
+                "Fotosfera"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Hard"
+        },
+        {
+            "id": 12,
+            "category": "kosmos",
+            "text": "Który teleskop kosmiczny jest następcą Hubble’a i obserwuje głównie w podczerwieni?",
+            "answers": [
+                "Kepler",
+                "James Webb",
+                "Chandra",
+                "Spitzer"
+            ],
             "correctAnswer": 1,
             "difficulty": "Medium"
         },
         {
-            "id": 12,
-            "category": "informatyka",
-            "text": "Który protokół działa na domyślnym porcie 443?",
-            "answers": ["FTP", "SSH", "HTTPS", "SMTP"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
-        },
-        {
             "id": 13,
-            "category": "informatyka",
-            "text": "Co robi wskaźnik inteligentny std::unique_ptr w C++?",
+            "category": "kosmos",
+            "text": "Która planeta ma najkrótszy rok, czyli obiega Słońce najszybciej?",
             "answers": [
-                "Zlicza referencje wielu właścicieli",
-                "Zapewnia wyłączną własność obiektu",
-                "Zwalnia pamięć co 100 ms",
-                "Zamienia wskaźnik na referencję"
+                "Wenus",
+                "Ziemia",
+                "Merkury",
+                "Mars"
             ],
-            "correctAnswer": 1,
+            "correctAnswer": 2,
             "difficulty": "Medium"
         },
         {
             "id": 14,
-            "category": "informatyka",
-            "text": "Jaka struktura danych działa według zasady LIFO?",
-            "answers": ["Kolejka", "Stos", "Drzewo binarne", "Tablica haszująca"],
+            "category": "kosmos",
+            "text": "Co najczęściej tworzy ogon komety, gdy zbliża się ona do Słońca?",
+            "answers": [
+                "Stopiony metal",
+                "Gaz i pył uwalniane z lodowego jądra",
+                "Fragmenty planet",
+                "Promienie gamma"
+            ],
             "correctAnswer": 1,
-            "difficulty": "Easy"
+            "difficulty": "Medium"
         },
         {
             "id": 15,
-            "category": "informatyka",
-            "text": "Która metoda protokołu HTTP służy głównie do częściowej modyfikacji zasobu?",
-            "answers": ["GET", "HEAD", "PATCH", "TRACE"],
-            "correctAnswer": 2,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 16,
-            "category": "informatyka",
-            "text": "W systemie binarnym liczba 1010 odpowiada liczbie dziesiętnej:",
-            "answers": ["8", "10", "12", "14"],
-            "correctAnswer": 1,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 17,
-            "category": "informatyka",
-            "text": "Co oznacza skrót SQL?",
+            "category": "kosmos",
+            "text": "Jak nazywa się punkt na orbicie, w którym obiekt jest najbliżej Słońca?",
             "answers": [
-                "Structured Query Language",
-                "Simple Question Logic",
-                "System Queue List",
-                "Standard Quantized Link"
-            ],
-            "correctAnswer": 0,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 18,
-            "category": "informatyka",
-            "text": "Który algorytm sortowania ma najgorszy przypadek O(n^2), ale średnio O(n log n)?",
-            "answers": ["Counting sort", "Quick sort", "Radix sort", "Bucket sort"],
-            "correctAnswer": 1,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 19,
-            "category": "informatyka",
-            "text": "Czym jest deadlock (zakleszczenie) w programowaniu wielowątkowym?",
-            "answers": [
-                "Wyciekiem pamięci na stercie",
-                "Wzajemnym oczekiwaniem wątków na zasoby, które blokują",
-                "Przepełnieniem stosu rekurencji",
-                "Zbyt częstym wywoływaniem konstruktora"
-            ],
-            "correctAnswer": 1,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 20,
-            "category": "informatyka",
-            "text": "Jaki wzorzec projektowy gwarantuje istnienie tylko jednej instancji klasy?",
-            "answers": ["Fabryka", "Obserwator", "Singleton", "Dekorator"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 21,
-            "category": "informatyka",
-            "text": "Który mechanizm w Qt umożliwia luźne powiązanie obiektów bez bezpośrednich wskaźników?",
-            "answers": [
-                "Sygnały i sloty",
-                "Makro Q_UNUSED",
-                "Klasa QElapsedTimer",
-                "Kontener QCache"
-            ],
-            "correctAnswer": 0,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 22,
-            "category": "informatyka",
-            "text": "Co oznacza termin 'undefined behavior' w C++?",
-            "answers": [
-                "Błąd składni wykrywany zawsze przez kompilator",
-                "Sytuację, dla której standard C++ nie narzuca zachowania",
-                "Wyjątek rzucany przez operator new",
-                "Zmienną zainicjalizowaną zerem"
+                "Aphelium",
+                "Peryhelium",
+                "Perigeum",
+                "Zenit"
             ],
             "correctAnswer": 1,
             "difficulty": "Hard"
         },
         {
-            "id": 23,
-            "category": "informatyka",
-            "text": "Która warstwa modelu OSI odpowiada za routing pakietów między sieciami?",
-            "answers": ["Warstwa fizyczna", "Warstwa łącza danych", "Warstwa sieciowa", "Warstwa prezentacji"],
+            "id": 16,
+            "category": "kosmos",
+            "text": "Który księżyc Saturna ma jeziora ciekłych węglowodorów?",
+            "answers": [
+                "Europa",
+                "Ganimedes",
+                "Tytan",
+                "Io"
+            ],
             "correctAnswer": 2,
-            "difficulty": "Medium"
+            "difficulty": "Hard"
         },
         {
-            "id": 24,
-            "category": "informatyka",
-            "text": "Co robi polecenie 'git rebase'?",
+            "id": 17,
+            "category": "kosmos",
+            "text": "Jak nazywa się zjawisko, w którym światło odległych galaktyk przesuwa się ku czerwieni wskutek rozszerzania Wszechświata?",
             "answers": [
-                "Usuwa zdalne repozytorium",
-                "Przenosi bazę bieżącej gałęzi na inny commit",
-                "Czyści katalog roboczy z plików untracked",
-                "Tworzy nowy tag w repozytorium"
+                "Efekt Dopplera",
+                "Przesunięcie ku czerwieni",
+                "Dyfrakcja",
+                "Polaryzacja"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Hard"
+        },
+        {
+            "id": 18,
+            "category": "kosmos",
+            "text": "Która planeta jest najgorętsza w Układzie Słonecznym?",
+            "answers": [
+                "Merkury",
+                "Wenus",
+                "Mars",
+                "Jowisz"
             ],
             "correctAnswer": 1,
             "difficulty": "Medium"
         },
         {
-            "id": 25,
-            "category": "informatyka",
-            "text": "Jaka jest różnica między TCP a UDP?",
+            "id": 19,
+            "category": "kosmos",
+            "text": "Jak nazywa się pas małych ciał niebieskich między orbitami Marsa i Jowisza?",
             "answers": [
-                "UDP jest połączeniowy, a TCP bezpołączeniowy",
-                "TCP zapewnia niezawodność i kolejność pakietów, UDP nie",
-                "TCP działa tylko w sieci lokalnej",
-                "UDP szyfruje ruch algorytmem AES"
+                "Pas Kuipera",
+                "Pas planetoid",
+                "Obłok Oorta",
+                "Pierścień F"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 20,
+            "category": "kosmos",
+            "text": "Co mierzy jednostka parsek?",
+            "answers": [
+                "Czas",
+                "Odległość astronomiczną",
+                "Jasność",
+                "Temperaturę gwiazdy"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Hard"
+        },
+        {
+            "id": 21,
+            "category": "zwierzeta",
+            "text": "Ile serc ma ośmiornica?",
+            "answers": [
+                "Jedno",
+                "Dwa",
+                "Trzy",
+                "Cztery"
+            ],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 22,
+            "category": "zwierzeta",
+            "text": "Które zwierzę jest największym znanym obecnie zwierzęciem na Ziemi?",
+            "answers": [
+                "Słoń afrykański",
+                "Płetwal błękitny",
+                "Rekin wielorybi",
+                "Kałamarnica olbrzymia"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 23,
+            "category": "zwierzeta",
+            "text": "Jak nazywa się grupa wilków?",
+            "answers": [
+                "Stado",
+                "Wataha",
+                "Banda",
+                "Kolonia"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 24,
+            "category": "zwierzeta",
+            "text": "Który ptak potrafi zawisać w powietrzu i latać do tyłu?",
+            "answers": [
+                "Orzeł",
+                "Koliber",
+                "Albatros",
+                "Sokół"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 25,
+            "category": "zwierzeta",
+            "text": "Czy nietoperze są ślepe?",
+            "answers": [
+                "Tak, całkowicie",
+                "Nie, widzą, a dodatkowo używają echolokacji",
+                "Widzą tylko w dzień",
+                "Widzą wyłącznie w podczerwieni"
             ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 26,
-            "category": "informatyka",
-            "text": "Które słowo kluczowe w C++ wymusza sprawdzenie nadpisania metody wirtualnej w czasie kompilacji?",
-            "answers": ["mutable", "override", "explicit", "volatile"],
+            "category": "zwierzeta",
+            "text": "Które zwierzę ma odciski palców bardzo podobne do ludzkich?",
+            "answers": [
+                "Koala",
+                "Żyrafa",
+                "Pingwin",
+                "Krokodyl"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 27,
+            "category": "zwierzeta",
+            "text": "Jak nazywa się zmiana ubarwienia i wzoru skóry kameleona?",
+            "answers": [
+                "Kamuflaż",
+                "Linienie",
+                "Hibernacja",
+                "Metamorfoza"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 28,
+            "category": "zwierzeta",
+            "text": "Który ssak składa jaja?",
+            "answers": [
+                "Delfin",
+                "Dziobak",
+                "Nietoperz",
+                "Koala"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 29,
+            "category": "zwierzeta",
+            "text": "Jak oddychają dorosłe żaby?",
+            "answers": [
+                "Wyłącznie skrzelami",
+                "Płucami i przez skórę",
+                "Wyłącznie skórą",
+                "Przez pióra"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 30,
+            "category": "zwierzeta",
+            "text": "Które zwierzę jest symbolem Australii i ma torbę na młode?",
+            "answers": [
+                "Lemur",
+                "Kangur",
+                "Lama",
+                "Panda"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
-            "id": 27,
-            "category": "informatyka",
-            "text": "Czym jest normalizacja bazy danych do 3. postaci normalnej (3NF)?",
+            "id": 31,
+            "category": "zwierzeta",
+            "text": "Jak nazywa się największy gatunek pingwina?",
             "answers": [
-                "Szyfrowaniem kolumn kluczem publicznym",
-                "Eliminacją zależności przechodnich atrybutów niekluczowych od klucza głównego",
-                "Podziałem bazy na pliki JSON",
-                "Usunięciem wszystkich kluczy obcych"
+                "Pingwin królewski",
+                "Pingwin cesarski",
+                "Pingwin Adeli",
+                "Pingwin przylądkowy"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 32,
+            "category": "zwierzeta",
+            "text": "Który owad potrafi rozpoznawać ludzkie twarze?",
+            "answers": [
+                "Mucha domowa",
+                "Pszczoła miodna",
+                "Komar",
+                "Mrówka faraona"
             ],
             "correctAnswer": 1,
             "difficulty": "Hard"
         },
         {
-            "id": 28,
-            "category": "informatyka",
-            "text": "Jaki jest wynik wyrażenia logicznego !(true && false) || false?",
-            "answers": ["true", "false", "0", "błąd kompilacji"],
-            "correctAnswer": 0,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 29,
-            "category": "informatyka",
-            "text": "Który algorytm służy do znajdowania najkrótszej ścieżki w grafie o nieujemnych wagach?",
-            "answers": ["Algorytm Dijkstry", "Algorytm Prima", "Przeszukiwanie wszerz dla drzew", "Sortowanie topologiczne"],
-            "correctAnswer": 0,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 30,
-            "category": "informatyka",
-            "text": "Co oznacza skrót RAII w C++?",
-            "answers": [
-                "Random Access Iterator Interface",
-                "Resource Acquisition Is Initialization",
-                "Runtime Array Index Inspection",
-                "Remote API Invocation Interface"
-            ],
-            "correctAnswer": 1,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 31,
-            "category": "matematyka",
-            "text": "Ile wynosi 15% z 200?",
-            "answers": ["20", "25", "30", "35"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 32,
-            "category": "matematyka",
-            "text": "Ile wynosi 7! (silnia z 7)?",
-            "answers": ["720", "1440", "5040", "40320"],
-            "correctAnswer": 2,
-            "difficulty": "Medium"
-        },
-        {
             "id": 33,
-            "category": "matematyka",
-            "text": "Jaka jest pochodna funkcji f(x) = x^3?",
-            "answers": ["x^2", "3x^2", "3x", "x^4 / 4"],
+            "category": "zwierzeta",
+            "text": "Po co flamingi mają różowe upierzenie?",
+            "answers": [
+                "To ich naturalny kolor od urodzenia",
+                "Barwniki pochodzą z pokarmu",
+                "Zabarwia je słona woda",
+                "To efekt odbicia nieba"
+            ],
             "correctAnswer": 1,
             "difficulty": "Medium"
         },
         {
             "id": 34,
-            "category": "matematyka",
-            "text": "Ile wynosi suma kątów wewnętrznych w trójkącie na płaszczyźnie euklidesowej?",
-            "answers": ["90°", "180°", "270°", "360°"],
+            "category": "zwierzeta",
+            "text": "Jak nazywa się okres zimowego spowolnienia aktywności u niektórych zwierząt?",
+            "answers": [
+                "Migracja",
+                "Hibernacja",
+                "Linienie",
+                "Ruja"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 35,
-            "category": "matematyka",
-            "text": "Która z podanych liczb jest liczbą pierwszą?",
-            "answers": ["21", "27", "29", "33"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
+            "category": "zwierzeta",
+            "text": "Które zwierzę ma niebieską krew?",
+            "answers": [
+                "Koń",
+                "Ośmiornica",
+                "Żaba",
+                "Dzięcioł"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
         },
         {
             "id": 36,
-            "category": "matematyka",
-            "text": "Ile wynosi logarytm dziesiętny z 1000?",
-            "answers": ["2", "3", "4", "10"],
+            "category": "zwierzeta",
+            "text": "Jak nazywa się nauka zajmująca się grzybami?",
+            "answers": [
+                "Botanika",
+                "Mykologia",
+                "Entomologia",
+                "Ornitologia"
+            ],
             "correctAnswer": 1,
-            "difficulty": "Easy"
+            "difficulty": "Hard"
         },
         {
             "id": 37,
-            "category": "matematyka",
-            "text": "Jaki jest wzór na pole koła o promieniu r?",
-            "answers": ["2πr", "πr^2", "πd", "0.5πr^2"],
-            "correctAnswer": 1,
+            "category": "zwierzeta",
+            "text": "Który ssak potrafi używać echolokacji?",
+            "answers": [
+                "Delfin",
+                "Żyrafa",
+                "Jeż",
+                "Wiewiórka"
+            ],
+            "correctAnswer": 0,
             "difficulty": "Easy"
         },
         {
             "id": 38,
-            "category": "matematyka",
-            "text": "Ile wynosi 2^10?",
-            "answers": ["512", "1000", "1024", "2048"],
-            "correctAnswer": 2,
+            "category": "zwierzeta",
+            "text": "Ile nóg ma dorosły owad?",
+            "answers": [
+                "Sześć",
+                "Osiem",
+                "Dziesięć",
+                "Dwanaście"
+            ],
+            "correctAnswer": 0,
             "difficulty": "Easy"
         },
         {
             "id": 39,
-            "category": "matematyka",
-            "text": "Ile wynosi wartość sin(90°)?",
-            "answers": ["0", "0.5", "1", "-1"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
+            "category": "zwierzeta",
+            "text": "Które zwierzę słynie z niezwykle długiej migracji z Arktyki na Antarktykę?",
+            "answers": [
+                "Rybitwa popielata",
+                "Bocian biały",
+                "Puchacz",
+                "Pelikан"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Hard"
         },
         {
             "id": 40,
-            "category": "matematyka",
-            "text": "Jaki jest kolejny wyraz ciągu Fibonacciego: 1, 1, 2, 3, 5, 8, 13, ...?",
-            "answers": ["18", "20", "21", "24"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
+            "category": "zwierzeta",
+            "text": "Jak nazywa się nauka o ptakach?",
+            "answers": [
+                "Herpetologia",
+                "Ornitologia",
+                "Ichtiologia",
+                "Entomologia"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
         },
         {
             "id": 41,
-            "category": "matematyka",
-            "text": "Ile wynosi wartość bezwzględna z -17?",
-            "answers": ["-17", "0", "17", "34"],
-            "correctAnswer": 2,
+            "category": "technologie",
+            "text": "Co oznacza skrót GPS?",
+            "answers": [
+                "Global Positioning System",
+                "General Phone Signal",
+                "Geographic Personal Server",
+                "Global Program Software"
+            ],
+            "correctAnswer": 0,
             "difficulty": "Easy"
         },
         {
             "id": 42,
-            "category": "matematyka",
-            "text": "Jak nazywa się trójkąt mający wszystkie boki równej długości?",
-            "answers": ["Równoramienny", "Równoboczny", "Prostokątny", "Rozwartokątny"],
+            "category": "technologie",
+            "text": "Która firma stworzyła system Android?",
+            "answers": [
+                "Apple",
+                "Google",
+                "Microsoft",
+                "Nokia"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 43,
-            "category": "matematyka",
-            "text": "Ile wynosi 3/4 + 1/2?",
-            "answers": ["4/6", "1", "5/4", "3/2"],
-            "correctAnswer": 2,
+            "category": "technologie",
+            "text": "Do czego służy kod QR?",
+            "answers": [
+                "Do kompresji filmów",
+                "Do szybkiego odczytu zakodowanych informacji",
+                "Do zwiększania zasięgu Wi-Fi",
+                "Do ładowania baterii"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 44,
-            "category": "matematyka",
-            "text": "Ile wynosi całka nieoznaczona ∫ 2x dx?",
-            "answers": ["x^2 + C", "2x^2 + C", "x + C", "0.5x^2 + C"],
+            "category": "technologie",
+            "text": "Kto jest uznawany za wynalazcę telefonu?",
+            "answers": [
+                "Thomas Edison",
+                "Alexander Graham Bell",
+                "Nikola Tesla",
+                "Guglielmo Marconi"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 45,
+            "category": "technologie",
+            "text": "Co oznacza skrót USB?",
+            "answers": [
+                "Universal Serial Bus",
+                "United System Board",
+                "User Storage Base",
+                "Universal Signal Band"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 46,
+            "category": "technologie",
+            "text": "Który z tych nośników zwykle nie ma ruchomych części?",
+            "answers": [
+                "Dysk HDD",
+                "Dysk SSD",
+                "Napęd DVD",
+                "Dyskietka"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 47,
+            "category": "technologie",
+            "text": "Co mierzy jednostka gigaherc (GHz) w procesorze?",
+            "answers": [
+                "Pojemność pamięci",
+                "Częstotliwość taktowania",
+                "Temperaturę",
+                "Prędkość internetu"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 48,
+            "category": "technologie",
+            "text": "Jak nazywa się technologia płatności zbliżeniowych używana m.in. w kartach?",
+            "answers": [
+                "NFC",
+                "VGA",
+                "FTP",
+                "BIOS"
+            ],
             "correctAnswer": 0,
             "difficulty": "Medium"
         },
         {
-            "id": 45,
-            "category": "matematyka",
-            "text": "Ile wynosi symbol Newtona (5 po 2)?",
-            "answers": ["5", "10", "15", "20"],
-            "correctAnswer": 1,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 46,
-            "category": "matematyka",
-            "text": "Jaka jest liczba przekątnych sześciokąta wypukłego?",
-            "answers": ["6", "9", "12", "15"],
-            "correctAnswer": 1,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 47,
-            "category": "matematyka",
-            "text": "Dla jakich x funkcja liniowa f(x) = -2x + 6 przyjmuje wartość 0?",
-            "answers": ["x = -3", "x = 2", "x = 3", "x = 6"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 48,
-            "category": "matematyka",
-            "text": "Ile wynosi objętość sześcianu o krawędzi długości 4 cm?",
-            "answers": ["16 cm³", "24 cm³", "48 cm³", "64 cm³"],
-            "correctAnswer": 3,
-            "difficulty": "Easy"
-        },
-        {
             "id": 49,
-            "category": "matematyka",
-            "text": "Co oznacza symbol '∀' w logice matematycznej?",
-            "answers": ["Istnieje", "Dla każdego", "Należy do", "Równoważne"],
-            "correctAnswer": 1,
-            "difficulty": "Hard"
+            "category": "technologie",
+            "text": "Co oznacza CAPTCHA na stronach internetowych?",
+            "answers": [
+                "Test odróżniający człowieka od automatu",
+                "Sposób szyfrowania dysku",
+                "Format obrazu",
+                "Protokół poczty"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Medium"
         },
         {
             "id": 50,
-            "category": "matematyka",
-            "text": "Ile wynosi najmniejsza wspólna wielokrotność (NWW) liczb 6 i 8?",
-            "answers": ["2", "12", "24", "48"],
-            "correctAnswer": 2,
+            "category": "technologie",
+            "text": "Który wynalazek umożliwił masowe kopiowanie tekstów w Europie w XV wieku?",
+            "answers": [
+                "Telegraf",
+                "Prasa drukarska",
+                "Telefon",
+                "Maszyna parowa"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 51,
-            "category": "geografia",
-            "text": "Jaka jest najdłuższa rzeka w Polsce?",
-            "answers": ["Odra", "Wisła", "Warta", "Bug"],
+            "category": "technologie",
+            "text": "Jak nazywał się pierwszy sztuczny satelita Ziemi?",
+            "answers": [
+                "Apollo 1",
+                "Sputnik 1",
+                "Explorer 1",
+                "Vostok 1"
+            ],
             "correctAnswer": 1,
-            "difficulty": "Easy"
+            "difficulty": "Medium"
         },
         {
             "id": 52,
-            "category": "geografia",
-            "text": "Jaki jest najwyższy szczyt Ziemi?",
-            "answers": ["K2", "Mont Blanc", "Mount Everest", "Kilimandżaro"],
-            "correctAnswer": 2,
+            "category": "technologie",
+            "text": "Co jest głównym zadaniem zapory sieciowej (firewalla)?",
+            "answers": [
+                "Przyspieszanie procesora",
+                "Kontrolowanie ruchu sieciowego",
+                "Naprawianie ekranu",
+                "Tworzenie kopii zdjęć"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 53,
-            "category": "geografia",
-            "text": "Jaka jest stolica Japonii?",
-            "answers": ["Kioto", "Osaka", "Tokio", "Nagoja"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 54,
-            "category": "geografia",
-            "text": "Który kontynent jest najmniejszy pod względem powierzchni?",
-            "answers": ["Europa", "Australia", "Antarktyda", "Ameryka Południowa"],
-            "correctAnswer": 1,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 55,
-            "category": "geografia",
-            "text": "Nad jakim morzem leży Gdańsk?",
-            "answers": ["Nad Morzem Północnym", "Nad Bałtykiem", "Nad Morzem Czarnym", "Nad Morzem Śródziemnym"],
-            "correctAnswer": 1,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 56,
-            "category": "geografia",
-            "text": "Który kraj ma najdłuższą linię brzegową na świecie?",
-            "answers": ["Rosja", "Indonezja", "Kanada", "Norwegia"],
-            "correctAnswer": 2,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 57,
-            "category": "geografia",
-            "text": "Jaka jest stolica Kanady?",
-            "answers": ["Toronto", "Vancouver", "Montreal", "Ottawa"],
-            "correctAnswer": 3,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 58,
-            "category": "geografia",
-            "text": "Przez które miasto przepływa Sekwana?",
-            "answers": ["Londyn", "Paryż", "Madryt", "Rzym"],
-            "correctAnswer": 1,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 59,
-            "category": "geografia",
-            "text": "Jak nazywa się największa gorąca pustynia na świecie?",
-            "answers": ["Gobi", "Kalahari", "Sahara", "Atakama"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 60,
-            "category": "geografia",
-            "text": "Które państwo leży zarówno w Europie, jak i w Azji?",
-            "answers": ["Turcja", "Hiszpania", "Portugalia", "Szwecja"],
+            "category": "technologie",
+            "text": "Która technologia pozwala urządzeniom komunikować się na bardzo krótką odległość, np. przy parowaniu akcesoriów?",
+            "answers": [
+                "Bluetooth",
+                "HDMI",
+                "Ethernet",
+                "SATA"
+            ],
             "correctAnswer": 0,
             "difficulty": "Easy"
         },
         {
+            "id": 54,
+            "category": "technologie",
+            "text": "Kto zaprojektował World Wide Web?",
+            "answers": [
+                "Alan Turing",
+                "Tim Berners-Lee",
+                "Steve Jobs",
+                "Linus Torvalds"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 55,
+            "category": "technologie",
+            "text": "Jak nazywa się błąd polegający na podszywaniu się pod zaufaną stronę lub osobę w celu wyłudzenia danych?",
+            "answers": [
+                "Phishing",
+                "Rendering",
+                "Overclocking",
+                "Caching"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 56,
+            "category": "technologie",
+            "text": "Co oznacza termin „open source”?",
+            "answers": [
+                "Oprogramowanie dostępne wyłącznie za opłatą",
+                "Oprogramowanie z publicznie dostępnym kodem źródłowym",
+                "Program bez interfejsu",
+                "Program działający bez internetu"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 57,
+            "category": "technologie",
+            "text": "Który z tych języków powstał jako język do tworzenia stron internetowych po stronie przeglądarki?",
+            "answers": [
+                "JavaScript",
+                "SQL",
+                "C",
+                "Bash"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 58,
+            "category": "technologie",
+            "text": "Jak nazywa się urządzenie, które zamienia sygnał cyfrowy na analogowy i odwrotnie?",
+            "answers": [
+                "Router",
+                "Modem",
+                "Switch",
+                "Repeater"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 59,
+            "category": "technologie",
+            "text": "Co oznacza skrót AI w języku angielskim?",
+            "answers": [
+                "Automated Internet",
+                "Artificial Intelligence",
+                "Advanced Interface",
+                "Applied Information"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 60,
+            "category": "technologie",
+            "text": "Który protokół jest najczęściej używany do bezpiecznego przeglądania stron WWW?",
+            "answers": [
+                "HTTP",
+                "HTTPS",
+                "Telnet",
+                "FTP"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
             "id": 61,
-            "category": "geografia",
-            "text": "Jaka jest najgłębsza znana głębia oceaniczna na Ziemi?",
-            "answers": ["Rów Portorykański", "Rów Mariański", "Rów Kurylski", "Rów Filipiński"],
-            "correctAnswer": 1,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 62,
-            "category": "geografia",
-            "text": "Jaka jest stolica Australii?",
-            "answers": ["Sydney", "Melbourne", "Canberra", "Perth"],
-            "correctAnswer": 2,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 63,
-            "category": "geografia",
-            "text": "Który cieśniną oddzielona jest Europa od Afryki w najwęższym miejscu?",
-            "answers": ["Cieśniną Bosfor", "Cieśniną Gibraltarską", "Cieśniną Kaletańską", "Cieśniną Ormuz"],
-            "correctAnswer": 1,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 64,
-            "category": "geografia",
-            "text": "Jaki jest najwyższy szczyt Tatr?",
-            "answers": ["Kasprowy Wierch", "Kościelec", "Rysy", "Giewont"],
+            "category": "popkultura",
+            "text": "Jak nazywa się szkoła magii, do której uczęszcza Harry Potter?",
+            "answers": [
+                "Beauxbatons",
+                "Durmstrang",
+                "Hogwart",
+                "Ilvermorny"
+            ],
             "correctAnswer": 2,
             "difficulty": "Easy"
         },
         {
+            "id": 62,
+            "category": "popkultura",
+            "text": "W którym fikcyjnym mieście mieszka Batman?",
+            "answers": [
+                "Metropolis",
+                "Gotham City",
+                "Central City",
+                "Star City"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 63,
+            "category": "popkultura",
+            "text": "Jak ma na imię kowboj z filmu „Toy Story”?",
+            "answers": [
+                "Buzz",
+                "Andy",
+                "Chudy (Woody)",
+                "Rex"
+            ],
+            "correctAnswer": 2,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 64,
+            "category": "popkultura",
+            "text": "Który zespół nagrał przebój „Bohemian Rhapsody”?",
+            "answers": [
+                "The Beatles",
+                "Queen",
+                "ABBA",
+                "The Rolling Stones"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
+        },
+        {
             "id": 65,
-            "category": "geografia",
-            "text": "Które jezioro jest największym jeziorem w Polsce?",
-            "answers": ["Mamry", "Śniardwy", "Łebsko", "Miedwie"],
+            "category": "popkultura",
+            "text": "Jak nazywa się zielony ogr z popularnej serii filmów animowanych?",
+            "answers": [
+                "Fiona",
+                "Shrek",
+                "Osioł",
+                "Lord Farquaad"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 66,
-            "category": "geografia",
-            "text": "W jakim kraju znajduje się Machu Picchu?",
-            "answers": ["Chile", "Boliwia", "Peru", "Ekwador"],
-            "correctAnswer": 2,
+            "category": "popkultura",
+            "text": "W jakim uniwersum występuje postać Darth Vader?",
+            "answers": [
+                "Star Trek",
+                "Gwiezdne wojny",
+                "Władca Pierścieni",
+                "Matrix"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 67,
-            "category": "geografia",
-            "text": "Która rzeka przepływa przez Kair?",
-            "answers": ["Eufrat", "Nil", "Tygrys", "Jordan"],
+            "category": "popkultura",
+            "text": "Jak nazywa się fikcyjny kontynent, na którym rozgrywa się większość akcji „Gry o tron”?",
+            "answers": [
+                "Śródziemie",
+                "Westeros",
+                "Narnia",
+                "Panem"
+            ],
             "correctAnswer": 1,
-            "difficulty": "Easy"
+            "difficulty": "Medium"
         },
         {
             "id": 68,
-            "category": "geografia",
-            "text": "Jaki jest najmniejszy kraj świata pod względem powierzchni?",
-            "answers": ["Monako", "San Marino", "Watykan", "Liechtenstein"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
+            "category": "popkultura",
+            "text": "Która artystka nagrała album „1989”?",
+            "answers": [
+                "Adele",
+                "Taylor Swift",
+                "Beyoncé",
+                "Rihanna"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
         },
         {
             "id": 69,
-            "category": "geografia",
-            "text": "Które pasmo górskie oddziela Europę od Azji w jej wschodniej części?",
-            "answers": ["Karpaty", "Alpy", "Ural", "Kaukaz"],
-            "correctAnswer": 2,
-            "difficulty": "Medium"
+            "category": "popkultura",
+            "text": "Jak nazywa się detektyw stworzony przez Arthura Conana Doyle’a?",
+            "answers": [
+                "Hercule Poirot",
+                "Sherlock Holmes",
+                "Philip Marlowe",
+                "Jules Maigret"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
         },
         {
             "id": 70,
-            "category": "geografia",
-            "text": "Jaka jest stolica Brazylii?",
-            "answers": ["Rio de Janeiro", "São Paulo", "Brasília", "Salvador"],
+            "category": "popkultura",
+            "text": "W którym filmie pojawia się postać Jacka Sparrowa?",
+            "answers": [
+                "Piraci z Karaibów",
+                "Indiana Jones",
+                "Mumia",
+                "Titanic"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 71,
+            "category": "popkultura",
+            "text": "Jak nazywa się metalowy szkieletowy bohater z serii „Terminator” oznaczany jako T-800?",
+            "answers": [
+                "Robocop",
+                "Terminator",
+                "Predator",
+                "Bishop"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 72,
+            "category": "popkultura",
+            "text": "Który kompozytor stworzył muzykę do baletu „Jezioro łabędzie”?",
+            "answers": [
+                "Mozart",
+                "Chopin",
+                "Piotr Czajkowski",
+                "Bach"
+            ],
             "correctAnswer": 2,
             "difficulty": "Medium"
         },
         {
-            "id": 71,
-            "category": "historia",
-            "text": "W którym roku odbyła się bitwa pod Grunwaldem?",
-            "answers": ["1385", "1410", "1466", "1525"],
-            "correctAnswer": 1,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 72,
-            "category": "historia",
-            "text": "Kto był pierwszym królem Polski?",
-            "answers": ["Mieszko I", "Bolesław I Chrobry", "Kazimierz Odnowiciel", "Władysław Łokietek"],
-            "correctAnswer": 1,
-            "difficulty": "Easy"
-        },
-        {
             "id": 73,
-            "category": "historia",
-            "text": "W którym roku uchwalono Konstytucję 3 maja?",
-            "answers": ["1772", "1791", "1795", "1807"],
+            "category": "popkultura",
+            "text": "Jak nazywa się kraina, do której trafia Alicja po przejściu przez króliczą norę?",
+            "answers": [
+                "Narnia",
+                "Kraina Czarów",
+                "Oz",
+                "Neverland"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 74,
-            "category": "historia",
-            "text": "Kiedy wylądowano na Księżycu podczas misji Apollo 11?",
-            "answers": ["1965", "1969", "1971", "1973"],
+            "category": "popkultura",
+            "text": "Który aktor wcielił się w Jacka w filmie „Titanic” z 1997 roku?",
+            "answers": [
+                "Brad Pitt",
+                "Leonardo DiCaprio",
+                "Tom Cruise",
+                "Matt Damon"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 75,
-            "category": "historia",
-            "text": "Jak nazywał się traktat kończący I wojnę światową z Niemcami?",
-            "answers": ["Traktat w Wersalu", "Traktat rzymski", "Traktat w Brześciu", "Traktat w Locarno"],
-            "correctAnswer": 0,
+            "category": "popkultura",
+            "text": "Jak nazywa się fikcyjny metal, z którego wykonana jest tarcza Kapitana Ameryki?",
+            "answers": [
+                "Adamantium",
+                "Wibranium",
+                "Kryptonite",
+                "Beskar"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Medium"
         },
         {
             "id": 76,
-            "category": "historia",
-            "text": "Który władca Polski dokonał hołdu pruskiego w 1525 roku?",
-            "answers": ["Zygmunt I Stary", "Zygmunt II August", "Stefan Batory", "Jan III Sobieski"],
-            "correctAnswer": 0,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 77,
-            "category": "historia",
-            "text": "W którym roku Polska wstąpiła do Unii Europejskiej?",
-            "answers": ["2001", "2004", "2007", "2011"],
+            "category": "popkultura",
+            "text": "Który serial opowiada o grupie przyjaciół mieszkających w Nowym Jorku, m.in. Rossie i Rachel?",
+            "answers": [
+                "Biuro",
+                "Przyjaciele",
+                "Jak poznałem waszą matkę",
+                "Teoria wielkiego podrywu"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
-            "id": 78,
-            "category": "historia",
-            "text": "Jak nazywała się starożytna stolica Inków w Peru?",
-            "answers": ["Tenochtitlan", "Cuzco", "Tikal", "Teotihuacan"],
+            "id": 77,
+            "category": "popkultura",
+            "text": "Jak nazywa się główny bohater gry „The Legend of Zelda”?",
+            "answers": [
+                "Zelda",
+                "Link",
+                "Ganondorf",
+                "Epona"
+            ],
             "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 78,
+            "category": "popkultura",
+            "text": "Która piosenkarka jest znana z przeboju „Like a Prayer”?",
+            "answers": [
+                "Madonna",
+                "Cher",
+                "Cyndi Lauper",
+                "Whitney Houston"
+            ],
+            "correctAnswer": 0,
             "difficulty": "Medium"
         },
         {
             "id": 79,
-            "category": "historia",
-            "text": "W którym roku upadł mur berliński?",
-            "answers": ["1987", "1989", "1991", "1993"],
+            "category": "popkultura",
+            "text": "Jak nazywa się szkoła, do której uczęszczają bohaterowie serialu „Wednesday”?",
+            "answers": [
+                "Hogwart",
+                "Nevermore",
+                "Riverdale High",
+                "Bayside"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 80,
+            "category": "popkultura",
+            "text": "Który reżyser nakręcił film „Park Jurajski” z 1993 roku?",
+            "answers": [
+                "James Cameron",
+                "Steven Spielberg",
+                "George Lucas",
+                "Ridley Scott"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
-            "id": 80,
-            "category": "historia",
-            "text": "Kto stał na czele odsieczy wiedeńskiej w 1683 roku?",
-            "answers": ["Jan III Sobieski", "Stanisław Żółkiewski", "Stefan Czarniecki", "Jan Karol Chodkiewicz"],
-            "correctAnswer": 0,
-            "difficulty": "Easy"
-        },
-        {
             "id": 81,
-            "category": "historia",
-            "text": "Kiedy wybuchło Powstanie Warszawskie?",
-            "answers": ["1 września 1939", "18 maja 1944", "1 sierpnia 1944", "16 grudnia 1944"],
+            "category": "zaskakujace",
+            "text": "Ile ziemskich dni trwa obrót Wenus wokół własnej osi?",
+            "answers": [
+                "Około 24 godzin",
+                "Około 10 dni",
+                "Około 243 dni",
+                "Około 365 dni"
+            ],
             "correctAnswer": 2,
-            "difficulty": "Easy"
+            "difficulty": "Hard"
         },
         {
             "id": 82,
-            "category": "historia",
-            "text": "Jak nazywał się starożytny grecki filozof, nauczyciel Aleksandra Wielkiego?",
-            "answers": ["Sokrates", "Platon", "Arystoteles", "Heraklit"],
-            "correctAnswer": 2,
-            "difficulty": "Medium"
+            "category": "zaskakujace",
+            "text": "Który produkt spożywczy praktycznie się nie psuje, jeśli jest prawidłowo przechowywany?",
+            "answers": [
+                "Świeże mleko",
+                "Miód",
+                "Ugotowany ryż",
+                "Pokrojone jabłko"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Easy"
         },
         {
             "id": 83,
-            "category": "historia",
-            "text": "W którym wieku wynaleziono druk ruchomy w Europie przez Gutenberga?",
-            "answers": ["XIII wieku", "XIV wieku", "XV wieku", "XVI wieku"],
-            "correctAnswer": 2,
+            "category": "zaskakujace",
+            "text": "Jaki kolor ma skóra niedźwiedzia polarnego pod futrem?",
+            "answers": [
+                "Biała",
+                "Czarna",
+                "Różowa",
+                "Niebieska"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Medium"
         },
         {
             "id": 84,
-            "category": "historia",
-            "text": "Jaki był rok odzyskania przez Polskę niepodległości?",
-            "answers": ["1914", "1918", "1920", "1921"],
+            "category": "zaskakujace",
+            "text": "Ile kości ma przeciętnie dorosły człowiek?",
+            "answers": [
+                "106",
+                "206",
+                "306",
+                "406"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 85,
-            "category": "historia",
-            "text": "Która cywilizacja zbudowała piramidy w Gizie?",
-            "answers": ["Babilończycy", "Starożytni Egipcjanie", "Fenicjanie", "Sumerowie"],
+            "category": "zaskakujace",
+            "text": "Który kraj podarował Stanom Zjednoczonym Statuę Wolności?",
+            "answers": [
+                "Wielka Brytania",
+                "Francja",
+                "Włochy",
+                "Hiszpania"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 86,
-            "category": "historia",
-            "text": "Jak nazywał się polski astronom, autor teorii heliocentrycznej?",
-            "answers": ["Jan Heweliusz", "Mikołaj Kopernik", "Ignacy Łukasiewicz", "Maria Skłodowska-Curie"],
+            "category": "zaskakujace",
+            "text": "Co było pierwsze: kura czy jajko – z punktu widzenia ewolucji?",
+            "answers": [
+                "Kura",
+                "Jajko",
+                "Powstały dokładnie jednocześnie",
+                "Nie da się tego rozstrzygnąć naukowo"
+            ],
             "correctAnswer": 1,
-            "difficulty": "Easy"
+            "difficulty": "Medium"
         },
         {
             "id": 87,
-            "category": "historia",
-            "text": "W którym roku odbył się zjazd gnieźnieński?",
-            "answers": ["966", "1000", "1025", "1138"],
+            "category": "zaskakujace",
+            "text": "Jak nazywa się zapach, który często czuć po pierwszym deszczu na suchej ziemi?",
+            "answers": [
+                "Ozon",
+                "Petrichor",
+                "Feromon",
+                "Aerozol"
+            ],
             "correctAnswer": 1,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 88,
-            "category": "historia",
-            "text": "Kto był pierwszym prezydentem III Rzeczypospolitej wybranym w powszechnych wyborach?",
-            "answers": ["Wojciech Jaruzelski", "Lech Wałęsa", "Aleksander Kwaśniewski", "Tadeusz Mazowiecki"],
-            "correctAnswer": 1,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 89,
-            "category": "historia",
-            "text": "Jak nazywał się unia zawarta między Polską a Litwą w 1569 roku?",
-            "answers": ["Unia w Krewie", "Unia horodelska", "Unia lubelska", "Unia brzeska"],
-            "correctAnswer": 2,
-            "difficulty": "Medium"
-        },
-        {
-            "id": 90,
-            "category": "historia",
-            "text": "W którym roku miała miejsce bitwa pod Waterloo?",
-            "answers": ["1799", "1805", "1815", "1830"],
-            "correctAnswer": 2,
             "difficulty": "Hard"
         },
         {
-            "id": 91,
-            "category": "nauka",
-            "text": "Jaki jest przybliżony przyspieszenie ziemskie na powierzchni Ziemi?",
-            "answers": ["4.9 m/s²", "9.81 m/s²", "15.2 m/s²", "24.8 m/s²"],
-            "correctAnswer": 1,
+            "id": 88,
+            "category": "zaskakujace",
+            "text": "Który z tych przedmiotów został wynaleziony wcześniej?",
+            "answers": [
+                "Zapalniczka",
+                "Zapałki bezpieczeństwa",
+                "Długopis kulkowy",
+                "Telefon komórkowy"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Hard"
+        },
+        {
+            "id": 89,
+            "category": "zaskakujace",
+            "text": "Ile boków ma znak STOP w większości krajów?",
+            "answers": [
+                "Sześć",
+                "Siedem",
+                "Osiem",
+                "Dziesięć"
+            ],
+            "correctAnswer": 2,
             "difficulty": "Easy"
+        },
+        {
+            "id": 90,
+            "category": "zaskakujace",
+            "text": "Które zwierzę jest znane z tego, że jego odchody mają kształt kostek?",
+            "answers": [
+                "Wombat",
+                "Bóbr",
+                "Panda",
+                "Lemur"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Medium"
+        },
+        {
+            "id": 91,
+            "category": "zaskakujace",
+            "text": "Jak nazywa się lęk przed długimi słowami?",
+            "answers": [
+                "Arachnofobia",
+                "Hippopotomonstrosesquipedaliofobia",
+                "Akrofobia",
+                "Klaustrofobia"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Hard"
         },
         {
             "id": 92,
-            "category": "nauka",
-            "text": "Który gaz stanowi największą część ziemskiej atmosfery?",
-            "answers": ["Tlen", "Dwutlenek węgla", "Azot", "Argon"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
+            "category": "zaskakujace",
+            "text": "Który napój był początkowo sprzedawany jako lekarstwo i zawierał kokainę?",
+            "answers": [
+                "Pepsi",
+                "Coca-Cola",
+                "Fanta",
+                "Dr Pepper"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Hard"
         },
         {
             "id": 93,
-            "category": "nauka",
-            "text": "Jak nazywa się proces, w którym rośliny wytwarzają cukry z użyciem światła?",
-            "answers": ["Transpiracja", "Fotosynteza", "Fermentacja", "Chemosynteza"],
+            "category": "zaskakujace",
+            "text": "Dlaczego popcorn pęka podczas podgrzewania?",
+            "answers": [
+                "Ziarno wybucha od cukru",
+                "Woda wewnątrz ziarna zamienia się w parę i zwiększa ciśnienie",
+                "Ziarno przyciąga powietrze",
+                "Skrobia zamienia się w gaz"
+            ],
             "correctAnswer": 1,
-            "difficulty": "Easy"
+            "difficulty": "Medium"
         },
         {
             "id": 94,
-            "category": "nauka",
-            "text": "Jaki jest wzór chemiczny wody?",
-            "answers": ["H2O2", "CO2", "H2O", "NaCl"],
-            "correctAnswer": 2,
+            "category": "zaskakujace",
+            "text": "Jak nazywa się najtwardsza naturalna substancja w skali Mohsa?",
+            "answers": [
+                "Kwarc",
+                "Diament",
+                "Grafit",
+                "Topaz"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
             "id": 95,
-            "category": "nauka",
-            "text": "Która planeta Układu Słonecznego jest największa?",
-            "answers": ["Saturn", "Uran", "Jowisz", "Neptun"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 96,
-            "category": "nauka",
-            "text": "W jakiej jednostce w układzie SI mierzy się natężenie prądu elektrycznego?",
-            "answers": ["Wolt", "Om", "Amper", "Wat"],
-            "correctAnswer": 2,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 97,
-            "category": "nauka",
-            "text": "Jakie pierwiastki odkryła Maria Skłodowska-Curie?",
-            "answers": ["Polon i rad", "Uran i tor", "Hel i neon", "Bizmut i ołów"],
-            "correctAnswer": 0,
-            "difficulty": "Easy"
-        },
-        {
-            "id": 98,
-            "category": "nauka",
-            "text": "Co jest podstawową jednostką strukturalną i funkcjonalną organizmów żywych?",
-            "answers": ["Atom", "Komórka", "Tkanka", "Nukleotyd"],
+            "category": "zaskakujace",
+            "text": "Który miesiąc ma dodatkowy dzień w roku przestępnym?",
+            "answers": [
+                "Styczeń",
+                "Luty",
+                "Marzec",
+                "Grudzień"
+            ],
             "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
-            "id": 99,
-            "category": "nauka",
-            "text": "Jaka jest przybliżona prędkość światła w próżni?",
-            "answers": ["30 000 km/s", "150 000 km/s", "300 000 km/s", "1 000 000 km/s"],
-            "correctAnswer": 2,
+            "id": 96,
+            "category": "zaskakujace",
+            "text": "Jak nazywa się nauka badająca flagi?",
+            "answers": [
+                "Heraldyka",
+                "Weksylologia",
+                "Kartografia",
+                "Numizmatyka"
+            ],
+            "correctAnswer": 1,
+            "difficulty": "Hard"
+        },
+        {
+            "id": 97,
+            "category": "zaskakujace",
+            "text": "Co oznacza rzymska liczba XL?",
+            "answers": [
+                "30",
+                "40",
+                "50",
+                "60"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Easy"
         },
         {
+            "id": 98,
+            "category": "zaskakujace",
+            "text": "Które państwo ma na swojej fladze czerwony okrąg symbolizujący słońce?",
+            "answers": [
+                "Japonia",
+                "Kanada",
+                "Dania",
+                "Grecja"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Easy"
+        },
+        {
+            "id": 99,
+            "category": "zaskakujace",
+            "text": "Jak nazywa się najmniejsza kość w ludzkim ciele?",
+            "answers": [
+                "Strzemiączko",
+                "Kostka",
+                "Rzepka",
+                "Młoteczek"
+            ],
+            "correctAnswer": 0,
+            "difficulty": "Medium"
+        },
+        {
             "id": 100,
-            "category": "nauka",
-            "text": "Który organ ludzkiego ciała odpowiada za pompowanie krwi w krwiobiegu?",
-            "answers": ["Wątroba", "Płuca", "Serce", "Nerki"],
-            "correctAnswer": 2,
+            "category": "zaskakujace",
+            "text": "Który dzień tygodnia zawdzięcza swoją polską nazwę słowu „środek”?",
+            "answers": [
+                "Wtorek",
+                "Środa",
+                "Czwartek",
+                "Piątek"
+            ],
+            "correctAnswer": 1,
             "difficulty": "Easy"
         }
     ]

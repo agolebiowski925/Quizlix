@@ -1,9 +1,5 @@
 #pragma once
 
-// ============================================================================
-// BIBLIOTEKI QT (OBSŁUGA PROTOKOŁU UDP, TIMERÓW I ADRESÓW SIECIOWYCH)
-// ============================================================================
-
 #include <QObject>
 #include <QUdpSocket>
 #include <QTimer>
@@ -11,10 +7,7 @@
 #include <QString>
 #include <QUuid>
 
-// ============================================================================
-// KLASA SERVERDISCOVERY (WYKRYWANIE POKOI GRY W SIECI LOKALNEJ PRZEZ UDP)
-// ============================================================================
-
+// Klasa odpowiada za wyszukiwanie pokoi gry w sieci lokalnej.
 class ServerDiscovery : public QObject
 {
     Q_OBJECT
@@ -22,31 +15,33 @@ class ServerDiscovery : public QObject
 public:
     explicit ServerDiscovery(QObject *parent = nullptr);
 
-    // --- Sterowanie trybem pracy (hostowanie lub wyszukiwanie) ---
+    // Uruchamia udostępnianie pokoju.
     bool startHosting(const QString& roomName, quint16 tcpPort);
+
+    // Rozpoczyna wyszukiwanie dostępnych pokoi.
     bool startSearching();
+
+    // Zatrzymuje działanie.
     void stop();
 
 signals:
-    // --- Sygnały informujące o wykryciu pokoju lub błędzie sieciowym ---
+    // Informuje o znalezieniu pokoju lub błędzie.
     void serverFound(QHostAddress address, quint16 tcpPort, QString roomName);
     void discoveryError(QString error);
 
 private:
-    // Stały port UDP używany do rozgłaszania pakietów w sieci lokalnej (LAN)
+    // Port UDP używany do wyszukiwania pokoi.
     static constexpr quint16 DiscoveryPort = 45454;
 
-    // --- Zasoby sieciowe i timery ---
     QUdpSocket *udpSocket;
     QTimer *broadcastTimer;
 
-    // --- Stan aktualnego rozgłaszania ---
     bool hosting;
     QString roomName;
     quint16 tcpPort;
     QString roomId;
 
-    // --- Wewnętrzne metody obsługi gniazda i datagramów ---
+    // Metody obsługujące połączenie i wysyłanie danych.
     bool bindSocket();
     void broadcastRoom();
     void readPendingDatagrams();

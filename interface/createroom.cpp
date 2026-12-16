@@ -5,11 +5,14 @@
 #include "createroom.h"
 #include "ui_createroom.h"
 
+
+#include "responsiveui.h"
 CreateRoom::CreateRoom(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::CreateRoom)
 {
     ui->setupUi(this);
+    ResponsiveUi::install(this);
 
     // Podpięcie przycisków interfejsu do odpowiednich slotów
     connect(ui->createButton, &QPushButton::clicked,

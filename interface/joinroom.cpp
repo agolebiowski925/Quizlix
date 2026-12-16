@@ -5,6 +5,8 @@
 #include "joinroom.h"
 #include "ui_joinroom.h"
 
+
+#include "responsiveui.h"
 #include <QMessageBox>
 #include <QPushButton>
 #include <QLineEdit>
@@ -18,6 +20,7 @@ JoinRoom::JoinRoom(QWidget *parent)
     , statusLabel(new QLabel(this))
 {
     ui->setupUi(this);
+    ResponsiveUi::install(this);
 
     // ------------------------------------------------------------------------
     // KONFIGURACJA INTERFEJSU (UKRYCIE PÓL RĘCZNEGO IP/PORTU I DODANIE STATUSU)
@@ -50,6 +53,7 @@ JoinRoom::JoinRoom(QWidget *parent)
 
     connect(ui->backButton, &QPushButton::clicked,
             this, &JoinRoom::onBackButtonClicked);
+
 }
 
 JoinRoom::~JoinRoom()

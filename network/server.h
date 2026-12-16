@@ -50,14 +50,14 @@ private:
 
     QTcpServer *tcpServer = nullptr;
 
-    // Surowe połączenia TCP aplikacji desktopowej.
+    // Połączenia TCP z aplikacji komputerowej.
     QHash<QTcpSocket*, int> socketToPlayer;
     QHash<int, QTcpSocket*> playerToSocket;
     QHash<QTcpSocket*, QByteArray> buffers;
     QSet<QTcpSocket*> classifiedSockets;
     QSet<QTcpSocket*> httpSockets;
 
-    // Gracze hostowani przez jeden proces Server, niezależnie od transportu.
+    // Dane wszystkich graczy w pokoju.
     QHash<int, Player> players;
     QSet<int> joinedPlayers;
     QSet<int> phonePlayers;
@@ -76,20 +76,25 @@ private:
     void handleReadyRead(QTcpSocket *socket);
     void handleDisconnect(QTcpSocket *socket);
 
+    // Rozpoznawanie i obsługa połączeń HTTP.
     bool classifyAsHttp(QTcpSocket *socket);
     void processTcpBuffer(QTcpSocket *socket);
     void processHttpRequest(QTcpSocket *socket);
     void handleHttpRequest(QTcpSocket *socket, const PhoneGateway::HttpRequest& request);
 
+    // Dodawanie i usuwanie graczy.
     int registerTcpPeer(QTcpSocket *socket);
     int registerPhonePeer(const QString& playerName, QString& token, QString& error);
     void removePhonePeer(int playerId);
+
+    // Wysyłanie danych do telefonów.
     void enqueuePhoneMessage(int playerId, const QByteArray& message);
     void sendHttpJson(QTcpSocket *socket, int statusCode, const QJsonObject& object);
     void sendHttpResponse(QTcpSocket *socket,
                           int statusCode,
                           const QByteArray& contentType,
                           const QByteArray& body);
+
     QString localIPv4Address() const;
     void rejectTcpPeer(QTcpSocket *socket, const QString& code, const QString& message);
 };
