@@ -1,29 +1,22 @@
-// ============================================================================
-// NAGŁÓWKI I KONSTRUKTOR
-// ============================================================================
+// Nagłówki i konstruktor
 
 #include "GameManager.h"
 #include <QRandomGenerator>
 
 GameManager::GameManager() = default;
 
-// ============================================================================
-// KONFIGURACJA PYTAŃ I ZARZĄDZANIE GRACZAMI
-// ============================================================================
+// Konfiguracja pytań i zarządzanie graczami
 
-void GameManager::setQuestions(const QList<Question>& questions)
-{
+void GameManager::setQuestions(const QList<Question>& questions) {
     m_questionManager.loadQuestions(questions);
 }
 
-void GameManager::addPlayer(const Player& player)
-{
+void GameManager::addPlayer(const Player& player) {
     m_scoreManager.addOrUpdatePlayer(player);
     m_disconnectedInRound.remove(player.id);
 }
 
-void GameManager::removePlayer(int playerId)
-{
+void GameManager::removePlayer(int playerId) {
     m_scoreManager.removePlayer(playerId);
     m_answeredPlayers.remove(playerId);
     m_roundAnswers.remove(playerId);
@@ -31,6 +24,7 @@ void GameManager::removePlayer(int playerId)
     m_chosenTricksBySource.remove(playerId);
     m_disconnectedInRound.insert(playerId);
 
+    // Czyści zagrywki wycelowane w gracza, który odpadł, żeby nie zostawały martwe cele.
     for (auto it = m_chosenTricksBySource.begin(); it != m_chosenTricksBySource.end(); ) {
         if (it.value().targetPlayerId == playerId) {
             it = m_chosenTricksBySource.erase(it);
@@ -39,6 +33,7 @@ void GameManager::removePlayer(int playerId)
         }
     }
 
+    // Brak aktywnych graczy kończy mecz, żeby nie zawiesić cyklu rund.
     if (m_running && m_scoreManager.playerCount() == 0) {
         endGame();
     }
@@ -86,6 +81,7 @@ void GameManager::finalizeGameSummary() {
     summary.correctAnswersByPlayer = m_gameCorrectCounts;
     summary.wrongAnswersByPlayer = m_gameWrongCounts;
 
+    // Ranking jest posortowany malejąco po punktach, więc liderzy są na początku listy.
     if (!summary.finalRanking.isEmpty()) {
         const int topPoints = summary.finalRanking.first().points;
         for (const Player& p : summary.finalRanking) {
@@ -101,8 +97,7 @@ void GameManager::finalizeGameSummary() {
     m_lastGameSummary = summary;
 }
 
-void GameManager::endGame()
-{
+void GameManager::endGame() {
     m_running = false;
     m_votingActive = false;
     m_trickSelectionActive = false;
@@ -113,8 +108,7 @@ void GameManager::endGame()
     m_phase = (m_roundNumber > 0) ? RoundPhase::GameFinished : RoundPhase::Idle;
 }
 
-bool GameManager::isGameRunning() const
-{
+bool GameManager::isGameRunning() const {
     return m_running;
 }
 
@@ -160,6 +154,7 @@ bool GameManager::startCategoryVoting(const QStringList& candidateCategories) {
         return false;
     }
 
+    // Fisher-Yates, żeby pula głosowania nie powtarzała tej samej kolejności kategorii.
     for (int i = pool.size() - 1; i > 0; --i) {
         const int j = QRandomGenerator::global()->bounded(i + 1);
         pool.swapItemsAt(i, j);
@@ -340,6 +335,7 @@ bool GameManager::submitTrickChoice(int playerId, const QString& trickId, int ta
     if (!m_scoreManager.hasPlayer(playerId) || !m_scoreManager.hasPlayer(targetPlayerId)) {
         return false;
     }
+    // Celowanie we własne ID jest zablokowane po stronie logiki, nie tylko w UI.
     if (playerId == targetPlayerId) {
         return false;
     }
@@ -414,6 +410,7 @@ void GameManager::beginQuestionPhase(const Question& question, const QString& ch
 }
 
 QString GameManager::resolveCategoryVoting() {
+    // Zaakceptowana kontra nadpisuje wynik głosowania, o ile kategoria ma jeszcze pytania.
     if (m_counterAcceptedInRound && !m_counterCategory.isEmpty() &&
         m_questionManager.hasMoreQuestions(m_counterCategory)) {
         m_selectedCategory = m_counterCategory;
@@ -469,6 +466,7 @@ QString GameManager::resolveCategoryVoting() {
         }
     }
 
+    // Przy remisie lub braku głosów losujemy z liderów, żeby nie faworyzować kolejności z mapy.
     const int idx = QRandomGenerator::global()->bounded(leaders.size());
     m_selectedCategory = leaders.at(idx);
 
@@ -548,29 +546,25 @@ bool GameManager::submitAnswer(const Answer& answer) {
         return false;
     }
 
-    // 2. Odpowiedź musi dotyczyć bieżącego pytania
-    if (answer.questionId != m_currentQuestion.id)
-    {
+    // Odpowiedź musi dotyczyć bieżącego pytania.
+    if (answer.questionId != m_currentQuestion.id) {
         return false;
     }
 
-    // 3. Gracz nie może odpowiedzieć dwa razy na to samo pytanie
-    if (m_answeredPlayers.contains(answer.playerId))
-    {
+    // Duplikat odpowiedzi w tej samej rundzie jest odrzucany.
+    if (m_answeredPlayers.contains(answer.playerId)) {
         return false;
     }
 
-    // 4. Indeks odpowiedzi musi mieścić się w zakresie dostępnych opcji
-    if (answer.answerId < 0 || answer.answerId >= m_currentQuestion.answers.size())
-    {
+    if (answer.answerId < 0 || answer.answerId >= m_currentQuestion.answers.size()) {
         return false;
     }
 
-    // 5. Gracz musi znajdować się na liście uczestników
-    if (!m_scoreManager.hasPlayer(answer.playerId))
-    {
+    if (!m_scoreManager.hasPlayer(answer.playerId)) {
         return false;
     }
+
+    // Limit czasu weryfikujemy po stronie serwera/logiki niezależnie od timera klienta.
     if (answer.responseTimeMs > ANSWER_TIME_SECONDS * 1000) {
         return false;
     }
@@ -633,6 +627,7 @@ QList<Player> GameManager::finishRound() {
     summary.ranking = m_scoreManager.getRanking();
     m_lastRoundSummary = summary;
 
+    // Automatyczne zamknięcie meczu po osiągnięciu limitu lub wyczerpaniu puli.
     if (!hasMoreRounds()) {
         endGame();
     }
@@ -644,12 +639,9 @@ const GameManager::RoundSummary& GameManager::lastRoundSummary() const {
     return m_lastRoundSummary;
 }
 
-// ============================================================================
-// METODY POMOCNICZE (GETTERY STANU GRY I RANKINGU)
-// ============================================================================
+// Odczyt stanu gry i rankingu
 
-QList<Player> GameManager::getRanking() const
-{
+QList<Player> GameManager::getRanking() const {
     return m_scoreManager.getRanking();
 }
 
@@ -695,18 +687,15 @@ bool GameManager::hasMoreRounds() const {
     return true;
 }
 
-bool GameManager::hasMoreRounds(const QString& category) const
-{
+bool GameManager::hasMoreRounds(const QString& category) const {
     return m_questionManager.hasMoreQuestions(category);
 }
 
-bool GameManager::allPlayersAnswered() const
-{
+bool GameManager::allPlayersAnswered() const {
     const int total = m_scoreManager.playerCount();
     return total > 0 && m_answeredPlayers.size() >= total;
 }
 
-int GameManager::playerCount() const
-{
+int GameManager::playerCount() const {
     return m_scoreManager.playerCount();
 }

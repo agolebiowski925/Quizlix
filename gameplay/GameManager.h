@@ -1,9 +1,6 @@
 #pragma once
 
-// ============================================================================
-// BIBLIOTEKI QT I WŁASNE NAGŁÓWKI
-// ============================================================================
-
+// Biblioteki Qt oraz moduły wewnętrzne rozgrywki
 #include <QList>
 #include <QMap>
 #include <QSet>
@@ -12,18 +9,17 @@
 #include "QuestionManager.h"
 #include "ScoreManager.h"
 
-// Współdzielone struktury danych
+// Współdzielone struktury danych (kontrakt z siecią i UI)
 #include "../shared/Answer.h"
 #include "../shared/Player.h"
 #include "../shared/Question.h"
 #include "../shared/Trick.h"
 
-// ============================================================================
-// KLASA GAMEMANAGER (ZARZĄDZA LOGIKĄ ROZGRYWKI, RUNDAMI I ODPOWIEDZIAMI)
-// ============================================================================
-
+// Główny koordynator meczu: spina przejścia faz, głosowanie, kontry,
+// zagrywki, odpowiedzi oraz podsumowania rundy i całej gry.
 class GameManager {
 public:
+    // Kolejność faz wykorzystywana przez sieć i UI do synchronizacji stanu.
     enum class RoundPhase {
         Idle,
         CategoryVoting,
@@ -33,6 +29,7 @@ public:
         GameFinished
     };
 
+    // Podsumowanie pojedynczej rundy po finishRound() (kto trafił, kto nie, brakujące ID).
     struct RoundSummary {
         int roundNumber = 0;
         int questionId = 0;
@@ -43,6 +40,7 @@ public:
         QList<Player> ranking;
     };
 
+    // Zbiorcze podsumowanie meczu; przy remisie winners zawiera wszystkich liderów.
     struct GameSummary {
         int roundsPlayed = 0;
         int totalQuestionsConfigured = 0;
@@ -60,12 +58,15 @@ public:
 
     GameManager();
 
-    // totalQuestions <= 0 oznacza brak sztywnego limitu pytań/rund
+    // totalQuestions <= 0 oznacza brak sztywnego limitu (koniec po puli lub endGame())
     void startGame(const QList<Player>& players, int totalQuestions = 0);
+    // Resetuje punkty i stan rund, zostawiając graczy; totalQuestions < 0 powiela limit
     void restartGame(int totalQuestions = -1);
+    // Wymusza zakończenie meczu i buduje ostatnie GameSummary
     void endGame();
     void setQuestions(const QList<Question>& questions);
     void addPlayer(const Player& player);
+    // Usuwa gracza z punktacji oraz czyści powiązane z nim zagrywki w bieżącej rundzie
     void removePlayer(int playerId);
     bool isGameRunning() const;
     RoundPhase roundPhase() const;
@@ -74,6 +75,7 @@ public:
     // --- Głosowanie na kategorię (losowane max 4 kategorie, limit 15s) ---
     bool startCategoryVoting(const QStringList& candidateCategories);
     bool submitCategoryVote(int playerId, const QString& category);
+    // Rozstrzyga głosowanie (uwzględnia zaakceptowaną kontrę oraz remis/brak głosów)
     QString resolveCategoryVoting();
     bool isCategoryVotingActive() const;
     QStringList votingCategories() const;
@@ -85,6 +87,7 @@ public:
     bool canUseCounter(int playerId) const;
     bool isCounterValid(int playerId, const QString& category = QString()) const;
     bool submitCounter(int playerId, const QString& category = QString());
+    // Akceptuje pierwszą poprawną kontrę w rundzie i blokuje kolejne próby
     bool acceptCounter(int playerId, const QString& category = QString());
     bool hasUsedCounter(int playerId) const;
     bool isCounterAcceptedInRound() const;
@@ -92,7 +95,7 @@ public:
     QString counterCategory() const;
     void resetCounters();
 
-    // --- Zagrywki i cele ---
+    // --- Zagrywki i cele (max 1 na gracza w rundzie, bez celowania w siebie) ---
     bool startTrickSelection();
     bool isTrickSelectionActive() const;
     QList<Trick> availableTricks() const;
@@ -103,13 +106,14 @@ public:
     QList<Trick> allActiveTricks() const;
     void clearRoundTricks();
 
-    // --- Cykl rundy i odpowiedzi (limit 20s na odpowiedź) ---
+    // --- Cykl rundy i odpowiedzi (limit 20s na odpowiedź, bez duplikatów) ---
     Question startNextRound();
     Question startNextRound(const QString& category);
     bool submitAnswer(const Answer& answer);
     bool hasPlayerAnswered(int playerId) const;
     Answer playerAnswerInRound(int playerId) const;
     QList<int> playersWithoutAnswer() const;
+    // Zamyka rundę, nalicza punkty i przy osiągnięciu limitu kończy mecz
     QList<Player> finishRound();
     const RoundSummary& lastRoundSummary() const;
 
@@ -117,9 +121,10 @@ public:
     QList<Player> getRanking() const;
     QList<Player> finalRanking() const;
     QList<Player> winners() const;
+    // Przed zakończeniem partii może być puste (domyślne pola)
     const GameSummary& lastGameSummary() const;
 
-    // --- Metody pomocnicze (gettery stanu gry) ---
+    // --- Odczyt aktualnego stanu (bez modyfikacji fazy i punktów) ---
     const Question& currentQuestion() const;
     int roundNumber() const;
     int totalQuestions() const;
@@ -138,7 +143,7 @@ private:
     QuestionManager m_questionManager;
     ScoreManager m_scoreManager;
 
-    // --- Zmienne stanu aktualnej rozgrywki ---
+    // --- Stan bieżącej rundy i liczniki z całego meczu ---
     bool m_running = false;
     RoundPhase m_phase = RoundPhase::Idle;
     int m_roundNumber = 0;
@@ -149,6 +154,7 @@ private:
     QSet<int> m_disconnectedInRound;
     RoundSummary m_lastRoundSummary;
 
+    // Statystyki kumulowane przez cały mecz (niezależnie od resetu rundy)
     QMap<int, int> m_gameCorrectCounts;
     QMap<int, int> m_gameWrongCounts;
     GameSummary m_lastGameSummary;

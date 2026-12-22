@@ -1,19 +1,14 @@
-// ============================================================================
-// NAGŁÓWKI I BIBLIOTEKI STANDARDOWE
-// ============================================================================
+// Nagłówki i biblioteki standardowe
 
 #include "ScoreManager.h"
 
 #include <algorithm>
 #include <cmath>
 
-// ============================================================================
-// ZARZĄDZANIE LISTĄ GRACZY I RESETOWANIE PUNKTÓW
-// ============================================================================
+// Zarządzanie listą graczy i resetowanie punktów
 
-// Ustawia pełną listę graczy (nadpisuje poprzednią)
-void ScoreManager::setPlayers(const QList<Player>& players)
-{
+// Podmienia cały skład (nie zeruje punktów z przekazanych obiektów Player).
+void ScoreManager::setPlayers(const QList<Player>& players) {
     m_players.clear();
 
     for (const Player& p : players)
@@ -22,62 +17,51 @@ void ScoreManager::setPlayers(const QList<Player>& players)
     }
 }
 
-// Dodaje nowego gracza lub aktualizuje jego nazwę, zachowując obecne punkty
-void ScoreManager::addOrUpdatePlayer(const Player& player)
-{
-    if (m_players.contains(player.id))
-    {
+// Aktualizuje nazwę istniejącego gracza bez ruszania jego dorobku punktowego.
+void ScoreManager::addOrUpdatePlayer(const Player& player) {
+    if (m_players.contains(player.id)) {
         Player existing = m_players.value(player.id);
         existing.name = player.name;
         m_players.insert(player.id, existing);
     }
-    else
-    {
+    else {
         m_players.insert(player.id, player);
     }
 }
 
-// Usuwa gracza z tabeli wyników na podstawie ID
-void ScoreManager::removePlayer(int playerId)
-{
+void ScoreManager::removePlayer(int playerId) {
     m_players.remove(playerId);
 }
 
-// Zeruje punkty wszystkim uczestnikom przed nową rozgrywką
-void ScoreManager::resetScores()
-{
+void ScoreManager::resetScores() {
     for (auto it = m_players.begin(); it != m_players.end(); ++it)
     {
         it.value().points = 0;
     }
 }
 
-// ============================================================================
-// SPRAWDZANIE ODPOWIEDZI I PRZYZNAWANIE PUNKTÓW
-// ============================================================================
+// Sprawdzanie odpowiedzi i przyznawanie punktów
 
-// Weryfikuje, czy odpowiedź dotyczy właściwego pytania i zgadza się z kluczem
-bool ScoreManager::checkAnswer(const Answer& answer, const Question& question) const
-{
-    if (question.id == 0 || answer.questionId != question.id)
-    {
+// Wymaga niezerowego ID pytania oraz poprawnego zakresu indeksu odpowiedzi.
+bool ScoreManager::checkAnswer(const Answer& answer, const Question& question) const {
+    if (question.id == 0 || answer.questionId != question.id) {
         return false;
     }
 
-    if (answer.answerId < 0 || answer.answerId >= question.answers.size())
-    {
+    if (answer.answerId < 0 || answer.answerId >= question.answers.size()) {
         return false;
     }
 
     return answer.answerId == question.correctAnswer;
 }
 
+// Bonus maleje liniowo od kMaxSpeedBonusPoints (0 ms) do 0 (kAnswerTimeLimitMs).
 int ScoreManager::calculatePoints(const Answer& answer, const Question& question) const {
     if (!checkAnswer(answer, question)) {
         return 0;
     }
 
-    // Jeśli responseTimeMs < 0 (np. w starych testach bez czasu), przyjmujemy połowę limitu (10s)
+    // Ujemny czas (np. starsze testy bez pomiaru) traktujemy jak połowę limitu.
     const double effectiveTimeMs = (answer.responseTimeMs < 0)
                                        ? (static_cast<double>(kAnswerTimeLimitMs) / 2.0)
                                        : static_cast<double>(answer.responseTimeMs);
@@ -90,11 +74,8 @@ int ScoreManager::calculatePoints(const Answer& answer, const Question& question
     return kBasePointsPerCorrectAnswer + speedBonus;
 }
 
-// Naliczanie punktów za odpowiedź bezpośrednio na konto gracza
-void ScoreManager::applyAnswer(const Answer& answer, const Question& question)
-{
-    if (!m_players.contains(answer.playerId))
-    {
+void ScoreManager::applyAnswer(const Answer& answer, const Question& question) {
+    if (!m_players.contains(answer.playerId)) {
         return;
     }
 
@@ -102,19 +83,14 @@ void ScoreManager::applyAnswer(const Answer& answer, const Question& question)
     m_players[answer.playerId].points += earned;
 }
 
-// ============================================================================
-// GENEROWANIE RANKINGU I METODY POMOCNICZE
-// ============================================================================
+// Generowanie rankingu i metody pomocnicze
 
-// Zwraca listę graczy posortowaną malejąco według punktów (przy remisie decyduje ID)
-QList<Player> ScoreManager::getRanking() const
-{
+// Deterministyczny tie-breaker po ID zapewnia stabilną kolejność przy remisach.
+QList<Player> ScoreManager::getRanking() const {
     QList<Player> list = m_players.values();
 
-    std::sort(list.begin(), list.end(), [](const Player& a, const Player& b)
-              {
-                  if (a.points != b.points)
-                  {
+    std::sort(list.begin(), list.end(), [](const Player& a, const Player& b) {
+                  if (a.points != b.points) {
                       return a.points > b.points;
                   }
 
@@ -124,12 +100,10 @@ QList<Player> ScoreManager::getRanking() const
     return list;
 }
 
-bool ScoreManager::hasPlayer(int playerId) const
-{
+bool ScoreManager::hasPlayer(int playerId) const {
     return m_players.contains(playerId);
 }
 
-int ScoreManager::playerCount() const
-{
+int ScoreManager::playerCount() const {
     return m_players.size();
 }

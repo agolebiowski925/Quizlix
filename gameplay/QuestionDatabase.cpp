@@ -1,6 +1,4 @@
-// ============================================================================
-// NAGŁÓWKI I BIBLIOTEKI QT (OBSŁUGA PLIKÓW I PARSOWANIE JSON)
-// ============================================================================
+// Nagłówki i biblioteki Qt (pliki oraz parsowanie JSON)
 
 #include "QuestionDatabase.h"
 
@@ -16,14 +14,13 @@
 
 namespace {
 
-bool isValidDifficulty(const QString& difficulty)
-{
+bool isValidDifficulty(const QString& difficulty) {
     const QString lower = difficulty.trimmed().toLower();
     return lower == "easy" || lower == "medium" || lower == "hard";
 }
 
-QString normalizeDifficulty(const QString& difficulty)
-{
+// Nieznane lub puste wartości spadają do "Medium", żeby zachować spójny poziom trudności.
+QString normalizeDifficulty(const QString& difficulty) {
     const QString lower = difficulty.trimmed().toLower();
     if (lower == "easy") {
         return "Easy";
@@ -36,14 +33,11 @@ QString normalizeDifficulty(const QString& difficulty)
 
 } // namespace
 
-// ============================================================================
-// WCZYTYWANIE BAZY PYTAŃ Z PLIKU JSON
-// ============================================================================
+// Wczytywanie bazy pytań z pliku JSON
 
 bool QuestionDatabase::loadQuestions(QList<Question>& questions,
                                      QStringList& categories,
-                                     QString& error)
-{
+                                     QString& error) {
     QMap<QString, QString> names;
     return loadQuestions(questions, categories, names, error);
 }
@@ -51,18 +45,13 @@ bool QuestionDatabase::loadQuestions(QList<Question>& questions,
 bool QuestionDatabase::loadQuestions(QList<Question>& questions,
                                      QStringList& categories,
                                      QMap<QString, QString>& categoryNames,
-                                     QString& error)
-{
-    // ------------------------------------------------------------------------
-    // 1. OTWARCIE PLIKU I PARSOWANIE STRUKTURY JSON
-    // ------------------------------------------------------------------------
-
+                                     QString& error) {
+    // Ścieżka względna do katalogu binarnego, żeby test i aplikacja czytały ten sam plik.
     const QString path = QDir(QCoreApplication::applicationDirPath())
                              .filePath("Data/questions.json");
 
     QFile file(path);
-    if (!file.open(QIODevice::ReadOnly))
-    {
+    if (!file.open(QIODevice::ReadOnly)) {
         error = "Nie można otworzyć pliku: " + path;
         return false;
     }
@@ -70,19 +59,14 @@ bool QuestionDatabase::loadQuestions(QList<Question>& questions,
     QJsonParseError parseError;
     const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
 
-    if (parseError.error != QJsonParseError::NoError || !document.isObject())
-    {
+    if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
         error = "Nieprawidłowy plik questions.json: " + parseError.errorString();
         return false;
     }
 
-    // ------------------------------------------------------------------------
-    // 2. ODCZYT I WALIDACJA LISTY KATEGORII
-    // ------------------------------------------------------------------------
-
+    // Odczyt i deduplikacja kategorii
     const QJsonObject root = document.object();
-    if (!root.value("questions").isArray())
-    {
+    if (!root.value("questions").isArray()) {
         error = "Brak tablicy 'questions' w pliku questions.json.";
         return false;
     }
@@ -94,34 +78,26 @@ bool QuestionDatabase::loadQuestions(QList<Question>& questions,
     categories.clear();
     categoryNames.clear();
 
-    for (const QJsonValue& value : categoryArray)
-    {
-        if (!value.isObject())
-        {
+    for (const QJsonValue& value : categoryArray) {
+        if (!value.isObject()) {
             continue;
         }
         const QJsonObject object = value.toObject();
         const QString id = object.value("id").toString().trimmed();
         const QString name = object.value("name").toString().trimmed();
 
-        if (!id.isEmpty() && !name.isEmpty() && !categoryNames.contains(id))
-        {
+        if (!id.isEmpty() && !name.isEmpty() && !categoryNames.contains(id)) {
             categories.append(id);
             categoryNames.insert(id, name);
         }
     }
 
-    // ------------------------------------------------------------------------
-    // 3. ODCZYT I WALIDACJA POSZCZEGÓLNYCH PYTAŃ
-    // ------------------------------------------------------------------------
-
+    // Walidacja pytań: odrzucamy duplikaty ID, nieznane kategorie i pytania bez 4 odpowiedzi.
     QSet<int> ids;
     int skippedCount = 0;
 
-    for (const QJsonValue& value : questionArray)
-    {
-        if (!value.isObject())
-        {
+    for (const QJsonValue& value : questionArray) {
+        if (!value.isObject()) {
             ++skippedCount;
             continue;
         }
@@ -140,16 +116,13 @@ bool QuestionDatabase::loadQuestions(QList<Question>& questions,
                                   : normalizeDifficulty(rawDifficulty);
 
         const QJsonValue answersVal = object.value("answers");
-        if (!answersVal.isArray())
-        {
+        if (!answersVal.isArray()) {
             ++skippedCount;
             continue;
         }
 
-        for (const QJsonValue& answer : answersVal.toArray())
-        {
-            if (!answer.isString())
-            {
+        for (const QJsonValue& answer : answersVal.toArray()) {
+            if (!answer.isString()) {
                 question.answers.clear();
                 break;
             }
@@ -163,24 +136,20 @@ bool QuestionDatabase::loadQuestions(QList<Question>& questions,
             question.answers.size() != 4 ||
             question.correctAnswer < 0 ||
             question.correctAnswer > 3 ||
-            (!rawDifficulty.isEmpty() && !isValidDifficulty(rawDifficulty)))
-        {
+            (!rawDifficulty.isEmpty() && !isValidDifficulty(rawDifficulty))) {
             ++skippedCount;
             continue;
         }
 
         bool validAnswers = true;
-        for (const QString& answer : question.answers)
-        {
-            if (answer.isEmpty())
-            {
+        for (const QString& answer : question.answers) {
+            if (answer.isEmpty()) {
                 validAnswers = false;
                 break;
             }
         }
 
-        if (!validAnswers)
-        {
+        if (!validAnswers) {
             ++skippedCount;
             continue;
         }
@@ -189,17 +158,12 @@ bool QuestionDatabase::loadQuestions(QList<Question>& questions,
         questions.append(question);
     }
 
-    if (skippedCount > 0)
-    {
+    if (skippedCount > 0) {
         qWarning() << "QuestionDatabase: pominięto niepoprawnych pytań:" << skippedCount;
     }
 
-    // ------------------------------------------------------------------------
-    // 4. KOŃCOWA WERYFIKACJA BAZY
-    // ------------------------------------------------------------------------
-
-    if (questions.isEmpty())
-    {
+    // Pusta baza po filtracji jest traktowana jako błąd ładowania.
+    if (questions.isEmpty()) {
         error = "Baza nie zawiera prawidłowych pytań.";
         return false;
     }

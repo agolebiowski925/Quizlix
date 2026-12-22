@@ -1,25 +1,16 @@
-// ============================================================================
-// BIBLIOTEKI QT I MODUŁ LOGIKI GRY
-// ============================================================================
-
+// Nagłówki Qt i moduły testowanego gameplayu
 #include <QCoreApplication>
 #include <QDebug>
 
 #include "../gameplay/GameManager.h"
 #include "../gameplay/QuestionDatabase.h"
 
-// ============================================================================
-// FUNKCJA GŁÓWNA TESTU LOGIKI ROZGRYWKI
-// ============================================================================
-
+// Scenariusze integracyjne dla GameManager: fazy, głosowanie, kontra, zagrywki, limity i koniec gry.
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
 
-    // ------------------------------------------------------------------------
-    // 1. INICJALIZACJA GRY I LISTY TESTOWYCH GRACZY
-    // ------------------------------------------------------------------------
-
+    // Ładowanie bazy pytań i start podstawowego meczu
     QList<Question> questions;
     QStringList categories;
     QString error;
@@ -46,10 +37,7 @@ int main(int argc, char *argv[])
     game.startGame(players);
     qDebug() << "Gra wystartowała, runda:" << game.roundNumber();
 
-    // ------------------------------------------------------------------------
-    // 2. ROZPOCZĘCIE RUNDY I SYMULACJA ODPOWIEDZI GRACZY
-    // ------------------------------------------------------------------------
-
+    // Pierwsza runda: poprawna odpowiedź, błąd (modulo po puli) i koniec rundy
     Question q1 = game.startNextRound();
     qDebug() << "Runda:" << game.roundNumber() << "| Pytanie:" << q1.text;
     if (q1.id == 0 || q1.answers.isEmpty()) {
@@ -57,19 +45,12 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    // Gracz 2 (Maks) udziela poprawnej odpowiedzi
     game.submitAnswer(Answer{2, q1.id, q1.correctAnswer});
-
-    // Gracz 3 (Kacper) udziela błędnej odpowiedzi (przesunięcie indeksu o 1)
     game.submitAnswer(Answer{
         3,
         q1.id,
         static_cast<int>((q1.correctAnswer + 1) % q1.answers.size())
     });
-
-    // ------------------------------------------------------------------------
-    // 3. ZAKOŃCZENIE RUNDY I WYŚWIETLENIE RANKINGU
-    // ------------------------------------------------------------------------
 
     const QList<Player> ranking = game.finishRound();
 
@@ -80,10 +61,7 @@ int main(int argc, char *argv[])
     qDebug() << "Wszyscy odpowiedzieli:" << game.allPlayersAnswered();
     qDebug() << "Są jeszcze rundy:" << game.hasMoreRounds();
 
-    // ------------------------------------------------------------------------
-    // 2. TEST GŁOSOWANIA NA KATEGORIĘ I RUNDY Z WYBRANĄ KATEGORIĄ
-    // ------------------------------------------------------------------------
-
+    // Głosowanie na kategorię i start rundy pod wybrany temat
     if (game.startCategoryVoting(categories)) {
         qDebug() << "Głosowanie aktywne:" << game.isCategoryVotingActive()
                  << "| Kategorie:" << game.votingCategories();
@@ -108,10 +86,7 @@ int main(int argc, char *argv[])
                  << "| Pytanie:" << qCategory.text;
     }
 
-    // ------------------------------------------------------------------------
-    // 3. TEST CZASÓW, PUNKTACJI ZA CZAS, REMISU I LIMITU RUND
-    // ------------------------------------------------------------------------
-
+    // Czasy, remis w głosowaniu i twardy limit 2 rund
     GameManager timedGame;
     timedGame.setQuestions(questions);
     timedGame.startGame(players, 2);
@@ -139,6 +114,7 @@ int main(int argc, char *argv[])
                                 ? timedGame.votingCategories().at(1)
                                 : tieCatA;
 
+    // 1:1 w głosach wymusza losowanie między dwoma liderami
     timedGame.submitCategoryVote(1, tieCatA);
     timedGame.submitCategoryVote(2, tieCatB);
 
@@ -155,10 +131,7 @@ int main(int argc, char *argv[])
     Q_ASSERT(!timedGame.hasMoreRounds());
     Q_ASSERT(!timedGame.startCategoryVoting(categories));
 
-    // ------------------------------------------------------------------------
-    // 4. TEST KONTRY (1 NA GRĘ, PO GŁOSIE, PIERWSZA WYGRYWA)
-    // ------------------------------------------------------------------------
-
+    // Kontra: jednorazowa na mecz, wymaga głosu, pierwsza poprawna blokuje resztę
     GameManager counterGame;
     counterGame.setQuestions(questions);
     counterGame.startGame(players, 3);
@@ -170,20 +143,17 @@ int main(int argc, char *argv[])
     const QString cCat1 = cPool.at(0);
     const QString cCat2 = cPool.at(1);
 
-    // Przed oddaniem głosu gracz nie może użyć kontry
     Q_ASSERT(!counterGame.canUseCounter(1));
     Q_ASSERT(!counterGame.submitCounter(1, cCat1));
 
-    // Gracz 1 głosuje na cCat1, gracze 2 i 3 na cCat2 (większość ma cCat2)
     Q_ASSERT(counterGame.submitCategoryVote(1, cCat1));
     Q_ASSERT(counterGame.submitCategoryVote(2, cCat2));
     Q_ASSERT(counterGame.submitCategoryVote(3, cCat2));
 
-    // Gracz 1 nie może skontrować innej kategorii niż ta, na którą głosował
+    // Kontra nie przejdzie na kategorię inną niż własny głos
     Q_ASSERT(!counterGame.isCounterValid(1, cCat2));
     Q_ASSERT(counterGame.canUseCounter(1));
 
-    // Pierwsza poprawna kontra (gracz 1 -> cCat1) zostaje zaakceptowana; druga (gracz 2 -> cCat2) odrzucona
     Q_ASSERT(counterGame.acceptCounter(1, cCat1));
     Q_ASSERT(counterGame.hasUsedCounter(1));
     Q_ASSERT(!counterGame.canUseCounter(1));
@@ -198,17 +168,14 @@ int main(int argc, char *argv[])
     Q_ASSERT(cq1.id != 0 && cq1.category == cCat1);
     counterGame.finishRound();
 
-    // W kolejnej rundzie gracz 1 nie ma już kontry, ale gracz 2 nadal może użyć swojej
+    // W kolejnej turze gracz 1 jest wyczerpany, a gracz 2 musi najpierw zagłosować
     Q_ASSERT(counterGame.startCategoryVoting(categories));
     Q_ASSERT(!counterGame.canUseCounter(1));
-    Q_ASSERT(!counterGame.canUseCounter(2)); // nie zagłosował jeszcze w tej rundzie
+    Q_ASSERT(!counterGame.canUseCounter(2));
     Q_ASSERT(counterGame.submitCategoryVote(2, counterGame.votingCategories().first()));
     Q_ASSERT(counterGame.canUseCounter(2));
 
-    // ------------------------------------------------------------------------
-    // 5. TEST ZAGRYWEK, CELÓW, WIELU CELÓW I ROZŁĄCZENIA
-    // ------------------------------------------------------------------------
-
+    // Zagrywki: brak autoataku, kumulacja celów i sprzątanie po rozłączeniu
     GameManager trickGame;
     trickGame.setQuestions(questions);
     trickGame.startGame(players, 2);
@@ -225,22 +192,19 @@ int main(int argc, char *argv[])
 
     const QString chosenTrickId = poolTricks.first().id;
 
-    // Nie można wycelować w siebie ani nieistniejącego gracza
     Q_ASSERT(!trickGame.submitTrickChoice(1, chosenTrickId, 1));
     Q_ASSERT(!trickGame.submitTrickChoice(1, chosenTrickId, 999));
 
-    // Gracze 1 i 2 celują w gracza 3; gracz 3 celuje w gracza 1
     Q_ASSERT(trickGame.submitTrickChoice(1, chosenTrickId, 3));
-    Q_ASSERT(!trickGame.submitTrickChoice(1, chosenTrickId, 2)); // brak ponownego wyboru
+    Q_ASSERT(!trickGame.submitTrickChoice(1, chosenTrickId, 2));
     Q_ASSERT(trickGame.submitTrickChoice(2, chosenTrickId, 3));
     Q_ASSERT(trickGame.submitTrickChoice(3, chosenTrickId, 1));
     Q_ASSERT(trickGame.allPlayersSubmittedTrick());
 
-    // Gracz 3 dostaje dwie zagrywki, gracz 2 nie dostaje żadnej
     Q_ASSERT(trickGame.activeTricksForTarget(3).size() == 2);
     Q_ASSERT(trickGame.activeTricksForTarget(2).isEmpty());
 
-    // Rozłączenie gracza 1 usuwa jego zagrywkę wymierzoną w gracza 3
+    // Rozłączenie źródła usuwa jego aktywną zagrywkę z listy celów
     trickGame.removePlayer(1);
     Q_ASSERT(trickGame.activeTricksForTarget(3).size() == 1);
 
@@ -250,10 +214,7 @@ int main(int argc, char *argv[])
     trickGame.finishRound();
     Q_ASSERT(trickGame.allActiveTricks().isEmpty());
 
-    // ------------------------------------------------------------------------
-    // 6. TEST OBSŁUGI ODPOWIEDZI, LIMITU CZASU, BRAKU ODPOWIEDZI I ROZŁĄCZENIA
-    // ------------------------------------------------------------------------
-
+    // Odpowiedzi: złe id, przekroczony limit 20 s, duplikaty i brak odpowiedzi
     GameManager answerGame;
     answerGame.setQuestions(questions);
     answerGame.startGame(players, 2);
@@ -262,14 +223,12 @@ int main(int argc, char *argv[])
     Q_ASSERT(aq1.id != 0 && !aq1.answers.isEmpty());
     Q_ASSERT(!answerGame.hasPlayerAnswered(1));
 
-    // Złe id pytania lub czas przekraczający limit 20s (20000 ms) musi zostać odrzucony
     Q_ASSERT(!answerGame.submitAnswer(Answer{1, aq1.id + 999, aq1.correctAnswer, 1000}));
     Q_ASSERT(!answerGame.submitAnswer(Answer{1, aq1.id, aq1.correctAnswer, 25000}));
 
-    // Gracz 1 odpowiada poprawnie w czasie, gracz 2 odpowiada błędnie, gracz 3 nie odpowiada (i rozłącza się)
     const int wrongIdx = static_cast<int>((aq1.correctAnswer + 1) % aq1.answers.size());
     Q_ASSERT(answerGame.submitAnswer(Answer{1, aq1.id, aq1.correctAnswer, 3000}));
-    Q_ASSERT(!answerGame.submitAnswer(Answer{1, aq1.id, aq1.correctAnswer, 3500})); // brak duplikatu
+    Q_ASSERT(!answerGame.submitAnswer(Answer{1, aq1.id, aq1.correctAnswer, 3500}));
     Q_ASSERT(answerGame.submitAnswer(Answer{2, aq1.id, wrongIdx, 4000}));
     Q_ASSERT(answerGame.hasPlayerAnswered(1));
     Q_ASSERT(answerGame.playerAnswerInRound(1).answerId == aq1.correctAnswer);
@@ -281,10 +240,7 @@ int main(int argc, char *argv[])
     answerGame.finishRound();
     Q_ASSERT(answerGame.currentQuestion().id == 0);
 
-    // ------------------------------------------------------------------------
-    // 7. TEST FAZ RUNDY, PODSUMOWANIA RUNDY I RESTARTU GRY
-    // ------------------------------------------------------------------------
-
+    // Maszyna faz, RoundSummary oraz restartGame z zachowaniem składu
     GameManager stageSixGame;
     stageSixGame.setQuestions(questions);
     stageSixGame.startGame(players, 1);
@@ -325,10 +281,7 @@ int main(int argc, char *argv[])
     stageSixGame.endGame();
     Q_ASSERT(!stageSixGame.isGameRunning());
 
-    // ------------------------------------------------------------------------
-    // 8. TESTY RANKINGU KOŃCOWEGO, REMISU I OBSŁUGI CAŁEJ GRY
-    // ------------------------------------------------------------------------
-
+    // GameSummary, liczniki odpowiedzi i rozstrzygnięcie meczu 1v1
     GameManager finalStageGame;
     finalStageGame.setQuestions(questions);
     const QList<Player> duelPlayers = {
@@ -337,14 +290,12 @@ int main(int argc, char *argv[])
     };
     finalStageGame.startGame(duelPlayers, 2);
 
-    // Runda 1: obaj odpowiadają z identycznym czasem -> remis punktowy po 1. rundzie
     const Question f1 = finalStageGame.startNextRound();
     Q_ASSERT(f1.id != 0 && !f1.answers.isEmpty());
     Q_ASSERT(finalStageGame.submitAnswer(Answer{1, f1.id, f1.correctAnswer, 5000}));
     Q_ASSERT(finalStageGame.submitAnswer(Answer{2, f1.id, f1.correctAnswer, 5000}));
     finalStageGame.finishRound();
 
-    // Runda 2: gracz 1 odpowiada szybciej, gracz 2 błędnie -> koniec gry i faza GameFinished
     const Question f2 = finalStageGame.startNextRound();
     Q_ASSERT(f2.id != 0 && !f2.answers.isEmpty());
     const int f2Wrong = static_cast<int>((f2.correctAnswer + 1) % f2.answers.size());
@@ -370,7 +321,7 @@ int main(int argc, char *argv[])
     qDebug() << "Zwycięzca całej gry:" << finalStageGame.winners().first().name
              << "| Liczba rund:" << gameSummary.roundsPlayed;
 
-    // Test wyjścia wszystkich graczy w trakcie aktywnej gry
+    // Rozłączenie wszystkich graczy w trakcie meczu musi domknąć grę
     GameManager emptyDisconnectGame;
     emptyDisconnectGame.setQuestions(questions);
     emptyDisconnectGame.startGame(duelPlayers, 3);
